@@ -1,0 +1,1 @@
+# masqar-qazaq.github.io
