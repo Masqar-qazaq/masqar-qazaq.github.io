@@ -1234,7 +1234,7 @@ async function seekPlace(){const id=++seeking,q=$('place').value.trim();if(q.len
 let last=0,slow=0,turn=0,before=9,need=.028,marks=[],tags=[],near_=new Map,want=new Set,nearAt=0,wrote=0;
 function soft01(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 function grid(){dpr=Math.min(2,devicePixelRatio||1)*sharp;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
-function size(){w=innerWidth;h=innerHeight;grid();const q=Math.min(3,devicePixelRatio||1);ink.width=Math.round(w*q);ink.height=Math.round(h*q);pen.setTransform(q,0,0,q,0,0);column();view()}
+function size(){w=innerWidth;h=innerHeight;grid();const q=Math.min(3,devicePixelRatio||1);ink.width=Math.round(w*q);ink.height=Math.round(h*q);nib=q;column();view()}
 // падающая звезда: раз в несколько секунд, на небе, то есть позади ветвей. Возвращает голову и хвост в плоскости взгляда и яркость
 let fall=null,fallAt=3500;
 function star(now){
@@ -1284,7 +1284,9 @@ const say=(s,x,y,f,a=1,al='left',c='#fff6ea')=>{pen.font=f+'px Arsenal,"PT Sans"
 // куда поставить имя над юртой: середина верхнего края крыши, как она видна сейчас; [x, y, далеко ли, полуширина]
 function over(i){const o=aul.of[i]*7,f=aul.f;if(o<0||veiled(f[o],f[o+1]))return[0,0,0,0];const x=f[o],z=f[o+1],q=f[o+2],a=F[0]+U[0],b=F[2]+U[2],l=Math.hypot(a,b)||1,m=spot(x,.6*q,z);if(m[2]<.12)return[0,0,0,0];
   const P=[[1.04,.54],[.7,.83],[.31,1.056],[0,1.152]].map(([r,y])=>spot(x+a/l*r*q,y*q,z+b/l*r*q)),y=Math.min(...P.map(p=>p[1]));let s=0,X=0;for(const p of P){const k=Math.exp((y-p[1])/6);s+=k;X+=p[0]*k}return[X/s,y-10,m[2],q/m[2]/lens.x*w/2]}
-function write(now){if(dive){pen.clearRect(0,0,w,h);return}
+// айфон может сам сбросить холст, и масштаб с ним: тогда имена втрое мельче и копятся столбиком. Поэтому ставим его на каждом кадре
+let nib=1;
+function write(now){pen.setTransform(nib,0,0,nib,0,0);if(dive){pen.clearRect(0,0,w,h);return}
   pen.clearRect(0,0,w,h);tags=[];marks=[];poles=[];const near=closeUp(),ease=1-Math.exp(-Math.min(200,Math.max(0,now-wrote))/170);wrote=now;B.classList.toggle('near',near);if(!T||grow<1)return;const r=free(),box=[];
   const hit=b=>box.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
   if(near&&flagAt<0&&(lore>=0||!(onLand()&&cam.d<9)))for(const i of[...path].reverse()){const[x,y,c]=spot(...at(i)),o=trip?soft01((run-path.indexOf(i)+.45)/.4):1;if(o<.02||c<.5||x<8||x>w-8||y<r.t||y>r.b-4)continue;const f=i===(lore>=0?lore:sel)?24:20;pen.font=`700 ${f}px Arsenal`;const m=pen.measureText(N(T.rows[i][0])).width;
