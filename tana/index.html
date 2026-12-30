@@ -955,7 +955,7 @@ function byway(a,b,s){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.sqrt(dx*dx+dz*dz)||
 // свободна ли дверь: в тесном ауле перед ней может стоять соседняя юрта. Считаем один раз и помним
 function ajar(j){const c=crew;if(c.open[j])return c.open[j]===1;const f=aul.f,[x,z]=porch(j,1.34),s=ell(x,z);let ok=!(T&&turf(x,z)>.04);for(let k=0;ok&&k<f.length;k+=7){const X=x-f[k],Z=z-f[k+1],r=f[k+2]*1.06+.26*s;if(k!==j*7&&X*X+Z*Z<r*r)ok=false}c.open[j]=ok?1:2;return ok}
 // собираем людей для этого аула
-function muster(){const f=aul.f,n=aul.n,rnd=seed(n+19),g=new Float32Array(80),m=new Float32Array(80),all=[];FLY.length=0;crew={of:aul,rnd,ell:g,all,near:[],games:[],held:new Set,door:new Map,open:new Uint8Array(n),busy:new Uint8Array(n),t:0,at:-9,plans:0,n:0};
+function muster(){const f=aul.f,n=aul.n,rnd=seed(n+19),g=new Float32Array(80),m=new Float32Array(80),all=[];FLY.length=0;crew={of:aul,rnd,ell:g,all,near:[],s:.2,games:[],held:new Set,door:new Map,open:new Uint8Array(n),busy:new Uint8Array(n),t:0,at:-9,plans:0,n:0};
   for(let j=0;j<n*7;j+=7){const k=Math.min(79,Math.hypot(f[j],f[j+1])*2|0);g[k]+=f[j+2];m[k]++}
   let v=0;for(let k=0;k<80&&!v;k++)if(m[k])v=g[k]/m[k];for(let k=0;k<80;k++)g[k]=v=m[k]?Math.min(v,g[k]/m[k]):v;for(let q=0;q<6;q++)for(let k=1,a=g[0];k<79;k++){const b=g[k];g[k]=(a+2*b+g[k+1])/4;a=b}for(let k=0;k<80;k++)g[k]*=.335;
   const any=l=>l[rnd()*l.length|0],add=(k,o)=>{const w=k===WOMAN||k===GIRL?1:0,p={k,x:0,z:0,a:rnd()*6.28,s:.2,u:k===BOY||k===GIRL?.74+rnd()*.36:.95+rnd()*.10,ph:rnd()*6.28,am:0,yaw:0,bow:0,v:0,v0:1,P:null,i:0,wait:0,inn:-1,A:-1,B:-1,bad:0,up:0,q:rnd(),C:any(DRESS[w]),D:any(TRIM[w]),...o};all.push(p);return p};
@@ -970,23 +970,27 @@ function muster(){const f=aul.f,n=aul.n,rnd=seed(n+19),g=new Float32Array(80),m=
   // вперемешку, чтобы при любой нехватке места оставались и мужчины, и женщины, и дети
   for(let i=all.length-1;i>0;i--){const j=rnd()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}lookout()}
 // где сейчас взгляд: там и держатся люди, остальной аул пустым не увидит никто
-function lookout(){const c=crew,f=aul.f;c.at=c.t;let x,z,r;if(fly){const p=fly.p;r=Math.min(17,4.2+p[1]*1.7);x=p[0]-Math.sin(fly.a)*r*.55;z=p[2]-Math.cos(fly.a)*r*.55}else{const near=cam.d<24;r=Math.max(4.2,Math.min(17,cam.d*.55));x=near?cam.x:0;z=near?cam.z:0}
-  c.x=x;c.z=z;c.r=r;const l=[];for(let j=0;j<aul.n;j++){const d=Math.hypot(f[j*7]-x,f[j*7+1]-z);if(d<r||aul.n<30)l.push([d,j])}if(l.length<8)for(let j=0;j<aul.n;j++){const d=Math.hypot(f[j*7]-x,f[j*7+1]-z);if(d>=r&&d<r+4)l.push([d,j])}c.near=l.sort((a,b)=>a[0]-b[0]).slice(0,420).map(q=>q[1])}
-const unseen=(x,z,s)=>{const[X,Y,q]=spot(x,s,z);return!(q>.1&&X>-30&&X<w+30&&Y>-30&&Y<h+50&&1.7*s*h/2/lens.y/q>1.5)};
-const neighbour=(p,far)=>{const l=crew.near,f=aul.f,busy=crew.busy;let b=-1;for(let k=0;k<14;k++){const j=l[Math.pow(crew.rnd(),1.35)*l.length|0];if(j===undefined)break;if(!ajar(j)||busy[j]>2&&k<9)continue;const d=Math.hypot(f[j*7]-p.x,f[j*7+1]-p.z)/p.s;if(far||d>4&&d<34&&j!==p.A){b=j;break}}return b};
+function lookout(){const c=crew,f=aul.f;c.at=c.t;let x,z,r,s;if(fly){const p=fly.p;r=Math.min(17,19*ell(p[0],p[2])+p[1]*1.7);x=p[0]-Math.sin(fly.a)*r*.55;z=p[2]-Math.cos(fly.a)*r*.55;s=ell(x,z)}else{const near=cam.d<24;x=near?cam.x:0;z=near?cam.z:0;s=near?ell(x,z):.22;r=Math.max(19*s,Math.min(17,cam.d*.55))}
+  // к краю аула юрты и люди мельче, поэтому круг, где держатся люди, считаем в местных метрах
+  c.x=x;c.z=z;c.r=r;c.s=s;const l=[];let q=aul.n<30?1e9:r;for(let k=0;k<6&&l.length<(k?8:1);k++,q=q*1.6+6*s){l.length=0;for(let j=0;j<aul.n;j++){const d=Math.hypot(f[j*7]-x,f[j*7+1]-z);if(d<q)l.push([d,j])}if(l.length>=8)break}c.near=l.sort((a,b)=>a[0]-b[0]).slice(0,420).map(q=>q[1]);for(const g of c.games.slice()){g.dark=inFrame(g.x,g.z,g.s)&&(r>=8||Math.hypot(g.x-x,g.z-z)<r*1.2+10*s)?0:g.dark+.4;if(g.dark>4)for(const q of g.kids.slice())dismiss(q)}}
+const inFrame=(x,z,s)=>{const[X,Y,q]=spot(x,s*.8,z);return q>1.5*s&&X>w*.06&&X<w*.94&&Y>0&&Y<h};
+const unseen=(x,z,s)=>{const[X,Y,q]=spot(x,s,z);return!(q>.04&&X>-30&&X<w+30&&Y>-30&&Y<h+50&&1.7*s*h/2/lens.y/q>1.5)};
+const astray=p=>Math.hypot(p.x-crew.x,p.z-crew.z)>crew.r*1.3+9*crew.s;
+const neighbour=(p,far)=>{const l=crew.near,f=aul.f,busy=crew.busy;let b=-1;for(let k=0;k<14;k++){const j=l[Math.pow(crew.rnd(),far&&S.snow>.45&&KID(p)?2.2:1.35)*l.length|0];if(j===undefined)break;if(!ajar(j)||busy[j]>(k<9?2:4))continue;const d=Math.hypot(f[j*7]-p.x,f[j*7+1]-p.z)/p.s;if(far||d>4&&d<34&&j!==p.A){b=j;break}}
+  if(b<0&&!far&&astray(p)){const L=[];for(let j=0;j<aul.n;j++){const d=Math.hypot(f[j*7]-p.x,f[j*7+1]-p.z)/p.s;if(d>3.5&&d<40)L.push([d,j])}L.sort((x,y)=>x[0]-y[0]);for(let k=0;k<5&&L.length;k++){const j=L[crew.rnd()*Math.min(8,L.length)|0][1];if(ajar(j)){b=j;break}}}return b};
 // поселяем человека там, куда смотрят: на виду он выходит из двери, а где не видно — уже идёт по своим делам
-function settleIn(p,now){const j=neighbour(p,true);if(j<0){p.inn=-2;p.wait=1;return}const[x,z]=porch(j,1.34);p.x=x;p.z=z;p.s=ell(x,z)*p.u;p.P=p.pal=null;p.inn=j;p.up=now?0:1;p.v=p.am=0;p.wait=crew.rnd()*2.5;if(p.band){p.H.length=0;p.len=0}
+function settleIn(p,now){const j=neighbour(p,true);if(j<0){p.inn=-3;p.P=p.pal=null;return}const[x,z]=porch(j,1.34);p.x=x;p.z=z;p.s=ell(x,z)*p.u;p.P=p.pal=null;p.inn=j;p.up=now?0:1;p.v=p.am=0;p.wait=crew.rnd()*2.5;if(p.band){p.H.length=0;p.len=0}
   if(!now&&!unseen(x,z,p.s))return;crew.plans=0;crew.door.delete(j);for(let k=0;k<5&&!p.P;k++){p.inn=j;errand(p)}if(!p.P)return;const n=p.P.length/2;let i=Math.min(n-2,1+crew.rnd()*(n-2)|0);while(!now&&i>0&&!unseen(p.P[i*2],p.P[i*2+1],p.s))i--;p.x=p.P[i*2];p.z=p.P[i*2+1];p.i=i+1;p.a=Math.atan2(p.P[i*2+2]-p.x,p.P[i*2+3]-p.z);if(p.hold&&crew.rnd()<.55&&(now||unseen(p.P[n*2-2],p.P[n*2-1],p.s))){p.x=p.P[n*2-2];p.z=p.P[n*2-1];p.P=null;p.wait=p.hold*crew.rnd();p.a=p.face}}
 // куда пойти дальше: в гости, к костру, к знакомому на разговор или просто постоять у юрты
-function errand(p,G){const c=crew,r=c.rnd;if(++c.plans>3){p.wait=.1+r()*.3;return}const f=aul.f,from=p.inn>=0?porch(p.inn,1.34):[p.x,p.z],kid=KID(p),q=r();let to=G?.to,B=-1,at=-1,face,hold=0,pal=null,tail=null;
-  if(G){hold=G.hold;if(G.lap>=0){if(!(tail=lap(p,G.lap)))return p.wait=.2;to=[tail[0],tail[1]]}}else if(kid&&r()<(p.band?.5:.3)&&(tail=lap(p)))to=[tail[0],tail[1]];
-  else if(!p.band&&q<.42){B=neighbour(p);if(B<0)return p.wait=.5;to=porch(B,1.34)}
+function errand(p,G){const c=crew,r=c.rnd;if(++c.plans>3){p.wait=.1+r()*.3;return}const f=aul.f,from=p.inn>=0?porch(p.inn,1.34):[p.x,p.z],kid=KID(p),q=!G&&astray(p)?0:r();let to=G?.to,B=-1,at=-1,face,hold=0,pal=null,tail=null;
+  if(G){hold=G.hold;if(G.lap>=0){if(!(tail=lap(p,G.lap)))return p.wait=.2;to=[tail[0],tail[1]]}}else if(kid&&r()<(p.band?.5:.3)&&q&&(tail=lap(p)))to=[tail[0],tail[1]];
+  else if((!p.band||!q)&&q<.42){B=neighbour(p);if(B<0)return p.wait=.5;to=porch(B,1.34)}
   else if(!p.band&&q<.66&&(pal=c.all.find(o=>o!==p&&!o.pal&&!o.lead&&!o.band&&!o.post&&!o.P&&o.inn===-1&&o.wait>3&&Math.hypot(o.x-p.x,o.z-p.z)<26*p.s))){to=[pal.x+Math.sin(pal.a)*.95*p.s,pal.z+Math.cos(pal.a)*.95*p.s];face=pal.a+3.14159;hold=6+r()*9}
   else if(!p.band&&q<.76){const e=FIRES.find(([x,z])=>Math.hypot(x-p.x,z-p.z)<20*p.s);if(e){const a=r()*6.28,s=ell(...e)*1.0;to=[e[0]+Math.sin(a)*3.3*s,e[1]+Math.cos(a)*3.3*s];face=a+3.14159;hold=6+r()*12}}
   if(!to&&p.bad>3){const a=r()*6.28,d=(2+r()*5)*p.s;to=[from[0]+Math.sin(a)*d,from[1]+Math.cos(a)*d];face=a;hold=2+r()*5} // тесно: просто отойти в сторону
   if(!to){const j=neighbour(p);if(j<0)return p.wait=.5;at=j;to=porch(j,1.40+r()*.3,(r()<.5?-1:1)*(.5+r()*.55));face=f[j*7+3]+(r()-.5)*1.6;hold=p.band?(r()<.7?0:1.5):2.5+r()*9}
   const P=byway(from,to,p.s);if(!P){p.wait=.1+r()*.4;if(++p.bad>7){p.bad=0;p.lost=1}return}p.bad=0;p.lost=0;if(tail)P.push(...tail.slice(2));
-  if(p.inn>=0){const D=c.door,j=p.inn;if(c.t-(D.get(j)??-9)<1.8){p.wait=1+r();return}D.set(j,c.t);P.unshift(...porch(p.inn,.50),...porch(p.inn,1.10));[p.x,p.z]=porch(p.inn,.50);p.a=f[p.inn*7+3]}if(B>=0)P.push(...porch(B,1.10),...porch(B,.45));
+  if(p.inn>=0){const D=c.door,j=p.inn;if(c.t-(D.get(j)??-9)<(kid?.8:1.8)){p.wait=1+r();return}D.set(j,c.t);P.unshift(...porch(p.inn,.50),...porch(p.inn,1.10));[p.x,p.z]=porch(p.inn,.50);p.a=f[p.inn*7+3]}if(B>=0)P.push(...porch(B,1.10),...porch(B,.45));
   p.P=P;p.i=1;p.ok=0;p.A=p.inn;p.B=B;p.inn=-1;p.face=face;p.hold=hold;p.pal=pal;if(pal){pal.pal=p;pal.wait=Math.max(pal.wait,Math.hypot(to[0]-p.x,to[1]-p.z)/p.s+hold+4)}
   p.at=B>=0?B:at;p.v0=G?G.v0:p.band||tail?2.3+r()*.6:kid&&r()<.45?2.3:PACE[p.k]*(.88+r()*.24)}
 function march(p,dt){const P=p.P;if(!P){p.v*=Math.exp(-dt*9);if(p.inn<0&&p.face!==undefined)p.a+=veer(p.face-p.a)*(1-Math.exp(-dt*4));if((p.wait-=dt)>0)return;if(p.pal){if(p.pal.pal===p)p.pal.pal=null;p.pal=null}if(!p.game&&KID(p)&&!p.band&&!p.lead&&S.snow>.45&&!calm&&p.q<.9){const g=mate(p,11);if(g)enlist(p,g)}return p.game?romp(p):errand(p)}
@@ -998,13 +1002,13 @@ function march(p,dt){const P=p.P;if(!P){p.v*=Math.exp(-dt*9);if(p.inn<0&&p.face!
 function lap(p,at){const f=aul.f,c=crew,r=c.rnd,j=at??neighbour(p);if(j<0)return null;const o=j*7,R=f[o+2]*(c.held.has(j)?1.60+r()*.12:1.25+r()*.08),s=ell(f[o],f[o+1])*p.u,a0=Math.atan2(p.x-f[o],p.z-f[o+1]),w=r()<.5?-1:1,n=14+(r()*15|0),L=[];
   for(let k=0;k<=n;k++){const a=a0+w*k*.4488,x=f[o]+Math.sin(a)*R,z=f[o+1]+Math.cos(a)*R;if(k<14){if(T&&turf(x,z)>.04||FIRES.some(([X,Z])=>Math.hypot(x-X,z-Z)<.36+.3*s)||!T?.own&&MASTS.some(([X,Z])=>Math.hypot(x-X,z-Z)<.06+.25*s)||c.all.some(q=>q.post&&Math.hypot(x-q.x,z-q.z)<.5*s))return null;for(let q=0;q<f.length;q+=7){const X=x-f[q],Z=z-f[q+1],m=f[q+2]*1.06+.16*s;if(q!==o&&X*X+Z*Z<m*m)return null}}L.push(x,z)}return L}
 /* снежки (просьба Арсена 30.12.2026): пока лежит снег, детвора делится на кучки и кидается друг в друга и в стражу */
-// где играть: чаще у дверей под охраной, батырам тоже достаётся
-function fort(){const c=crew,f=aul.f,r=c.rnd,open=c.near.slice(0,44),busy=j=>c.games.some(g=>g.j===j),held=open.filter(j=>c.held.has(j)&&!busy(j));
-  for(let k=0;k<6;k++){const j=held.length&&r()<.75?held[Math.pow(r(),1.6)*held.length|0]:open[Math.pow(r(),1.4)*open.length|0];if(j===undefined)return null;if(busy(j)||!ajar(j))continue;const s=.335*f[j*7+2],[x,z]=porch(j,1.9+r()*.6,(r()-.5)*1.4),near=[];let ok=!(T&&turf(x,z)>.04)&&!FIRES.some(([X,Z])=>Math.hypot(x-X,z-Z)<.36+1.6*s);
+// где играть: у дверей, что сейчас в кадре, и сначала там, где стоит стража; вблизи не больше четырёх игр разом
+function fort(){const c=crew,f=aul.f,r=c.rnd;if(c.forts||c.games.length>=(c.r<8?4:9))return null;c.forts=1;const l=c.near.slice(0,44).filter(j=>!c.games.some(g=>g.j===j)&&ajar(j)).sort((a,b)=>c.held.has(b)-c.held.has(a));
+  for(const j of l)for(let k=r()<.3?2:0;k<2;k++){const s=.335*f[j*7+2],[x,z]=porch(j,1.9+r()*.6,(r()-.5)*1.4),near=[];if(!inFrame(x,z,s))continue;let ok=!(T&&turf(x,z)>.04)&&!FIRES.some(([X,Z])=>Math.hypot(x-X,z-Z)<.36+1.6*s);
     for(let i=0;ok&&i<aul.n;i++){const d=Math.hypot(x-f[i*7],z-f[i*7+1]);if(d<f[i*7+2]*1.06+.6*s)ok=false;else if(d<14*s+f[i*7+2])near.push(i)}
-    if(ok){const g={j,x,z,s,near,kids:[],posts:c.all.filter(o=>o.k===BATYR&&Math.hypot(o.x-x,o.z-z)<8*s)};c.games.push(g);return g}}return null}
+    if(ok){const g={j,x,z,s,near,dark:0,kids:[],posts:c.all.filter(o=>o.k===BATYR&&Math.hypot(o.x-x,o.z-z)<8*s)};c.games.push(g);return g}}return null}
 // ближайшая игра, где ещё есть место
-const mate=(p,n)=>{let b=null,m=30*p.s;for(const g of crew.games){const d=Math.hypot(g.x-p.x,g.z-p.z);if(g.kids.length<n&&d<m){m=d;b=g}}return b};
+const mate=(p,n)=>{let b=null,m=30*p.s;for(const g of crew.games){const d=Math.hypot(g.x-p.x,g.z-p.z)*(g.dark?2:1);if(g.kids.length<n&&d<m){m=d;b=g}}return b};
 // свободное место внутри игры
 const yard=g=>{const f=aul.f,r=crew.rnd;for(let k=0;k<10;k++){const a=r()*6.28318,d=(.8+r()*4.4)*g.s,x=g.x+Math.sin(a)*d,z=g.z+Math.cos(a)*d;if(T&&turf(x,z)>.03||g.near.some(j=>Math.hypot(x-f[j*7],z-f[j*7+1])<f[j*7+2]*1.06+.4*g.s)||FIRES.some(([X,Z])=>Math.hypot(x-X,z-Z)<.36+1.1*g.s)||g.posts.some(o=>Math.hypot(x-o.x,z-o.z)<1.7*g.s)||g.kids.some(o=>o.inn===-1&&Math.hypot(x-o.x,z-o.z)<g.s))continue;return[x,z]}return null};
 // видно ли одного от другого: не стоит ли между ними юрта
@@ -1026,14 +1030,14 @@ function flurry(dt){const f=aul.f;for(let i=FLY.length-1;i>=0;i--){const b=FLY[i
     if(!end&&b.t>.12)for(const j of b.near){const X=b.x-f[j*7],Z=b.z-f[j*7+1],r=f[j*7+2];if(X*X+Z*Z<r*r*1.03&&b.y<r*.62){end=true;break}}
     if(end){FLY.splice(i,1);burst(b.x,Math.max(.03*b.s,b.y),b.z,b.s,b.vx*.16,b.vz*.16,10)}}}
 function stroll(dt){if(!aul||!many||dawn||dive?.on)return;if(crew?.of!==aul)muster();const c=crew;if(calm){dt=0;FLY.length=0}c.t+=dt;c.plans=0;if(c.t-c.at>.4)lookout();const E=eye;
-  const cold=S.snow>.45;if(FLY.length)flurry(dt);let moves=calm&&c.t===0?999:4,room=8+3*c.near.length;c.busy.fill(0);for(const p of c.all)if(p.at>=0&&p.inn===-1&&!p.lead)c.busy[p.at]++;for(const p of c.all){
-    if(!p.post&&!p.lead&&(room-=p.band?3:1)<0){if(p.inn!==-1||unseen(p.x,p.z,p.s)){dismiss(p);p.inn=-3;p.P=p.pal=null;if(p.band)p.H.length=p.len=0}if(p.inn!==-1)continue}
+  const cold=S.snow>.45;if(FLY.length)flurry(dt);let moves=calm&&c.t===0?999:4,low=c.r<8,few=aul.n<30,men=Math.min(low?40:999,(few?6:12)+2*c.near.length),kids=cold?few?16:low?38:999:Math.min(low?26:999,(few?4:8)+1.2*c.near.length);c.forts=0;c.busy.fill(0);for(const p of c.all)if(p.inn>=0)c.busy[p.inn]++;else if(p.at>=0&&p.inn===-1&&!p.lead&&!p.game)c.busy[p.at]++;for(const p of c.all){
+    if(!p.post&&!p.lead&&(KID(p)?kids-=p.band?4.5:1:men-=1)<0){if(p.inn!==-1||unseen(p.x,p.z,p.s)){dismiss(p);p.inn=-3;p.P=p.pal=null;if(p.band)p.H.length=p.len=0}if(p.inn!==-1)continue}
     if(p.inn===-3){if(moves>0){moves--;settleIn(p,true)}continue}
     // выпал снег — собираются на игру, сошёл — расходятся
-    if(!calm&&KID(p)){if(!cold)dismiss(p);else if(!p.game){let g=null;if(p.band)g=(c.rnd()<.4?mate(p,6):null)||fort();else if(p.lead)g=p.lead.game;if(g)enlist(p,g)}
+    if(!calm&&KID(p)){if(!cold)dismiss(p);else if(!p.game){let g=null;if(p.band){if(c.r>=8||Math.hypot(p.x-c.x,p.z-c.z)<c.r+18*c.s)g=(c.rnd()<.4?mate(p,6):null)||fort()}else if(p.lead)g=p.lead.game;if(g)enlist(p,g)}
       if(p.lead&&!p.game&&p.free&&p.inn!==-1){p.free=0;p.inn=-2;p.len=-9}}
     if(p.lead&&!p.game&&!p.free){const l=p.lead,H=l.H,to=l.len-p.gap;if(l.len<p.gap||H.length<2||p.len<0&&to<0){p.inn=-2;p.len=-9;continue}if(p.len<0||p.len<H[0][2]||p.len>l.len){p.len=Math.max(H[0][2],to)}p.inn=-1;const v=Math.max(0,Math.min(3.6,(to-p.len)*2.2));p.v+=(v-p.v)*(1-Math.exp(-dt*7));p.len+=p.v*dt;let k=H.length-1;while(k>0&&H[k][2]>p.len)k--;const a=H[k],b=H[Math.min(H.length-1,k+1)],t=b[2]>a[2]?Math.min(1,(p.len-a[2])/(b[2]-a[2])):0,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;if(p.v>.15)p.a+=veer(Math.atan2(b[0]-a[0],b[1]-a[1])-p.a)*(1-Math.exp(-dt*8));p.x=x;p.z=z;p.s=ell(x,z)*p.u}
-    else if(!p.post){const far=Math.hypot(p.x-c.x,p.z-c.z)>c.r*1.3+2;if((p.lost||far)&&moves>0&&(p.inn!==-1||unseen(p.x,p.z,p.s))){moves--;p.lost=0;if(p.pal){if(p.pal.pal===p)p.pal.pal=null;p.pal=null}dismiss(p);if(p.lead){p.free=0;p.P=null;p.inn=-2;p.len=-9}else settleIn(p)}else if(p.act)toss(p,dt);else march(p,dt);if(p.inn===-1){p.s=ell(p.x,p.z)*p.u;
+    else if(!p.post){const far=Math.hypot(p.x-c.x,p.z-c.z)>(cold&&KID(p)?c.r*.62+5.5*c.s:c.r*1.3+9*c.s)||cold&&p.game?.dark>2;if((p.lost||far)&&moves>0&&(p.inn!==-1||unseen(p.x,p.z,p.s))){moves--;p.lost=0;if(p.pal){if(p.pal.pal===p)p.pal.pal=null;p.pal=null}dismiss(p);if(p.lead){p.free=0;p.P=null;p.inn=-2;p.len=-9}else settleIn(p)}else if(p.act)toss(p,dt);else march(p,dt);if(p.inn===-1){p.s=ell(p.x,p.z)*p.u;
         if(p.band){const H=p.H,e=H.at(-1);p.len+=p.v*dt;if(!e||p.len-e[2]>.3){H.push([p.x,p.z,p.len]);if(H.length>60)H.shift()}}}}
     if(p.inn!==-1)continue;if(p.up<1)p.up=calm?1:Math.min(1,p.up+dt*2.2);
     // походка: размах — от скорости, фаза — от пройденного пути, чтобы ступня не скользила
