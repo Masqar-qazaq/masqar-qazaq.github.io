@@ -52,7 +52,7 @@ def mane(c,lod=0,seed=4):
 DOCK=np.array([(0,1.395,-.580),(0,1.372,-.640),(0,1.305,-.702),(0,1.18,-.735),(0,1.04,-.752)])
 def tail(c,lod=0,seed=9):
     rng=np.random.default_rng(seed);m,K,cols=((26,10,2),(10,7,1),(4,5,1))[lod];s=np.sort(rng.random(m))**.8;s[0]=0;at=lambda q:np.array([np.interp(q,np.linspace(0,1,5),DOCK[:,k]) for k in range(3)]).T
-    a=rng.random(m)*2*np.pi;a=np.where(rng.random(m)<.6,a,np.pi+(rng.random(m)-.5)*2.4);C=at(s);r0=np.interp(s,[0,1],[.026,.012]);e=np.c_[np.sin(a),.25*np.cos(a),np.cos(a)];R=C+e*r0[:,None];end=.30+.22*rng.random(m)**1.3;P=[];t=np.linspace(0,1,K)
+    a=np.pi+(rng.random(m)-.5)*2*np.interp(s,[0,.18,.45,1],[.75,1.25,2.3,3.1]);C=at(s);r0=np.interp(s,[0,1],[.026,.012]);e=np.c_[np.sin(a),.25*np.cos(a),np.cos(a)];R=C+e*r0[:,None];end=.30+.22*rng.random(m)**1.3;P=[];t=np.linspace(0,1,K)
     for i in range(m):
         rr=np.interp(t,[0,.25,.55,.85,1],[.0,.040,.066,.050,.028])*(.6+.8*rng.random());path=np.zeros((K,3));y0=R[i,1];path[:,1]=y0-(y0-end[i])*t**1.15*1.0;zc=np.interp(-path[:,1],-DOCK[::-1,1][::-1]*1.,DOCK[:,2]);zc=np.where(path[:,1]<1.04,-.752-.030*np.clip((1.04-path[:,1])/.7,0,1),zc);path[:,2]=zc;path[:,0]=0
         path+=e[i][None]*(r0[i]*(1-t)+rr)[:,None]+np.c_[.012*np.sin(t*6+rng.random()*6)*t,0*t,.012*np.sin(t*5+rng.random()*6)*t];path[0]=R[i];P.append(path)
