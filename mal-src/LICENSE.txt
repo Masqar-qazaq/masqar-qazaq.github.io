@@ -1,9 +1,12 @@
 Модели лошади и верблюда, их шкуры, волосы гривы и часть движений (файл mal.js и папка mal-src)
 взяты из открытой игры 0 A.D. и переделаны для этого сайта: степная лошадь, жеребёнок, двугорбый верблюд,
 свои позы (пасётся, копытит снег, лежит), упаковка для браузера.
+У собак и кошек оттуда же скелет волкодава и движения (бег, потягивание — волкодав, шаг — волк);
+тела төбета, тазы и кошки, окрас, как садятся, лежат и спят — сделаны для этого сайта.
 
 Horse and camel models, coats, hair textures and part of the animations are derived from the art of the free game 0 A.D.
 Author: Wildfire Games — http://www.wildfiregames.com/
 Source: https://github.com/0ad/0ad (binaries/data/mods/public/art)
 License: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0) — http://creativecommons.org/licenses/by-sa/3.0/
+The dogs and the cat use the wolfhound skeleton and the wolfhound and wolf animations; their bodies, coats and resting poses were made for this site.
 Changes: re-shaped, re-coloured, new poses, converted for WebGL. The modified art in mal.js is under the same license.
