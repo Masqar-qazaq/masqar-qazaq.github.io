@@ -1,0 +1,53 @@
+/* ---------- собрать юрту человека: палитра, убранство, занятия ---------- */
+const TON=[ // наборы: ткани, ленты
+  {Q:[[[150,30,34],[206,160,60],[222,206,172]],[[38,62,122],[222,206,172],[150,30,34]],[[44,96,66],[206,160,60],[222,206,172]]],c:[[150,30,34],[30,96,100],[206,160,60]],f:[214,206,188]},
+  {Q:[[[104,20,40],[214,170,92],[222,206,172]],[[30,96,100],[222,206,172],[150,30,34]],[[196,104,40],[36,30,28],[222,206,172]]],c:[[104,20,40],[190,98,38],[222,206,172]],f:[204,190,164]},
+  {Q:[[[36,56,112],[206,160,60],[222,206,172]],[[150,30,34],[222,206,172],[36,30,28]],[[92,46,96],[222,206,172],[206,160,60]]],c:[[36,56,112],[150,30,34],[222,206,172]],f:[222,216,204]},
+  {Q:[[[36,84,60],[222,206,172],[150,30,34]],[[150,50,34],[206,160,60],[36,30,28]],[[60,40,90],[206,160,60],[222,206,172]]],c:[[36,84,60],[150,50,34],[206,160,60]],f:[196,184,160]},
+  {Q:[[[178,74,40],[222,206,172],[84,30,24]],[[28,74,84],[206,160,60],[222,206,172]],[[130,26,50],[222,206,172],[36,30,28]]],c:[[178,74,40],[28,74,84],[222,206,172]],f:[212,200,178]},
+  {Q:[[[92,24,30],[222,206,172],[206,160,60]],[[88,60,36],[222,206,172],[150,30,34]],[[34,66,104],[222,206,172],[190,98,38]]],c:[[92,24,30],[88,60,36],[222,206,172]],f:[184,170,146]},
+  {Q:[[[186,66,88],[222,206,172],[60,20,44]],[[40,104,96],[222,206,172],[206,160,60]],[[206,150,50],[104,20,28],[36,30,28]]],c:[[186,66,88],[40,104,96],[222,206,172]],f:[220,210,190]}];
+const KILT=[[[36,30,28],[150,30,34],[206,160,60]],[[222,206,172],[92,56,34],[150,30,34]],[[92,56,34],[222,206,172],[190,98,38]],[[150,30,34],[36,30,28],[222,206,172]],[[36,56,112],[190,98,38],[222,206,172]],[[222,206,172],[36,30,28],[150,30,34]],[[104,20,40],[222,206,172],[30,96,100]],[[44,84,62],[150,30,34],[222,206,172]]];
+const BASTY=['as','dombyra','qonaq','ertegi','shai','toguz','bata','tosek','qobyz','shash','kitap','asyqshy','uiqy'],ON=['besik','urshyq','saba','tigu','nan','diirmen','sabau','zhaima','keli'],SOL=['er','burkit','qamshy','asyq','qylysh','qozy','oiu','dombyra'];
+function sheet(names,c,g,sign){ // тұскиіз: бархат, кайма из рогов, вышитые имена
+  const W=1024,H=1024,q=a=>`rgb(${a.join()})`;g.setTransform(1,0,0,1,0,0);g.fillStyle=q(c.v);g.fillRect(0,0,W,H);g.save();g.scale(1,1);
+  const b=118;g.fillStyle=q(c.b);g.fillRect(0,0,W,b);g.fillRect(0,0,b,H);g.fillRect(W-b,0,b,H);g.fillStyle=q(c.d);for(const[x,y,w,h]of[[0,0,W,12],[0,0,12,H],[W-12,0,12,H],[b-12,b-12,W-2*b+24,12],[b-12,b-12,12,H],[W-b,b-12,12,H]])g.fillRect(x,y,w,h);g.strokeStyle=q(c.d);const st=(W-b)/7;for(let k=0;k<8;k++){horn(g,b/2+k*st,b*.56,40,0,.20,.9)}for(let k=1;k<8;k++)for(const s of[0,1])horn(g,s?W-b/2:b/2,b/2+k*(H-b*.6)/7.4,38,s?-Math.PI/2:Math.PI/2,.20,.9);
+  g.strokeStyle=q(c.g);g.lineWidth=5;g.setLineDash([12,6]);g.strokeRect(b+16,b+16,W-2*b-32,H);g.setLineDash([]);const n=names.length,x=W/2;if(sign?.naturalWidth||sign?.getContext){const S=n>5?660:520,q_=document.createElement('canvas');q_.width=q_.height=S;const u=q_.getContext('2d');u.drawImage(sign,0,0,S,S);u.globalCompositeOperation='multiply';u.fillStyle=q(c.g);u.fillRect(0,0,S,S);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=n>5?.20:.85;g.drawImage(q_,x-S/2,n>5?H*.56-S/2:H-S-30);g.restore()}/* знак хозяина, если он есть */g.textAlign='center';g.textBaseline='alphabetic';let y=b+126;const word=(s,px,col,y)=>{g.font=`700 ${px}px Arsenal,"PT Sans",sans-serif`;const w=g.measureText(s).width,k=Math.min(1,(W-2*b-110)/w);g.font=`700 ${px*k}px Arsenal,"PT Sans",sans-serif`;g.lineJoin='round';g.lineWidth=px*.10;g.strokeStyle=q(c.v.map(v=>v*.35));g.strokeText(s,x,y+px*.03);g.fillStyle=q(col);g.fillText(s,x,y);g.globalAlpha=.28;g.lineWidth=1.6;g.strokeStyle='#000';g.save();g.globalCompositeOperation='source-atop';g.restore();g.globalAlpha=1};
+  if(n){word(names[0],104,c.g,y);y+=34;g.strokeStyle=q(c.g);for(const s of[-1,1])horn(g,x+s*150,y+14,24,s*Math.PI/2,.2,3.2);g.fillStyle=q(c.g);rhomb(g,x,y+14,9);g.fill();const m=Math.min(7,n-1),st=(H-y-70)/7;for(let i=0;i<m;i++)word(names[i+1],Math.min(76,st*.80),[232,222,198],y+48+st*(i+.52));if(m<7&&!sign){g.strokeStyle=q(c.g);const yy=y+60+st*(m+7)/2;if(7-m>=2)for(const s of[0,Math.PI])horn(g,x,yy+(s?1:-1)*46,Math.min(92,(7-m)*24),s,.17,.5)}}
+  else if(!sign){g.strokeStyle=q(c.g);cross4(g,x,H*.56,150,.17)}g.restore()}
+function build(k,o={}){ // k — какая по счёту юрта; o: names, depth, what (своё занятие у предка с рассказом), sign
+  const s=new Sahna(k*131+17,o),r=s.r,m=s.m,T=TON[(k*3+(k/7|0))%TON.length];s.Q=T.Q;s.free={tor:1,L:1,R:1,table:1};s.key=k;
+  const band=s.any([[[226,218,200],[140,28,34],[38,62,122]],[[226,218,200],[36,30,28],[150,30,34]],[[150,30,34],[226,218,200],[206,160,60]],[[226,218,200],[30,96,100],[190,98,38]]]);
+  s.look=s.any([0,0,1,2]);const wall=s.any([0,1,2,0]);shell(m,{r,c:T.c,felt:T.f,uyq:s.any([[142,44,30],[126,58,34],[150,52,28],[104,40,28]]),band,band2:s.any([[T.c[0],[222,206,172],[36,30,28]],[T.c[1],[222,206,172],[36,30,28]]]),tund:r(),wall});
+  const zd=Math.sqrt(RAD*RAD-DOOR.w*DOOR.w)+.03;for(const q of[-1,1])s.parts['esik'+q]=()=>mul(pose(q*(DOOR.w+.01),.07,zd+.16),turnY(q*1.92*S01(0,1,s.open))); // створки распахиваются, когда подходит гость
+  // пол: текемет или сырмақ у төра, по бокам полосы, у порога земля
+  const K=()=>s.any(KILT),big=o.kilem?'kilem':s.any(['tekemet','syrmaq2','tekemet','kilem']),kb=big==='tekemet'?s.any([[[196,182,152],[88,54,36],[150,60,40]],[[120,110,96],[222,212,190],[104,40,34]],[[206,192,160],[52,44,42],[150,30,34]]]):K();
+  m.at(shift(0,.002,-1.62),m=>rug(m,4.7,2.55,{t:big,c:kb,bw:.16,s:big==='tekemet'?.95:.70,h:.012,e:K(),q:r()*6}));for(const q of[-1,1])m.at(pose(q*1.72,.0,.52,Math.PI/2),m=>rug(m,2.0,1.45,{t:s.any(['alasha','syrmaq','syrmaq2','tekemet']),c:K(),bw:.13,s:.62,h:.010,q:r()*6}));
+  if(r()<.8)m.at(shift(0,.016,-1.45),m=>rug(m,2.7+r()*.3,1.50,{t:s.any(['syrmaq','syrmaq2','syrmaq','kilem']),c:K(),e:K(),bw:.17,s:.56,h:.012,q:r()*6}));
+  // тұскиіз с именами над төром
+  const v=s.any([[[96,16,26],[34,44,88],[206,160,60]],[[30,38,84],[122,22,32],[214,176,96]],[[26,66,56],[110,24,32],[214,176,96]],[[74,20,54],[30,60,80],[214,176,96]]]);s.sheet=g=>sheet(o.names||[],{v:v[0],b:v[1],d:v[2],g:[226,186,96]},g,o.sign);
+  m.ink({mat:NAMES,a:WHI,b:WHI});const Y0=.52,Y1=1.86;m.net(26,14,(u,w)=>{const a=(u-.5)*1.52/RAD,y=MIX(Y0,Y1,w),R=(y<1.36?RAD:roofAt(y))-.062;return[Math.sin(a)*R,y,-Math.cos(a)*R]},(u,w)=>[u,1-w],{ao:()=>.95});
+  s.lamp=[...polar(deg(23),2.30),0];s.lamp=[s.lamp[0],.60,s.lamp[1],.62];
+  // занятия
+  const want=o.what||[],one=(k,l,a,b)=>want.find(w=>l.includes(w))||l[(k*a+(k/l.length|0)*b+(k>>5))%l.length];let main=one(k,BASTY,5,3);if(main==='shai'&&(o.depth??12)<9)main='qonaq';s.main=main;s.hearth='ot';ISTER[main](s);
+  const taken=(x,z,q)=>s.kisi.some(p=>!p.only&&!p.small&&Math.hypot(p.x-x,p.z-z)<q)||s.kisi.some(p=>p.only&&Math.hypot(p.x-x,p.z-z)<1.15)||s.things.some(p=>Math.hypot(p[0]-x,p[1]-z)<p[2]+q*.4),place=(A,fn,q,f)=>{for(let[a,R]of A){if(f)R=2.0;const[x,z]=polar(deg(a),R),[X,Z]=polar(deg(a),R-(f||0));if(!taken(x,z,q)&&!(f&&taken(X,Z,.72))&&fn(x,z,a)!==false)return true}return false};
+  const max=7,cost={besik:2,sabau:2,asyq:2},front={besik:.58,saba:.46,keli:.46,qozy:.5},go=(l,S,A,k_,b)=>{let w=one(k,l,k_,b);if(w===main||w==='dombyra'&&main==='qobyz'||w==='asyq'&&main==='asyqshy')w=l[(l.indexOf(w)+1)%l.length];if(s.kisi.length+(cost[w]||1)>max)return'';return place(A,(x,z)=>S[w](s,x,z),(cost[w]||1)>1&&!front[w]?1.05:.90,front[w])?w:''};
+  s.right=go(ON,ISTER_R,[[92,1.80],[104,1.84],[78,1.84],[118,1.76],[64,1.86],[132,1.72]],4,2);s.left=go(SOL,ISTER_L,[[-94,1.80],[-106,1.84],[-80,1.84],[-118,1.76],[-64,1.86],[-132,1.72]],3,1);
+  // мебель: к стенам, если там никого
+  const clear=(a,R,q)=>{const[x,z]=polar(deg(a),R);return!s.kisi.some(p=>Math.hypot(p.x-x,p.z-z)<q)&&!s.things.some(p=>Math.hypot(p[0]-x,p[1]-z)<p[2]*.6+q*.6)},put=(a,R,fn,ry=0)=>m.at(facing(deg(a),R,.012,ry),fn);
+  const sq=()=>s.any([[[30,90,80],[150,40,40]],[[120,30,60],[38,62,122]],[[36,70,110],[170,70,40]],[[90,40,30],[36,90,70]]]);
+  if(clear(-43,2.42,.62))put(-43,2.50,m=>ZAT.zhuk(m,r,{c1:sq(),c2:sq(),q:s.Q.concat(s.any(TON).Q),t:['korpe','quraq','alasha','korpe','irek'],n:4+(r()*5|0),p:2+(r()*2|0)}));
+  if(clear(46,2.30,.72))put(46,2.34,m=>ZAT.tosek(m,r,{q:s.Q,t:s.any([['korpe','quraq'],['quraq','korpe'],['kilem','korpe']]),sh:s.any([[[150,30,50],[206,160,60],[222,206,172]],[[36,56,112],[214,176,96],[222,206,172]],[[222,206,172],[150,30,34],[38,62,122]],[[36,92,76],[206,160,60],[222,206,172]]]),open:.30+r()*.28}));
+  const era=(o.depth??10)<8?0:(o.depth??10)<12?1:2,W=(a,y,fn,rz=0)=>{const q=deg(a),R=(y<1.36?RAD:roofAt(y))-.075;m.at(mul(pose(Math.sin(q)*R,y,-Math.cos(q)*R,-q),turnZ(rz)),fn)};
+  // мужская сторона: сёдла, оружие, домбыра на решётке
+  const men=[[m=>ZAT.sadaq(m,r),1.02,0],[m=>ZAT.qylysh(m),.62,-.35],[m=>ZAT.shapan(m,r,{c:s.any(MEN)}),1.42,0],[m=>ZAT.qamshy(m),1.24,0],[m=>m.at(shift(0,-.55,0),m=>ZAT.dombyra(m)),1.06,.12],[m=>ZAT.qorzhyn(m,r,{c:K()}),1.28,0]];if(era<2)men.push([m=>ZAT.qalqan(m),.98,0],[m=>m.at(shift(0,-.4,0),m=>ZAT.aybalta(m)),.92,.3]);else men.push([m=>m.at(shift(0,-.65,0),m=>ZAT.myltyq(m)),.94,.5]);if(era===1)men.push([m=>m.at(shift(0,-.65,0),m=>ZAT.myltyq(m)),.94,.5]);for(let i=men.length-1;i>0;i--){const j=r()*(i+1)|0;[men[i],men[j]]=[men[j],men[i]]}
+  [-82,-101,-120,-139].slice(0,3+(r()*2|0)).forEach((a,i)=>W(a,men[i][1],men[i][0],men[i][2]));if(s.left!=='er'&&clear(-137,2.2,.55)&&r()<.75)put(-137,2.22,m=>s.saddle(m),.5);
+  // женская сторона: посуда, припасы
+  if(clear(84,2.52,.5))put(82,2.58,m=>ZAT.kebezhe(m,r,{c:s.any([[150,58,34],[120,40,40],[60,84,60],[140,90,44]])}));if(clear(107,2.55,.5))put(107,2.60,m=>ZAT.asadal(m,r));if(s.right!=='saba'&&clear(130,2.4,.45))put(130,2.40,m=>r()<.5?ZAT.kubi(m,r):ZAT.saba(m,r));if(r()<.7)put(150,2.45,m=>ZAT.otyn(m,r),.6);W(70,1.20,m=>ZAT.torsyq&&m.at(shift(0,-.26,0),m=>ZAT.torsyq(m)));r();
+  if(o.tu)put(-19.5,2.52,m=>ZAT.tu(m,r,{c:[[150,30,34],[206,160,60],[222,206,172]]}));
+  // очаг
+  const heat=s.dim?.7:1;ZAT.oshak(m,r,{logs:s.hearth==='ot'?7:5,heat});if(s.hearth==='qazan')ZAT.qazan(m,r,{fill:s.any([[222,204,168],[206,176,130],[232,228,214]]),meat:r()<.7});else if(s.hearth==='shaugim')ZAT.shaugim(m,r,{brass:r()<.5,low:r()<.65});s.flame=s.dim?s.flame:s.hearth==='ot'?.95:.45;
+  put(23,2.30,m=>ZAT.shyraq(m));if(s.dim)s.lamp[3]*=.45;
+  if(r()<.42)for(const[a,R]of[[-26,1.05],[128,1.15],[-138,1.25],[28,1.05],[150,1.40]])if(clear(a,R,.55)&&!((s.free.table===0||s.free.tor===0)&&Math.abs(a)<70)){s.pet(a,R);break}
+  if(o.extra)o.extra(s,{put,W,clear});s.cost={людей:s.kisi.length,вершин:m.n};return s}
+const ZHETI={what:1};

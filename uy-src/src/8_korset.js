@@ -1,0 +1,20 @@
+/* ---------- кадр ---------- */
+const OLIK=new Float32Array(NS*4);
+function thingsOf(d,t,E,at){const p=P.thing;gl.useProgram(p.p);light(p,d,t,E);gl.uniform1f(p.u.uMe,-9);C.feed(p,d.vb,40,VERT);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,d.eb);let was='?',tl='?';for(const r of d.runs){if(r.hide)continue;if(r.part!==was){was=r.part;const m=r.part?d.parts[r.part]?.(t):I4;if(!m){was='?';continue}gl.uniformMatrix4fv(p.u.uO,false,m)}if(r.tile!==tl){tl=r.tile;gl.bindTexture(gl.TEXTURE_2D,tl?weave(tl):TEX.none)}gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_INT,r.at*4)}}
+const c01=c=>[c[0]/255*c[0]/255,c[1]/255*c[1]/255,c[2]/255*c[2]/255];
+function peopleOf(d,t,E){if(!d.kisi.length)return;const p=P.kisi,u=p.u;gl.useProgram(p.p);light(p,d,t,E);gl.bindTexture(gl.TEXTURE_2D,weave('irek'));
+  d.kisi.forEach((q,i)=>{const{m,b,e}=person(q.k),c=q.C;C.feed(p,b,20,BONE);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e);gl.uniform1f(u.uMe,q.me??-9);gl.uniformMatrix4fv(u.uO,false,q.M);gl.uniform4fv(u.uJ,q.B.J);
+    gl.uniform4f(u.uB,m.hip[1]+.02,m.sp[1]+.10*m.h/1.7,m.neck[1]-.012,m.chin+.35*(m.eye[1]-m.chin));gl.uniform3fv(u.uCa,c01(c.a||[58,72,108]));gl.uniform3fv(u.uCb,c01(c.b||[150,42,40]));gl.uniform3fv(u.uCc,c01(c.c||[206,160,60]));gl.uniform3fv(u.uCd,c01(c.d||[104,20,28]));gl.uniform3fv(u.uEye,m.eye);gl.uniform3fv(u.uMo,m.mouth);gl.uniform4f(u.uFc,m.hc-.005,m.chin,m.belt||m.sp[1],m.top);const W=WHO_[q.k];gl.uniform4f(u.uWho,W[0],W[1],q.mo??W[2],m.top-m.chin);gl.uniform1f(u.uLid,q.lid);gl.uniform1f(u.uSay,q.say||0);gl.uniform2f(u.uLook,q.eye,q.eyeV||0);
+    for(const[k,S,E]of[['uAl',m.sl,m.el],['uAr',m.sr,m.er]]){const D=n3(m3(E,S)),L=.115*m.h/1.7;gl.uniform4f(u[k],D[0]/L,D[1]/L,D[2]/L,.02-d3(S,D)/L)}
+    const no=q.hide,gr=q.grip,on=(k)=>!no.includes(k)&&(k!==14||!(gr[0]&&gr[1]))&&(k!==15||gr[0]||gr[1]);
+    if(q.only){for(const r of m.head_??=heads(m,q.k))gl.drawElements(gl.TRIANGLES,r[1],gl.UNSIGNED_SHORT,r[0]*2);return}
+    let s=-1,n=0;const flush=()=>{if(n)gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,s*2);n=0};for(const[k,a,l]of m.runs){if(k===14||k===15){flush();const h=l/2|0,L=m.half??={};const cut=L[k]??=split(m,a,l);if(!no.includes(k)){const f=k===15;if(!!gr[0]===f)gl.drawElements(gl.TRIANGLES,cut,gl.UNSIGNED_SHORT,a*2);if(!!gr[1]===f)gl.drawElements(gl.TRIANGLES,l-cut,gl.UNSIGNED_SHORT,(a+cut)*2)}continue}if(no.includes(k)){flush();continue}if(n&&s+n===a)n+=l;else{flush();s=a;n=l}}flush()})}
+const split=(m,a,l)=>{let k=0;while(k<l&&(m.B[m.I[a+k]*20+16]>>5)===2)k+=3;return k}; // где кончается левая кисть
+const heads=(m,k)=>{const o=[];let s=-1;for(let i=0;i<=m.I.length;i+=3){const v=i<m.I.length?m.B[m.I[i]*20+16]:0,ok=i<m.I.length&&(v>>5)===1&&![17,18,19,21].includes(v&31);if(ok&&s<0)s=i;if(!ok&&s>=0){o.push([s,i-s]);s=-1}}return o};
+const WHO_={er:[1,0,1],qart:[2,0,0],kelin:[1,1,0],kelin2:[1,1,0],aje:[2,1,0],qyz:[0,1,0],bala:[0,0,0],bope:[0,0,0]}; // возраст, женщина ли, усы
+function flames(d,t,E){const p=P.flame,u=p.u,q=(k,x,y,z,w,h,a,T=t)=>{gl.uniform1f(u.uK,k);gl.uniform3f(u.uC,x,y,z);gl.uniform2f(u.uZ,w,h);gl.uniform1f(u.uA,a);gl.uniform1f(u.uT,T%900);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};gl.useProgram(p.p);C.feed(p,P.quad,8,[['aP',2,0]]);gl.uniformMatrix4fv(u.uM,false,C.M);gl.uniformMatrix4fv(u.uW,false,d.W);gl.uniform3fv(u.uE,E);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,C.rug);gl.uniform1i(u.uRug,0);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const s=d.show??1,f=d.fire;
+  if(f>.05){const h=d.flame??.5,pot=d.hearth==='qazan';if(pot)q(1,0,-.12,0,.58,.42,.40*f*s);else q(1,0,-.28,0,.75,1.25,.42*f*s); // под қазаном огонь низкий: сквозь котёл не светит
+   for(const[x,z,k,w]of[[-.11,-.07,.72,.9],[.12,-.04,.66,.85],[.01,-.10,.84,1],[0,.05,1,1.15]])q(0,x*(pot?1.5:1),.050,z*(pot?1.5:1),.17*w*(.72+.5*h),pot?.20*k+.06:h*k*(.92+.08*Math.sin(t*3.1+x*40)),.80*s,t*(1+x)+x*50);}
+  if(d.lamp)q(1,d.lamp[0],d.lamp[1]-.16,d.lamp[2],.16,.32,.75*s);
+  for(const[x,y,z,w,h,a]of d.steam||[])q(2,x,y,z,w,h,a*s);if(f>.05)q(2,0,.55,0,.34,2.6,.16*s,t*.8+40);gl.depthMask(true)}
