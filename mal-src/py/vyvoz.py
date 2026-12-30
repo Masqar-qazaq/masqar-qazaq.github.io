@@ -1,7 +1,10 @@
 # всё в один mal.json: сетки, скелеты, движения, позы, картинки
-import json,base64,sys
+import json,base64,sys,os
+OUT=os.environ.get('OUT','/home/claude/mal/out/');TACK=not os.environ.get('NOTACK') # NOTACK=1 — без седла
 from geo import *
 import poses,tex
+if TACK:from er import er
+import tobeles
 def b64(a):return base64.b64encode(a.tobytes()).decode()
 def mesh(m):
     P=np.round(m['P']*8000).astype('<i2');D=np.round(np.clip(m['D'],-1.02,1.02)*32000).astype('<i2');n=len(P);B=np.zeros((n,4),np.uint8);W=np.zeros((n,4),np.uint8)
@@ -35,8 +38,14 @@ if __name__=='__main__':
     P,_=poses.horse_poses(r)
     for k in('graze','grazeL','grazeR'):cl[k]=still(*P[k])
     Q,t=P['paw'];cl['paw']=dict(n=len(Q),T=.95,Q=quat(Q),R=np.round(np.tile(t,(len(Q),1))*1000).astype(int).ravel().tolist())
+    for k,c in tobeles.clips(r).items():cl[k]=clip(c)
     lod=[horse(l)[1] for l in(0,1)];lod[1]['ao']=np.where(lod[1]['mat']==0,occlude(lod[1],lod[1]),1)
-    out['horse']=dict(names=[n.replace('Horse_','') for n in r.names],parent=r.parent,pivot=np.round(r.pivot,4).ravel().tolist(),speed={k:round(v,3) for k,v in sp.items()},clips=cl,lod=[mesh(m) for m in lod])
+    # седло со сбруей — в конце той же сетки: у неосёдланных хвост просто не рисуется
+    ride=None;nb=[int(m['T'].size) for m in lod]
+    for l in((0,1) if TACK else ()):
+        body=outward(pack(r.soup()[0]));e=er(body,r,l);e['ao']=occlude(e,join(body,e));lod[l]=join(lod[l],e);print('сбруя',l,len(e['P']),len(e['T']))
+        if l==0:ride=dict(seat=[round(float(x),4) for x in er.seat],stir=[round(float(x),4) for x in er.stir],bit=[[round(float(x),4) for x in b] for b in er.bit],w=[[int(j),round(float(x),4)] for j,x in er.w])
+    out['horse']=dict(**(dict(ride=ride) if TACK else {}),names=[n.replace('Horse_','') for n in r.names],parent=r.parent,pivot=np.round(r.pivot,4).ravel().tolist(),speed={k:round(v,3) for k,v in sp.items()},clips=cl,lod=[dict(mesh(m),**(dict(k=k) if TACK else {})) for m,k in zip(lod,nb)])
     # верблюд
     r2=camel();cl={};sp={};hoofs=[(K_+'Hoof_L',[.19,0,.38]),(K_+'Hoof_R',[-.19,0,.38]),(K_+'Hoof_back_L',[.17,0,-.48]),(K_+'Hoof_back_R',[-.17,0,-.48])]
     for k,f,n in(('walk','camel_walk',16),('trot','camel_trot',16)):
@@ -45,6 +54,6 @@ if __name__=='__main__':
     P2,_=poses.camel_poses(r2)
     for k in('graze','browse'):cl[k]=still(*P2[k])
     out['camel']=dict(names=[n.replace(K_,'') for n in r2.names],parent=r2.parent,pivot=np.round(r2.pivot,4).ravel().tolist(),speed={k:round(v,3) for k,v in sp.items()},clips=cl,lod=[mesh(camel_(l)[1]) for l in(0,1)])
-    b=r2.soup()[0];tex.save(tex.camels(b['UV'],b['T']),'/home/claude/mal/out/camel.webp');out['wool']=base64.b64encode(open('/home/claude/mal/out/camel.webp','rb').read()).decode()
-    b=r.soup()[0];tex.save(tex.horses(b['UV'],b['T']),'/home/claude/mal/out/coat.webp');out['coat']=base64.b64encode(open('/home/claude/mal/out/coat.webp','rb').read()).decode()
-    s=json.dumps(out,separators=(',',':'));open('/home/claude/mal/out/mal.json','w').write(s);import gzip;print('mal.json',len(s)//1024,'КБ, сжатый',len(gzip.compress(s.encode()))//1024,'КБ',{k:len(json.dumps(v))//1024 for k,v in out.items()})
+    b=r2.soup()[0];tex.save(tex.camels(b['UV'],b['T']),OUT+'camel.webp');out['wool']=base64.b64encode(open(OUT+'camel.webp','rb').read()).decode()
+    b=r.soup()[0];tex.save(tex.horses(b['UV'],b['T']),OUT+'coat.webp');out['coat']=base64.b64encode(open(OUT+'coat.webp','rb').read()).decode()
+    s=json.dumps(out,separators=(',',':'));open(OUT+'mal.json','w').write(s);import gzip;print('mal.json',len(s)//1024,'КБ, сжатый',len(gzip.compress(s.encode()))//1024,'КБ',{k:len(json.dumps(v))//1024 for k,v in out.items()})

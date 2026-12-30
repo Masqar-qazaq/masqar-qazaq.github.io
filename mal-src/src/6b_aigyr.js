@@ -1,0 +1,36 @@
+/* айғырлар: у каждого үйір свой хозяин. Чужих он не подпускает — сходятся, встают на дыбы, бьют, кусают, лягаются; побеждённого гонят прочь,
+   а своих кобыл хозяин заворачивает: уши прижаты, шея вытянута к земле */
+const F_=a=>[Math.sin(a),Math.cos(a)],RM=H=>H.wild?H.R*.62:H.R; // кобылы держатся ближе к середине, край — для чужих
+const act=(b,k,T,late=0)=>{b.act=k;b.au=-late/T;b.aT=T;b.hit=0};
+function peace(H){const W=H.war;if(!W)return;for(const b of[W.a,W.b]){b.pin=0;if(b.act&&b.au>.05){}b.mode='look';b.wait=1+H.r()*2;b.to=null;b.laps=0;b.lr=0;b.mad1=0;b.proud1=0}H.war=null;H.wars=1;H.next=12+H.r()*16}
+// завернуть кобыл: зайти снаружи и погнать к середине
+function herdIn(H,s,n,q=.66){let m=null,v=RM(H)*q;s.hq=q;for(const b of H.B){if(b.rival||b===s||b.type!=='mare'||b.held||b.sent>H.t)continue;const d=Math.hypot(b.X,b.Z);if(d>v){v=d;m=b}}if(!m||n<=0){s.mode='look';s.wait=2.5+H.r()*3;s.gaze=0;s.snk1=0;s.ward=null;return false}
+  const a=Math.atan2(m.X,m.Z),d=Math.min(H.R-1,Math.hypot(m.X,m.Z)+2.3);s.ward=m;s.left=n-1;s.snk1=1;s.mode='snake';s.laps=0;s.wayt=0;go(s,Math.sin(a)*d,Math.cos(a)*d,GAIT.horse.trot*1.15,'snake');return true}
+function snake(H,s,dt){const m=s.ward;if(!m)return;s.wayt+=dt;if(!s.drv){const a=Math.atan2(m.X,m.Z),d=Math.min(H.R-1,Math.hypot(m.X,m.Z)+2.2);s.to=[Math.sin(a)*d,Math.cos(a)*d];s.stuck=0;if(Math.hypot(s.to[0]-s.X,s.to[1]-s.Z)<1.6||s.wayt>5){s.drv=1;s.wayt=0;const w=a+3.14159+(H.r()-.5)*.8,l=RM(H)*(.15+H.r()*.25);m.sent=H.t+14;m.held=null;go(m,-Math.sin(a)*l+Math.cos(w)*1.5,-Math.cos(a)*l+Math.sin(w)*1.5,GAIT.horse.trot,'walk');m.ear1=1}}
+  else{const f=F_(m.a),x=m.X-f[0]*2.6+Math.cos(m.a)*1.1*Math.sin(s.wayt*1.3),z=m.Z-f[1]*2.6-Math.sin(m.a)*1.1*Math.sin(s.wayt*1.3);s.to=[x,z];s.stuck=0;s.v1=Math.max(1.2,m.v+.5);if(!m.to&&m.v<.4||s.wayt>5.5){s.drv=0;m.ear1=0;herdIn(H,s,s.left,s.hq)}}}
+// один шаг ссоры
+function aigyr(H,dt,e){const r=H.r,W=H.war,T=GAIT.horse;if(!H.wild)return;if(H.flee>0||e.calm){if(W)peace(H);return}
+  const A=H.B[0];if(!W){if(A.mode==='snake')snake(H,A,dt);H.next=(H.next??2.5+r()*3)-dt;if(H.next>0||A.mode==='snake')return;const L=H.B.filter(b=>b.rival&&b.mode!=='run');if(!L.length)return;const b=L[r()*L.length|0],a=Math.atan2(b.X,b.Z);H.war={a:A,b,st:'come',t:0,dir:a,n:4+(r()*3|0),P:[Math.sin(a)*H.R*.76,Math.cos(a)*H.R*.76]};b.proud1=1;go(b,Math.sin(a)*(H.R*.76+1.5),Math.cos(a)*(H.R*.76+1.5),T.trot,'dare');return}
+  W.t+=dt;const{a:a_,b,P}=W,next=s=>{W.st=s;W.t=0},D=F_(W.dir);
+  if(W.st==='come'){if(W.t>.9&&!W.off){W.off=1;a_.proud1=1;a_.see1=1;go(a_,P[0]-D[0]*1.5,P[1]-D[1]*1.5,T.run*.72,'dare')}
+    const near=(q,s)=>Math.hypot(q.X-P[0]-D[0]*1.5*s,q.Z-P[1]-D[1]*1.5*s)<1.4;if(W.off&&!b.to&&near(b,1)){b.wait=2;b.mode='dare'}if(W.off&&(near(a_,-1)&&(near(b,1)||W.t>9)||W.t>14)){
+      W.phi=Math.atan2(b.X-a_.X,b.Z-a_.Z);W.D=Math.max(2.3,Math.hypot(b.X-a_.X,b.Z-a_.Z));W.M=[(a_.X+b.X)/2,(a_.Z+b.Z)/2];W.D1=2.55;for(const q of[a_,b]){q.pin=1;q.to=null;q.mode='dare';q.act=null;q.mad1=1;q.off_=0;q.off1=0;q.back=0;q.back1=0}next('face');
+      for(const m of H.B)if(!m.rival&&m!==a_&&Math.hypot(m.X-W.M[0],m.Z-W.M[1])<7&&!m.mom){const x=m.X-W.M[0],z=m.Z-W.M[1],l=Math.hypot(x,z)||1;go(m,m.X+x/l*4-D[0]*3,m.Z+z/l*4-D[1]*3,T.trot)}}}
+  else if(W.st==='face'){if(W.t>.7&&!W.p1){W.p1=1;(r()<.5?a_:b).stamp=1.9}if(W.t>1.5&&!W.p2){W.p2=1;(a_.stamp>0?b:a_).stamp=1.6}if(W.t>3.2){W.p1=W.p2=0;W.rd=0;next('gap')}}
+  else if(W.st==='gap'){if(W.t<dt*1.5){W.spin=(r()<.5?-1:1)*(.35+r()*.75);W.D1=2.45}W.phi+=W.spin*dt*sq(W.t/.35)*(1-sq((W.t-.65)/.35));if(W.t>.95){if(W.rd>=W.n)return rout(H,W);W.rd++;const q=r(),k=W.rd===1||q<.42?'rear':q<.68?'box':q<.84?'dash':'kick',x=r()<.5?a_:b,y=x===a_?b:a_;W.k=k;W.x=x;W.y=y;
+      if(k==='rear'){act(x,'rear',2.7+r()*.3);act(y,'rear',2.7+r()*.3,.12+r()*.35);W.D1=1.62;W.T=3.2}else if(k==='box'){act(x,'box',1.35);act(y,r()<.6?'box':'dash',1.4,.35+r()*.3);W.D1=1.80;W.T=1.95}else if(k==='dash'){act(x,'dash',1.35);y.back1=-.55;y.proud1=1.3;W.D1=2.15;W.T=1.7}else{x.off1=3.14159*(r()<.5?-1:1);W.D1=2.9;W.T=3.2;W.kicked=0}next('hit')}}
+  else if(W.st==='hit'){if(W.k==='rear')W.D1=W.t>.38&&W.t<1.95?1.05:2.35;else if(W.k==='box')W.D1=W.t>.18&&W.t<.95?1.45:2.3; // вверху сходятся грудь в грудь, вниз — расходятся
+    if(W.k==='kick'){const x=W.x;if(W.t>.95&&!W.kicked){W.kicked=1;act(x,'kick',.95);W.y.back1=-.9;W.y.proud1=1.4}if(W.t>2.05)x.off1=0}if(W.t>W.T){W.y.back1=0;a_.proud1=b.proud1=1;next('gap')}}
+  else if(W.st==='rout'){const w=W.w,l=W.l;if(!W.ch&&W.t>.55){W.ch=1;w.pin=0;w.act=null;w.lr=0;w.laps=0;go(w,l.X,l.Z,T.run,'chase')}if(W.ch&&!W.stop){w.to=[l.X-Math.sin(l.a)*2.5,l.Z-Math.cos(l.a)*2.5];w.stuck=0;w.v1=Math.max(2.4,Math.min(T.run*1.02,l.v*.96+Math.max(0,Math.hypot(l.X-w.X,l.Z-w.Z)-3)*.5))}if(!W.stop&&(W.t>3.0+W.long||!l.to)){W.stop=1;w.to=null;w.laps=0;w.mode='look';w.wait=99;w.mad1=0;w.proud1=1.2;w.gaze=0}if(W.stop&&W.t>5.0+W.long){l.lr=0;l.rival=1;w.rival=0;l.mad1=l.proud1=0;w.proud1=0;w.lr=0;if(H.B[0]!==w){const i=H.B.indexOf(w);H.B[i]=H.B[0];H.B[0]=w}
+      H.war=null;H.wars=(H.wars||0)+1;H.next=15+r()*18;
+      // пока дрались, подобрался ещё один — гонят и его
+      const c=!W.chain&&H.B.find(q=>q.rival&&q!==l&&Math.hypot(q.X,q.Z)<H.R*.80);w.drv=0;if(c){H.war={a:w,b:c,chain:1,st:'charge',t:0,dir:0,P};w.mad1=1;c.to=null;c.mode='look';c.wait=9;c.see1=1}else herdIn(H,w,2+(r()*2|0),.45)}}
+  else if(W.st==='charge'){const d=Math.hypot(b.X-a_.X,b.Z-a_.Z),a=Math.atan2(b.X,b.Z);if(!W.go){go(a_,b.X,b.Z,T.run*.95,'chase');if(d<6.5||W.t>5){W.go=1;W.w=a_;W.l=b;run_(H,a_,b,1);W.long=.4;W.stop=0;W.ch=0;W.st='rout';W.t=0}}}
+  // держим бойцов на местах: середина, ось между ними, сколько до соперника
+  if(a_.pin){W.D+=((W.D1||2.4)-W.D)*(1-Math.exp(-dt*(W.st==='hit'?4.6:3.2)));const f=F_(W.phi),lim=H.R-1.4,ml=Math.hypot(...W.M);if(ml>lim-1.6){W.M[0]*=1-dt*.5;W.M[1]*=1-dt*.5}for(const[q,s]of[[a_,-1],[b,1]]){q.off_=(q.off_||0)+((q.off1||0)-(q.off_||0))*(1-Math.exp(-dt*4.2));q.back+=((q.back1||0)-q.back)*(1-Math.exp(-dt*3));const d=W.D/2-q.back,x=W.M[0]+f[0]*d*s,z=W.M[1]+f[1]*d*s,vx=x-q.X,vz=z-q.Z,k=1-Math.exp(-dt*9);q.pv=Math.min(1.6,Math.hypot(vx,vz)*k/Math.max(dt,1e-3));q.X+=vx*k;q.Z+=vz*k;const w=W.phi+(s>0?3.14159:0)+q.off_;q.a+=veer_(w-q.a)*(1-Math.exp(-dt*7))}}
+  // пока двое заняты, третий крадётся к кобылам
+  if((W.st==='hit'||W.st==='gap')&&W.rd===2&&!W.spy){W.spy=1;const c=H.B.find(q=>q.rival&&q!==b&&q!==a_&&q.mode!=='run');if(c&&r()<.75){const a=Math.atan2(c.X,c.Z);go(c,Math.sin(a)*H.R*.66,Math.cos(a)*H.R*.66,T.walk*1.3,'sneak')}}}
+const sq=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+// побеждённый уходит по краю, победитель гонит его
+function run_(H,w,l,easy){const r=H.r,a=Math.atan2(l.X,l.Z),s=(l.X-w.X)*Math.cos(a)-(l.Z-w.Z)*Math.sin(a)>0?1:-1,R=GAIT.horse.run;for(const[q,k,lr,n]of[[l,1.04,.95,5]]){q.pin=0;q.act=null;q.off_=q.off1=q.back=q.back1=0;q.stamp=0;q.lr=H.R*lr;q.pa=a+s*(q===l?.55:.30);q.pw_=s;q.laps=n;q.wait=0;go(q,Math.sin(q.pa)*q.lr,Math.cos(q.pa)*q.lr,R*k,q===l?'run':'chase')}l.mad1=.4;l.proud1=0;w.mad1=1;w.proud1=0;w.pin=0;w.to=null;w.off_=w.off1=w.back=w.back1=0;w.mode='chase';w.wait=9;if(!easy)act(w,'dash',1.2)}
+function rout(H,W){const owner=H.r()<.86;W.w=owner?W.a:W.b;W.l=owner?W.b:W.a;W.long=H.r()*1.3;W.stop=0;W.ch=0;run_(H,W.w,W.l);W.st='rout';W.t=0}

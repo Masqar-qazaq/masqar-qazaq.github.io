@@ -27,7 +27,7 @@ function settle(W){for(const y of W.yards||[])W.blocks=[...W.blocks,[y.x,y.z,(y.
     add=(kind,c,R,n,o)=>H.push(herd(kind,c[0],c[1],Math.min(R,c[2]-3),c[4],n,(r()*1e9)|0,{big:W.grow,...o}));
   const inner=Math.min(edge+2.5,24);let c;
   // косяк — самая просторная поляна недалеко от дерева
-  if(c=best(17,c=>c[3]<inner&&c[2]>10,c=>Math.min(c[2],20)-c[3]*.62))add('horse',c,17,Math.max(5,Math.min(9,c[2]*.48|0)),{foals:.6,near:1});
+  if(c=best(17,c=>c[3]<inner&&c[2]>10,c=>Math.min(c[2],20)-c[3]*.62))add('horse',c,17,Math.max(5,Math.min(9,c[2]*.48|0)),{foals:.6,near:1,rivals:2,ra:(W.a0??0)+.5});
   if(c=best(13,c=>c[3]<inner&&c[2]>9,c=>Math.min(c[2],16)-c[3]*.55))add('camel',c,13,Math.max(3,Math.min(6,c[2]*.36|0)),{near:1});
   for(let k=0;k<(W.n<40?0:3);k++)if(c=best(11,c=>c[3]<inner&&c[2]>8.5,c=>Math.min(c[2],13)-c[3]*.35-r()*2))add(k===1?'camel':'horse',c,11,k===1?3:4,{foals:.5,near:1});
   // степь вокруг
