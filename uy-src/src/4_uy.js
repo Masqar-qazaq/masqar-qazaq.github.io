@@ -2,6 +2,7 @@
 const RAD=2.90,KER=1.36; // радиус по решётке, высота решётки
 const ROOF=[[2.93,1.36],[2.95,1.44],[2.93,1.56],[2.85,1.72],[2.68,1.92],[2.40,2.17],[2.04,2.42],[1.66,2.64],[1.28,2.84],[1.02,2.965],[.90,3.02]]; // уық: гнётся у стены и прямо идёт к шаңырақу
 const roofAt=y=>{for(let i=1;i<ROOF.length;i++)if(y<=ROOF[i][1]){const[a,b]=ROOF[i-1],[c,d]=ROOF[i];return a+(c-a)*(y-b)/(d-b)}return .9},ceil=r=>{for(let i=1;i<ROOF.length;i++)if(r>=ROOF[i][0]){const[a,b]=ROOF[i-1],[c,d]=ROOF[i];return b+(d-b)*(r-a)/(c-a||1e-6)}return 3.02};
+let RIM=2.80; // дальше этого ковры упираются в стену; у очага на улице стен нет
 const DOOR={w:.47,h:1.38}; // половина ширины проёма, высота
 const polar=(t,r)=>[Math.sin(t)*r,-Math.cos(t)*r]; // t от төра, вправо (женская сторона) — плюс
 const facing=(t,r,y=0,ry=0)=>{const[x,z]=polar(t,r);return pose(x,y,z,-t+ry)}; // лицом к очагу
@@ -39,10 +40,10 @@ function shell(m,q){ // q: палитра и мелочи этой юрты
 function rug(m,w,l,o){ // лежит от середины: w по x, l по z
   const b=o.bw??.17,h=o.h??.014,c=o.c,f=o.f||{},X=w/2,Z=l/2,s=o.s||.62,W=o.mat??FELT;const nx=Math.max(2,Math.round(w/.22)),nz=Math.max(2,Math.round(l/.22)),wav=(x,z)=>h+.0024*Math.sin(x*7+z*3+(o.q||0))+.0018*Math.sin(z*9-x*4);
   const flat=(x0,x1,z0,z1,uv,ny=nz,n_=nx)=>m.net(n_,ny,(u,v)=>{const x=MIX(x0,x1,u),z=MIX(z1,z0,v);return[x,wav(x,z),z]},(u,v)=>uv(MIX(x0,x1,u),MIX(z1,z0,v)));
-  m.ink({mat:W,tile:o.t||'syrmaq',a:c[0],b:c[1],d:c[2],clip:2.80,...f});flat(-X+b,X-b,-Z+b,Z-b,(x,z)=>[x/s+(o.q||0)*.37,z/s]);
-  if(b>.01){const e=o.e||c;m.ink({mat:W,tile:o.bt||'zhiek',a:e[0],b:e[1],d:e[2],clip:2.80});flat(-X,X,Z-b,Z,(x,z)=>[x/(b*1.15),(Z-z)/b],1);flat(-X,X,-Z,-Z+b,(x,z)=>[x/(b*1.15),(z+Z)/b],1);flat(-X,-X+b,-Z+b,Z-b,(x,z)=>[z/(b*1.15),(x+X)/b],nz,1);flat(X-b,X,-Z+b,Z-b,(x,z)=>[z/(b*1.15),(X-x)/b],nz,1)}
-  const e=(x0,z0,x1,z1)=>{const n=Math.max(nx,nz);m.net(n,1,(u,v)=>{const x=MIX(x0,x1,u),z=MIX(z0,z1,u);return[x,v*wav(x,z),z]},(u,v)=>[u*4,v*.05],{ao:(u,v)=>.45+.5*v})};m.ink({mat:FELT,a:(o.e||c)[0].map(v=>v*.7),b:BLK,clip:2.80});e(-X,Z,X,Z);e(X,Z,X,-Z);e(X,-Z,-X,-Z);e(-X,-Z,-X,Z)}
-const mat_=(m,w,l,c,t='korpe',h=.05,o={})=>{m.ink({mat:o.mat??SILK,tile:t,a:c[0],b:c[1],d:c[2]||c[1],gl:.12,clip:2.82});m.net(12,16,(u,v)=>{const x=(u-.5)*w,z=(.5-v)*l,e=Math.min(1,Math.min(u,1-u)*w/.05,Math.min(v,1-v)*l/.05);return[x,h*Math.sqrt(Math.max(0,1-(1-e)*(1-e)))+.006*Math.sin(x*11)*Math.sin(z*9)*e,z]},(u,v)=>[(u-.5)*w/(o.s||.5),(.5-v)*l/(o.s||.5)],{ao:(u,v)=>.55+.45*S01(0,.08,Math.min(u,1-u,v,1-v))})}; // көрпеше: узкая стёганая подстилка
+  m.ink({mat:W,tile:o.t||'syrmaq',a:c[0],b:c[1],d:c[2],clip:RIM,...f});flat(-X+b,X-b,-Z+b,Z-b,(x,z)=>[x/s+(o.q||0)*.37,z/s]);
+  if(b>.01){const e=o.e||c;m.ink({mat:W,tile:o.bt||'zhiek',a:e[0],b:e[1],d:e[2],clip:RIM});flat(-X,X,Z-b,Z,(x,z)=>[x/(b*1.15),(Z-z)/b],1);flat(-X,X,-Z,-Z+b,(x,z)=>[x/(b*1.15),(z+Z)/b],1);flat(-X,-X+b,-Z+b,Z-b,(x,z)=>[z/(b*1.15),(x+X)/b],nz,1);flat(X-b,X,-Z+b,Z-b,(x,z)=>[z/(b*1.15),(X-x)/b],nz,1)}
+  const e=(x0,z0,x1,z1)=>{const n=Math.max(nx,nz);m.net(n,1,(u,v)=>{const x=MIX(x0,x1,u),z=MIX(z0,z1,u);return[x,v*wav(x,z),z]},(u,v)=>[u*4,v*.05],{ao:(u,v)=>.45+.5*v})};m.ink({mat:FELT,a:(o.e||c)[0].map(v=>v*.7),b:BLK,clip:RIM});e(-X,Z,X,Z);e(X,Z,X,-Z);e(X,-Z,-X,-Z);e(-X,-Z,-X,Z)}
+const mat_=(m,w,l,c,t='korpe',h=.05,o={})=>{m.ink({mat:o.mat??SILK,tile:t,a:c[0],b:c[1],d:c[2]||c[1],gl:.12,clip:RIM+.02});m.net(12,16,(u,v)=>{const x=(u-.5)*w,z=(.5-v)*l,e=Math.min(1,Math.min(u,1-u)*w/.05,Math.min(v,1-v)*l/.05);return[x,h*Math.sqrt(Math.max(0,1-(1-e)*(1-e)))+.006*Math.sin(x*11)*Math.sin(z*9)*e,z]},(u,v)=>[(u-.5)*w/(o.s||.5),(.5-v)*l/(o.s||.5)],{ao:(u,v)=>.55+.45*S01(0,.08,Math.min(u,1-u,v,1-v))})}; // көрпеше: узкая стёганая подстилка
 // тело под одеялом: высота покрывала над местом (x поперёк, z вдоль от головы к ногам)
 const lying=(o={})=>{const s=o.s||1,sd=o.side??1,k=o.bend??.5;const B=[[0,.10,.20,.11,.19],[sd*.02,.36,.17,.12,.15],[sd*.04,.60,.19,.14,.17],[-sd*.10*k,.86,.15,.17,.13],[-sd*.20*k,1.05,.13,.12,.125],[-sd*.05*k,1.26,.10,.20,.10],[sd*.05*k,1.48,.10,.10,.115]];return(x,z)=>{let h=0;x/=s;z/=s;for(const[X,Z,rx,rz,H]of B){const q=((x-X)/rx)**2+((z-Z)/rz)**2;h=Math.max(h,H*1.45*Math.exp(-q*.62))}return h*s}};
 function cover(m,w,l,body,c,t,o={}){ // көрпе поверх спящих; z от 0 (плечи) до l

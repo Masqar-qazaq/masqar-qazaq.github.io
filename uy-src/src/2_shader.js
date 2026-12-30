@@ -1,14 +1,16 @@
 /* ---------- шейдеры: вещи и люди при свете очага ---------- */
 const FILM_=`vec3 film(vec3 c){return pow(1.-exp(-c*3.2),vec3(.4545));}`;
 // свет очага, светильника и неба через шаңырақ; тени от людей и қазана ложатся на пол и стены
-const LIGHT=`uniform vec3 uE,uL,uL2;uniform vec4 uS[NS];uniform float uF,uLamp,uDay,uMe,uNS;
+// uOut: x — под открытым небом (круг у очага), y — во сколько раз больше қазан, zw — где закат; небо то же, что на странице
+const LIGHT=`uniform vec3 uE,uL,uL2;uniform vec4 uS[NS],uOut;uniform float uF,uLamp,uDay,uMe,uNS;
 vec2 veil(vec3 P,vec3 N){vec3 a=uL-P,b=uL2-P;float la=length(a),lb=length(b),s=1.,o=1.,z=1.;a/=la;b/=lb;for(int i=0;i<NS;i++){vec4 c=uS[i];if(c.w<.001||abs(float(i)-uMe)<1.1)continue;vec3 q=c.xyz-P;float d=dot(q,q),t=dot(q,a);if(t>0.&&t<la)s*=smoothstep(c.w*.45,c.w*1.10+.13*t,sqrt(max(0.,d-t*t)));t=dot(q,b);if(t>0.&&t<lb)z*=smoothstep(c.w*.45,c.w*1.10+.13*t,sqrt(max(0.,d-t*t)));o*=1.-.62*clamp(dot(N,q)/sqrt(d)+.25,0.,1.)*c.w*c.w/max(d,c.w*c.w);}return vec2(s+z*.001,floor(z*63.)+min(.99,o));}
-const vec3 FIRE=vec3(1.,.50,.19),WARM=vec3(1.,.64,.33),NIGHT_=vec3(.42,.45,.55);
+const vec3 FIRE=vec3(1.,.50,.19),WARM=vec3(1.,.64,.33),NIGHT_=vec3(.42,.45,.55),AMB_=vec3(.040,.053,.082),DSK_=vec3(.105,.056,.036);
 vec3 lum(vec3 P,vec3 N,vec3 V,float ao,float gl,out vec3 sp){vec2 v=veil(P,N);float s=min(1.,v.x),o=fract(v.y)*ao,z=floor(v.y)/63.;vec3 a=uL-P,b=uL2-P;float la=length(a),lb=length(b);a/=la;b/=lb;
-float fa=uF*.42/(.52+la*la*.66),fb=uLamp*.30/(.10+lb*lb*.95);float na=max(0.,dot(N,a)*.86+.14),nb=max(0.,dot(N,b)*.86+.14);
+float fa=uOut.x>.5?uF*.78/(1.+la*la*.10):uF*.42/(.52+la*la*.66),fb=uLamp*.30/(.10+lb*lb*.95);float na=max(0.,dot(N,a)*.86+.14),nb=max(0.,dot(N,b)*.86+.14);
 vec3 l=FIRE*fa*na*s*mix(.55,1.,ao)*1.15+WARM*fb*nb*z*mix(.6,1.,ao);
+if(uOut.x>.5)l+=(AMB_*(.66+.34*N.y)*1.25+DSK_*max(0.,dot(N,normalize(vec3(uOut.z,.16,uOut.w)))+.10)*1.35+vec3(.95,.84,.68)*.020+vec3(.030,.015,.006)*uF*max(0.,.4-N.y))*mix(.35,1.,o);else{
 l+=(vec3(.0140,.0074,.0038)*uF+vec3(.0085,.0058,.0036)*uLamp+vec3(.0020,.0024,.0038))*mix(1.,.50,smoothstep(1.4,3.1,P.y))*(.62+.38*N.y*.6+.25*max(0.,dot(N,-normalize(P*vec3(1.,.0,1.)+1e-4))))*o; // отсвет от стен и пола
-vec3 u=vec3(0.,3.35,0.)-P;float lu=length(u);l+=NIGHT_*uDay*(uMe>-5.?.40:1.)*max(0.,dot(N,u/lu))*max(0.,u.y/lu)*o*1.9/(1.+lu*lu*.18);
+vec3 u=vec3(0.,3.35,0.)-P;float lu=length(u);l+=NIGHT_*uDay*(uMe>-5.?.40:1.)*max(0.,dot(N,u/lu))*max(0.,u.y/lu)*o*1.9/(1.+lu*lu*.18);}
 sp=vec3(0.);if(gl>.001){float e=exp2(2.+gl*7.);vec3 h=normalize(a+V),g=normalize(b+V);sp=(FIRE*fa*s*pow(max(0.,dot(N,h)),e)+WARM*fb*z*pow(max(0.,dot(N,g)),e))*gl*(.25+e*.030);}
 return l;}`;
 // шум страницы ложится по клеткам, поэтому берём его дважды, повёрнутым по-разному: клеток не видно
@@ -38,7 +40,7 @@ else if(m<13.5){vec4 q=texture2D(uName,vT);c=q.rgb*q.rgb;h=.0016*dot(q.rgb,vec3(
 else if(m<14.5){em=a*(1.4+.3*sin(uT*9.+vR.x*40.)*sin(uT*13.));c=vec3(0.);}
 else{c*=.66+.36*n1+.22*n2;h=.0020*n1;k=1.;} // земля, зола
 if(k>.5&&near>.01){vec3 P=cross(Y,N),Q=cross(N,X);float e=dot(X,P);e=abs(e)<1e-12?1e-12:e;vec3 g=(P*dFdx(h)+Q*dFdy(h))/e;float l=length(g);g*=min(1.,.75/max(l,1e-5));N=normalize(N-g*near);}
-vec3 l=lum(vP,N,V,ao,gl,sp);if(length(vP.xz)<.345&&vP.y>.12){if(m>11.5&&m<12.5){l=vec3(.200,.130,.072)*uF*(.80+.35*n1)*(1.-.35*smoothstep(.12,.27,length(vP.xz)));sp*=.35;}else if(m>4.5&&m<5.5)l=l*.22+vec3(.05,.03,.018)*uF;else{l=l*.40+vec3(.05,.030,.017)*uF;sp*=.35;}}vec3 o=c*l*2.35;if(m>5.5&&m<6.5){vec3 r=reflect(-V,N);float e=.5+.5*r.y,f=pow(1.-max(0.,dot(N,V)),4.);o=c*(l*.55+uF*(vec3(.42,.21,.09)*(1.-e)+vec3(.10,.07,.05)*e)*(.4+.6*ao)*(1.+2.*f));o+=sp*(c*.6+.2)*2.6;}else o+=sp*mix(c,vec3(.35),.35)*1.6;
+vec3 l=lum(vP,N,V,ao,gl,sp);float B=uOut.x*4.+1.;if(length(vP.xz)<.345*uOut.y&&vP.y>.12*uOut.y){if(m>11.5&&m<12.5){l=vec3(.200,.130,.072)*uF*(.80+.35*n1)*(1.-.35*smoothstep(.12,.27,length(vP.xz)/uOut.y))*(1.+uOut.x*.35);sp*=.35;}else if(m>4.5&&m<5.5){l=l*(.22-.10*uOut.x)+vec3(.05,.03,.018)*uF;if(uOut.x>.5)l+=FIRE*uF*.55*smoothstep(.40,-.55,N.y)*smoothstep(.46,.20,vP.y/uOut.y);}else{l=l*.40+vec3(.05,.030,.017)*uF*B;sp*=.35;}}vec3 o=c*l*2.35;if(m>5.5&&m<6.5){vec3 r=reflect(-V,N);float e=.5+.5*r.y,f=pow(1.-max(0.,dot(N,V)),4.);o=c*(l*.55+uF*(vec3(.42,.21,.09)*(1.-e)+vec3(.10,.07,.05)*e)*(.4+.6*ao)*(1.+2.*f)*(1.+uOut.x*.8));o+=sp*(c*.6+.2)*2.6;}else o+=sp*mix(c,vec3(.35),.35)*1.6;
 gl_FragColor=vec4(film((o+em)*uGone),1.);}`];
 // люди: кости считает JS, здесь только поворот частей. aK: часть и вещество, доля предплечья или кисть, затенение
 const KISI_=[`attribute vec3 aP;attribute vec4 aN,aK;uniform mat4 uM,uW,uO;uniform vec4 uJ[24];uniform vec4 uB,uAl,uAr,uWho;uniform vec3 uEye;uniform float uLid;varying vec3 vP,vN,vR;varying vec4 vK;
@@ -102,4 +104,5 @@ float ns(vec2 p){return texture2D(uRug,p*.03125).r;}
 void main(){vec2 q=vQ;if(uK<.5){float y=q.y,n=ns(vec2(q.x*2.0,y*2.1-uT*1.7))*.6+ns(vec2(q.x*4.6+7.,y*4.6-uT*3.1))*.4,x=q.x+(n-.5)*1.15*y+.10*sin(uT*2.3)*y*y,w=(.66-.56*y)*smoothstep(-.04,.10,y)*(1.-.30*y),d=abs(x)/max(w,.02)+(1.-n)*y*1.25+smoothstep(.55,1.,y)*.9,a=1.-smoothstep(.42,1.05,d),k=1.-smoothstep(.0,.60,d);
 vec3 c=mix(vec3(.80,.13,.010),vec3(1.,.42,.07),a)*a*.72+vec3(1.,.78,.36)*k*.50;gl_FragColor=vec4(c*uA,a*.30*uA);}
 else if(uK<1.5){float r=length(vec2(q.x,(q.y-.5)*2.));gl_FragColor=vec4(vec3(1.,.44,.14)*pow(max(0.,1.-r),2.4)*uA,0.);} // ореол
+else if(uK>2.5){vec2 g=vec2(q.x*8.+.8*sin(q.y*6.+uT*1.3),q.y*11.-uT*1.25),i=floor(g),e=fract(g)-.5;float h=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5453),s=step(.86,h);e+=(vec2(fract(h*97.),fract(h*57.))-.5)*.6;s*=exp(-dot(e*vec2(1.,2.3),e*vec2(1.,2.3))*170.)*smoothstep(.02,.14,q.y)*(1.-smoothstep(.25+.7*fract(h*31.),.35+.7*fract(h*31.),q.y))*(1.-smoothstep(.45,.95,abs(q.x)));gl_FragColor=vec4(vec3(1.,.55,.18)*s*1.7*uA,0.);} // искры
 else{float y=q.y,a0=ns(vec2(q.x*1.3+uC2(),y*2.2-uT*.35)),b0=ns(vec2(q.x*2.8+a0*1.5,y*4.6-uT*.55+3.)),n=a0*.55+b0*.45,x=q.x+(a0-.5)*1.0*(.3+y),e=exp(-x*x*5.)*(1.-smoothstep(.7,1.,abs(q.x))),a=smoothstep(.34,.82,n)*e*smoothstep(0.,.12,y)*pow(1.-y,1.2)*uA;gl_FragColor=vec4(vec3(.62,.50,.40)*a*.55,a*.55);}}`.replace('uC2()','0.')];
