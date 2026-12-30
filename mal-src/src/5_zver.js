@@ -1,0 +1,17 @@
+// из чего складывается зверь: доли тела, масть, волосы — и его поза в эту минуту
+const KIND={},IMG={};
+function setup(D){const add=(k,re,o)=>{const g=rig_(D[k]),N=g.N,neck=new Float32Array(N),body=new Float32Array(N);for(let i=0;i<N;i++){const q=re.test(g.names[i])?1:0;neck[i]=q;body[i]=1-q}const ids=l=>l.map(n=>g.id[n]);KIND[k]={rig:g,neck,body,P:Pose(g),...o,chain:ids(o.chain),ears:ids(o.ears),tail:ids(o.tail)}};
+  add('horse',/^(Neck|Head|ear)/,{img:'coat',tile:[.5,.25,0,0],hair:[.5,.75,.5,.25],eye:[.088,1.695,1.215],chain:['Neck','Neck_1','Neck_2','Head'],ears:['ear_R','ear_L'],tail:['Tail','Tail_3','Tail_5','Tail_7']});
+  add('camel',/^(Neck|Head|Bot)/,{img:'wool',fade:1,tile:[.5,1,0,0],hair:[.5,0,.5,.5],eye:[9,9,9],chain:['Neck_01','Neck_03','Neck_04','Head'],ears:[],tail:['Tail','Tail_02']});
+  for(const k of['coat','wool']){const im=IMG[k]=new Image;im.src='data:image/webp;base64,'+D[k]}}
+// доли тела: у жеребёнка ноги длинные, туловище, шея и голова короткие; у жеребца шея толще
+function frame_(kind,type){const g=KIND[kind].rig,S=new Float32Array(g.N*3).fill(1),set=(re,x,y,z)=>g.names.forEach((n,i)=>{if(re.test(n)){S[i*3]=x;S[i*3+1]=y;S[i*3+2]=z}});let lift=1,L=1;if(kind==='camel'){set(/^(Arm|Forearm|Hand|Foreleg|Shin|Foot)/,1.13,1,1.13);set(/^Belly/,1.08,1.05,1.03);if(type==='calf'){set(/^(Pelvis|Spine|Belly)/,.55,.55,.52);set(/^Neck/,.50,.62,.58);set(/^Head|^Bot/,.62,.62,.58);set(/^(shoulder|upperarm)/,.55,.60,.55);set(/^(Arm|Thigh|Leg)/,.55,.70,.55);set(/^(Forearm|Hand|Foreleg|Shin|Foot)/,.58,.80,.58);set(/^Hoof/,.6,.7,.6);set(/^Tail/,.55,.5,.55);L=.5}if(type==='bull'){set(/^(Spine|Pelvis)/,1.05,1.05,1.02);set(/^Neck/,1.15,1.10,1.02);set(/^Head/,1.06,1.05,1.03);L=1.2}}
+ 
+  if(type==='foal'){set(/^(Spine|Belly)/,.54,.56,.53);set(/^Spine_2/,.52,.58,.52);set(/^Neck/,.50,.60,.58);set(/^Head/,.68,.66,.58);set(/^ear/,.95,1.,.95);set(/^(shoulder|upperarm)/,.56,.62,.55);set(/^Arm/,.60,.78,.60);set(/^(Forearm|Hand)/,.64,.90,.64);set(/^Hoof/,.60,.7,.60);set(/^Thigh/,.56,.72,.56);set(/^Leg/,.60,.80,.60);set(/^(Shin|Foot)/,.64,.92,.64);set(/^Hoof_back/,.60,.7,.60);set(/^Tail/,.60,.40,.6);L=.26}
+  if(type==='tai'){set(/^(Spine|Belly)/,.80,.80,.80);set(/^Neck/,.78,.82,.82);set(/^Head/,.86,.84,.82);set(/^(shoulder|upperarm)/,.80,.84,.80);set(/^(Arm|Forearm|Hand|Hoof|Leg|Shin|Foot)/,.84,.92,.84);set(/^Thigh/,.82,.88,.82);set(/^Tail/,.8,.72,.8);L=.6}
+  if(type==='stallion'){set(/^Neck/,1.20,1.10,1.04);set(/^Head/,1.05,1.04,1.02);set(/^Spine_2/,1.06,1.03,1.02);L=1.12}
+  if(type==='mare'){set(/^Belly/,1.08,1.06,1.02);set(/^Neck/,1.06,1.04,1.)}
+  const foot=n=>{let i=g.id[n],y=g.pivot[i*3+1]*S[i*3+1];while(g.parent[i]>=0){const p=g.parent[i];y-=(g.pivot[i*3+1]-g.pivot[p*3+1])*S[p*3+1];i=p}return y/g.pivot[1]};lift=Math.max(foot('Hoof_L'),foot('Hoof_back_L'));return{S,lift,L}}
+const COATS=[ // масть: лист, оттенок, грива — торы, күрең, жирен, құла, қара, көк, жирен қасқа и их оттенки
+  [0,[128,124,118],[30,24,20]],[0,[104,100,96],[24,20,18]],[1,[132,122,116],[28,20,18]],[1,[176,150,130],[34,24,20]],[2,[112,108,104],[150,96,60]],[2,[92,80,74],[96,58,38]],[2,[126,130,124],[206,176,132]],[3,[120,118,114],[44,34,26]],[3,[98,92,88],[34,28,22]],[4,[122,120,120],[26,24,24]],[5,[124,124,124],[190,188,182]],[5,[92,94,98],[92,92,94]],[6,[124,118,112],[150,104,72]]];
+const WOOL=[[0,[128,122,114],[139,96,61]],[0,[156,148,134],[153,106,66]],[0,[94,82,72],[119,79,48]],[0,[176,174,168],[163,115,74]]]; // қоңыр, сары, қара қоңыр, ақ
