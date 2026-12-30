@@ -72,7 +72,7 @@ function Paint(C){let gl=null,p=null,buf={},pose=null,coat={},ok=false;const P32
   const SH=new Float32Array(900*7);let sp=null,spOf=null;
   function shade(list,e){if(!list.length||!ok||gl!==C.gl)return;if(spOf!==gl){spOf=gl;const s=(t,x)=>{const q=gl.createShader(t);gl.shaderSource(q,x);gl.compileShader(q);return q},r={p:gl.createProgram(),a:{},u:{}};gl.attachShader(r.p,s(gl.VERTEX_SHADER,'attribute vec2 aQ;attribute vec4 aI;attribute vec3 aJ;uniform mat4 uM;varying vec3 vQ;void main(){vQ=vec3(aQ,aJ.z);float c=cos(aI.w),s=sin(aI.w);vec2 q=aQ*vec2(aJ.y,aJ.x);gl_Position=uM*vec4(aI.x+q.x*c+q.y*s,aI.z,aI.y+q.y*c-q.x*s,1.);}'));gl.attachShader(r.p,s(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vQ;uniform float uD;void main(){float r=dot(vQ.xy,vQ.xy);gl_FragColor=vec4(0.,0.,0.,vQ.z*uD*exp(-r*2.6)*(1.-smoothstep(.55,1.,r)));}'));gl.linkProgram(r.p);for(const n of['aQ','aI','aJ'])r.a[n]=gl.getAttribLocation(r.p,n);for(const n of['uM','uD'])r.u[n]=gl.getUniformLocation(r.p,n);sp=r;load('quad',new Float32Array([-1,-1,1,-1,-1,1,1,1]))}
     let n=0;const put=(x,z,y,a,l,w,k)=>{if(n>=900)return;const o=n++*7;SH[o]=x;SH[o+1]=z;SH[o+2]=y;SH[o+3]=a;SH[o+4]=l;SH[o+5]=w;SH[o+6]=k};
-    for(const b of list){const k=b.s*b.size,L=b.lie||0,tall=b.kind==='camel'?1.25:1;put(b.x,b.z,.012*b.s,b.a,(1.15+.25*L)*k*tall,(.62+.2*L)*k*tall,.62+.2*L);if(b.feet)for(const f of b.feet){const c=Math.cos(b.a),q=Math.sin(b.a);put(b.x+(f[0]*c+f[2]*q)*b.s,b.z+(f[2]*c-f[0]*q)*b.s,.016*b.s,b.a,.16*k*tall,.13*k*tall,.85*Math.max(0,1-f[1]*5))}}
+    for(const b of list){if(b.man){put(b.wx,b.wz,b.lift*b.s,0,.44*b.s*b.h,.44*b.s*b.h,.62);continue}const k=b.s*b.size,L=b.lie||0,tall=b.kind==='camel'?1.25:1;put(b.x,b.z,.012*b.s,b.a,(1.15+.25*L)*k*tall,(.62+.2*L)*k*tall,.62+.2*L);if(b.feet)for(const f of b.feet){const c=Math.cos(b.a),q=Math.sin(b.a);put(b.x+(f[0]*c+f[2]*q)*b.s,b.z+(f[2]*c-f[0]*q)*b.s,.016*b.s,b.a,.16*k*tall,.13*k*tall,.85*Math.max(0,1-f[1]*5))}}
     load('shade',SH.subarray(0,n*7));gl.useProgram(sp.p);gl.uniformMatrix4fv(sp.u.uM,false,C.M);gl.uniform1f(sp.u.uD,e.shade);C.feed(sp,buf.shade,28,[['aI',4,0],['aJ',3,16]]);for(const a of['aI','aJ'])C.many.vertexAttribDivisorANGLE(sp.a[a],1);gl.bindBuffer(gl.ARRAY_BUFFER,buf.quad);gl.enableVertexAttribArray(sp.a.aQ);gl.vertexAttribPointer(sp.a.aQ,2,gl.FLOAT,false,8,0);C.many.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP,0,4,n);for(const a of['aI','aJ'])C.many.vertexAttribDivisorANGLE(sp.a[a],0);gl.disableVertexAttribArray(sp.a.aQ)}
   return{draw,shade,P32,ready,reset(){gl=null;spOf=null}}}
 // из чего складывается зверь: доли тела, масть, волосы — и его поза в эту минуту
@@ -172,8 +172,22 @@ function room(W){const D=new Float32Array(SIDE*SIDE).fill(99),put=(x,z,r)=>{cons
   for(let j=0;j<W.n*7;j+=7)put(W.f[j],W.f[j+1],W.f[j+2]*1.05);for(const[x,z,r]of W.blocks)put(x,z,r);if(W.turf)for(let x=-6;x<=6;x+=.25)for(let z=-6;z<=6;z+=.25)if(W.turf(x,z)>.03)put(x,z,.15);const a=CELL,b=CELL*1.41421,S=SIDE;
   for(let j=0;j<S;j++)for(let i=0;i<S;i++){const k=j*S+i;let d=D[k];if(i)d=Math.min(d,D[k-1]+a);if(j){d=Math.min(d,D[k-S]+a);if(i)d=Math.min(d,D[k-S-1]+b);if(i<S-1)d=Math.min(d,D[k-S+1]+b)}D[k]=d}
   for(let j=S-1;j>=0;j--)for(let i=S-1;i>=0;i--){const k=j*S+i;let d=D[k];if(i<S-1)d=Math.min(d,D[k+1]+a);if(j<S-1){d=Math.min(d,D[k+S]+a);if(i<S-1)d=Math.min(d,D[k+S+1]+b);if(i)d=Math.min(d,D[k+S-1]+b)}D[k]=d}return D}
+// площадки для игр: просторные места недалеко от дерева и дальше в ауле; W.a0 — с какой стороны обычно смотрят
+function yards(W){const D=room(W),S=SIDE,C=[],Y=[];for(let j=2;j<S-2;j++)for(let i=2;i<S-2;i++){const x=i*CELL-HALF,z=j*CELL-HALF,l=Math.hypot(x,z);if(l<3.4||l>27)continue;const s=W.ell(x,z),m=(D[j*S+i]-.10)/s;if(m>4.4)C.push([x,z,m,l,s])}
+  const best=(R,score)=>{let q=null,v=-1e9;for(const c of C){if(c[2]<R+1.1)continue;const w=score(c);if(w>v&&Y.every(h=>Math.hypot(h.x-c[0],h.z-c[1])>h.R*h.s+(R+3)*c[4])){v=w;q=c}}return q},side=c=>Math.cos(Math.atan2(c[0],c[1])-(W.a0??0)),
+    add=(c,R,big)=>{const[x,z,,,s]=c,a=Math.atan2(x,z),S_=Math.sin(a),K=Math.cos(a),doors=[];const near=[];for(let j=0;j<W.n*7;j+=7){const d=Math.hypot(W.f[j]-x,W.f[j+1]-z)/s;if(d<34)near.push([d,j])}near.sort((p,q)=>p[0]-q[0]);
+      for(const[,j]of near.slice(0,26)){const r=W.f[j+2],w=W.f[j+3],X=W.f[j]+Math.sin(w)*r*1.22,Z=W.f[j+1]+Math.cos(w)*r*1.22,dx=x-X,dz=z-Z,L=dx*dx+dz*dz||1e-6;if(near.some(([,k])=>{const u=W.f[k]-X,v=W.f[k+1]-Z,t=Math.max(0,Math.min(1,(u*dx+v*dz)/L));return Math.hypot(u-dx*t,v-dz*t)<W.f[k+2]*1.05+.25*s})||W.blocks.some(([bx,bz,br])=>{const u=bx-X,v=bz-Z,t=Math.max(0,Math.min(1,(u*dx+v*dz)/L));return Math.hypot(u-dx*t,v-dz*t)<br}))continue;doors.push([(-dx*K+dz*S_)/s,(-dz*K-dx*S_)/s]);if(doors.length>11)break}
+      Y.push({x,z,s,a,R,big,doors})};let c;
+  if(c=best(5.4,c=>Math.min(c[2],9)*.5-Math.abs(c[3]-7)*.55+side(c)*2.6))add(c,5.4,1);
+  if(c=best(4.4,c=>Math.min(c[2],7)*.5-Math.abs(c[3]-6.5)*.4+side(c)*1.6))add(c,4.4,0);
+  if(c=best(5.9,c=>Math.min(c[2],9)*.4-Math.abs(c[3]-9)*.35+side(c)*1.2))add(c,5.9,1);
+  if(c=best(2.7,c=>-Math.abs(c[3]-5.5)*.4+side(c)*1.4))add(c,2.7,0);
+  if(W.n>40)for(let k=0;k<4;k++){const a=k*1.57+2.2;if(c=best(k&1?3:4.4,c=>-Math.abs(c[3]-(k<2?9:15))*.25+Math.cos(Math.atan2(c[0],c[1])-a)*3))add(c,k&1?3:4.4,0)}
+  // к своей площадке идут не через чужую
+  for(const y of Y){const c=Math.cos(y.a),S_=Math.sin(y.a),ok=y.doors.filter(([X,Z])=>{const dx=y.s*(X*c+Z*S_),dz=y.s*(Z*c-X*S_),L=dx*dx+dz*dz||1e-6;return Y.every(o=>{if(o===y||o.R===5.9)return true;const u=o.x-y.x,v=o.z-y.z,t=Math.max(0,Math.min(1,(u*dx+v*dz)/L));return Math.hypot(u-dx*t,v-dz*t)>o.R*o.s})});y.doors=(ok.length?ok:y.doors).slice(0,6)}
+  return Y}
 // расселить стада: косяк и верблюды внутри аула, табуны — в степи за крайними юртами, по кругу
-function settle(W){const D=room(W),S=SIDE,r=rnd_(W.n*7+31),H=[],C=[],EDGE=new Float32Array(72);let edge=0;const sec=(x,z)=>(Math.floor(Math.atan2(x,z)/6.28318*72)+72)%72;
+function settle(W){for(const y of W.yards||[])W.blocks=[...W.blocks,[y.x,y.z,(y.R+1.5)*y.s]];const D=room(W),S=SIDE,r=rnd_(W.n*7+31),H=[],C=[],EDGE=new Float32Array(72);let edge=0;const sec=(x,z)=>(Math.floor(Math.atan2(x,z)/6.28318*72)+72)%72;
   for(let j=0;j<W.n*7;j+=7){const l=Math.hypot(W.f[j],W.f[j+1]),q=sec(W.f[j],W.f[j+1]);edge=Math.max(edge,l);for(const k of[-2,-1,0,1,2]){const i=(q+k+72)%72;EDGE[i]=Math.max(EDGE[i],l)}}
   for(let j=2;j<S-2;j++)for(let i=2;i<S-2;i++){const x=i*CELL-HALF,z=j*CELL-HALF,l=Math.hypot(x,z);if(l<3.2||l>40.5)continue;const s=W.ell(x,z),m=(D[j*S+i]-.12)/s;if(m>5)C.push([x,z,m,l,s,l>EDGE[sec(x,z)]+3*s])}
   // R0 — какого размера круг хотим; соседние стада не налезают друг на друга
@@ -183,14 +197,14 @@ function settle(W){const D=room(W),S=SIDE,r=rnd_(W.n*7+31),H=[],C=[],EDGE=new Fl
   // косяк — самая просторная поляна недалеко от дерева
   if(c=best(17,c=>c[3]<inner&&c[2]>10,c=>Math.min(c[2],20)-c[3]*.62))add('horse',c,17,Math.max(5,Math.min(9,c[2]*.48|0)),{foals:.6,near:1});
   if(c=best(13,c=>c[3]<inner&&c[2]>9,c=>Math.min(c[2],16)-c[3]*.55))add('camel',c,13,Math.max(3,Math.min(6,c[2]*.36|0)),{near:1});
-  for(let k=0;k<(W.n<40?0:4);k++)if(c=best(11,c=>c[3]<inner&&c[2]>8.5,c=>Math.min(c[2],13)-c[3]*.35-r()*2))add(k===1?'camel':'horse',c,11,k===1?3:4,{foals:.5,near:1});
+  for(let k=0;k<(W.n<40?0:3);k++)if(c=best(11,c=>c[3]<inner&&c[2]>8.5,c=>Math.min(c[2],13)-c[3]*.35-r()*2))add(k===1?'camel':'horse',c,11,k===1?3:4,{foals:.5,near:1});
   // степь вокруг
   const N=W.n<40?2:W.own?4:8;for(let k=0;k<N;k++){const a=k/N*6.28318+.5+r()*.3,cam=k%3===1;if(c=best(cam?26:32,c=>c[5]&&c[2]>22&&Math.abs(veer_(Math.atan2(c[0],c[1])-a))<.42,c=>-c[3]*3+Math.min(c[2],40)*.12))add(cam?'camel':'horse',c,cam?26:32,cam?7:13,{foals:.45})}
   return H}
 // api: страница даёт холст, взгляд и юрты, здесь — стада и всё, что с ними происходит
 const api=C=>{const pa=Paint(C);let H=[],list=[],tick=0;
   const hoofs={horse:['Hoof_L','Hoof_R','Hoof_back_L','Hoof_back_R'],camel:['Hoof_L','Hoof_R','Hoof_back_L','Hoof_back_R']};
-  const A={KIND,COATS,WOOL,frame:frame_,pa,mix:mix_,clear:clear_,unit:unit_,bend,bones,joint,herd,settle,room,pose:pose_,live,scare,get herds(){return H},set herds(v){H=v},
+  const A={KIND,COATS,WOOL,frame:frame_,pa,mix:mix_,clear:clear_,unit:unit_,bend,bones,joint,herd,settle,room,yards,pose:pose_,live,scare,get herds(){return H},set herds(v){H=v},
     // мир: f и n — юрты аула (x, z, радиус …), ell — сколько единиц в метре, blocks — что ещё обходить, grow — насколько подросли жеребята
     reset(){pa.reset()},
     world(W){H=settle(W);list=[];return H},
@@ -202,7 +216,7 @@ const api=C=>{const pa=Paint(C);let H=[],list=[],tick=0;
     pick(e){tick++;list=[];const M=C.M,E=C.eye;for(const h of H){if(!h.seen)continue;for(const b of h.B){const x=h.x+b.X*h.s,z=h.z+b.Z*h.s,s=h.s*e.up,R=1.7*s,w=M[3]*x+M[7]*s+M[11]*z+M[15];if(w<-R)continue;const X=M[0]*x+M[4]*s+M[8]*z+M[12],Y=M[1]*x+M[5]*s+M[9]*z+M[13];if(Math.abs(X)>w+R*e.kx||Math.abs(Y)>w+R*e.ky)continue;const px=e.px*s/Math.max(.02,Math.hypot(x-E[0],E[1]-s,z-E[2]));if(px<1.1)continue;b.x=x;b.z=z;b.s=s;b.px=px;b.L=b.F.L*(e.cold?1.12:1);b.vv=b.w?b.w[1]*b.m+.3*b.w[0]*b.m:0;b.lod=px>46*e.fine?0:1;if(b.gone!==0||b.due<=tick){pose_(h,b,e);b.gone=0;b.due=tick+(px>38?1:px>12?2:4)}
         if(px>70*e.fine){const g=KIND[b.kind].rig;b.feet=hoofs[b.kind].map(n=>{const i=g.id[n]*12,v=g.pivot,k=g.id[n]*3,p=[v[k],.0,v[k+2]+.05];return[0,1,2].map(t=>b.M[i+t*4]*p[0]+b.M[i+t*4+1]*p[1]+b.M[i+t*4+2]*p[2]+b.M[i+t*4+3])})}else b.feet=null;list.push(b)}}
       if(list.length>ROWS){list.sort((a,b)=>b.px-a.px);list.length=ROWS}list.sort((a,b)=>(a.kind<b.kind?-1:a.kind>b.kind?1:0)||a.lod-b.lod);return list},
-    draw(e){return list.length?pa.draw(list,e):0},shade(e){pa.shade(list,e)},get list(){return list},
+    draw(e){return list.length?pa.draw(list,e):0},shade(e,men){pa.shade(men?.length?list.concat(men):list,e)},get list(){return list},
     // на пути ли зверь: для полёта и для людей
     bump(x,y,z,m){for(const b of list){if(y>(b.kind==='camel'?2.15:1.6)*b.s*b.size+.04)continue;const S=Math.sin(b.a),c=Math.cos(b.a),k=b.s*b.size,X=x-b.x,Z=z-b.z,r=.52*k+m;if(X*X+Z*Z>(r+.8*k)*(r+.8*k))continue;const t=Math.max(-.7*k,Math.min(.8*k,X*S+Z*c)),u=X-S*t,v=Z-c*t,d=Math.hypot(u,v);if(d<r){const q=d>1e-4?r/d:0;return q?[b.x+S*t+u*q,b.z+c*t+v*q]:[b.x+S*t+c*r,b.z+c*t-S*r]}}return null}};
   return A};

@@ -92,6 +92,7 @@ class Man:
             back=np.array([-1. if k=='l' else 1.,0,0]) if d[1]<-.6 else np.array([0,-1.,0])
             if z@back<0:z=-z
             H=((v-ha)@x).max();u0=(v-ha)@x/H;yy=(v-c)@y;kn=np.clip((u0-.42)/.22,0,1);v=v-np.outer(yy*kn*.52,y)
+            s.__dict__.setdefault('hand',{})[k]=dict(o=ha+x*(.46*H)+y*((c-ha)@y)+z*((c-ha)@z)*.6,x=x.copy(),y=y.copy(),z=z.copy(),A=curl[i]*.45) # костяшки: место, вдоль пальцев, поперёк, куда смотрит ладонь
             # сгибаем пальцы к ладони двумя суставами
             for at,share in((.46,.45),(.70,.55)):
                 o=ha+x*(at*H)+y*((c-ha)@y)+z*((c-ha)@z)*.6;m=np.clip(((v-ha)@x/H-at)/.06,0,1) if at<.5 else np.clip((u0-at)/.06,0,1);A=curl[i]*share*m;e=v-o;px,pz=e@x,e@z;ca,sa=np.cos(A),np.sin(A)
