@@ -9,11 +9,12 @@ function herdIn(H,s,n,q=.66){let m=null,v=RM(H)*q;s.hq=q;for(const b of H.B){if(
 function snake(H,s,dt){const m=s.ward;if(!m)return;s.wayt+=dt;if(!s.drv){const a=Math.atan2(m.X,m.Z),d=Math.min(H.R-1,Math.hypot(m.X,m.Z)+2.2);s.to=[Math.sin(a)*d,Math.cos(a)*d];s.stuck=0;if(Math.hypot(s.to[0]-s.X,s.to[1]-s.Z)<1.6||s.wayt>5){s.drv=1;s.wayt=0;const w=a+3.14159+(H.r()-.5)*.8,l=RM(H)*(.15+H.r()*.25);m.sent=H.t+14;m.held=null;go(m,-Math.sin(a)*l+Math.cos(w)*1.5,-Math.cos(a)*l+Math.sin(w)*1.5,GAIT.horse.trot,'walk');m.ear1=1}}
   else{const f=F_(m.a),x=m.X-f[0]*2.6+Math.cos(m.a)*1.1*Math.sin(s.wayt*1.3),z=m.Z-f[1]*2.6-Math.sin(m.a)*1.1*Math.sin(s.wayt*1.3);s.to=[x,z];s.stuck=0;s.v1=Math.max(1.2,m.v+.5);if(!m.to&&m.v<.4||s.wayt>5.5){s.drv=0;m.ear1=0;herdIn(H,s,s.left,s.hq)}}}
 // один шаг ссоры
-function aigyr(H,dt,e){const r=H.r,W=H.war,T=GAIT.horse;if(!H.wild)return;if(H.flee>0||e.calm){if(W)peace(H);return}
+function aigyr(H,dt,e){const r=H.r,W=H.war,T=GAIT.horse;if(!H.wild||H.T)return;if(H.flee>0||e.calm){if(W)peace(H);return}
   const A=H.B[0];if(!W){if(A.mode==='snake')snake(H,A,dt);H.next=(H.next??2.5+r()*3)-dt;if(H.next>0||A.mode==='snake')return;const L=H.B.filter(b=>b.rival&&b.mode!=='run');if(!L.length)return;const b=L[r()*L.length|0],a=Math.atan2(b.X,b.Z);H.war={a:A,b,st:'come',t:0,dir:a,n:4+(r()*3|0),P:[Math.sin(a)*H.R*.76,Math.cos(a)*H.R*.76]};b.proud1=1;go(b,Math.sin(a)*(H.R*.76+1.5),Math.cos(a)*(H.R*.76+1.5),T.trot,'dare');return}
   W.t+=dt;const{a:a_,b,P}=W,next=s=>{W.st=s;W.t=0},D=F_(W.dir);
   if(W.st==='come'){if(W.t>.9&&!W.off){W.off=1;a_.proud1=1;a_.see1=1;go(a_,P[0]-D[0]*1.5,P[1]-D[1]*1.5,T.run*.72,'dare')}
-    const near=(q,s)=>Math.hypot(q.X-P[0]-D[0]*1.5*s,q.Z-P[1]-D[1]*1.5*s)<1.4;if(W.off&&!b.to&&near(b,1)){b.wait=2;b.mode='dare'}if(W.off&&(near(a_,-1)&&(near(b,1)||W.t>9)||W.t>14)){
+    const near=(q,s)=>Math.hypot(q.X-P[0]-D[0]*1.5*s,q.Z-P[1]-D[1]*1.5*s)<1.4;if(W.off&&!b.to&&near(b,1)){b.wait=2;b.mode='dare'}if(W.t>14&&Math.hypot(b.X-a_.X,b.Z-a_.Z)>4.6)return peace(H); // не сошлись — и ладно
+    if(W.off&&(near(a_,-1)&&(near(b,1)||W.t>9&&Math.hypot(b.X-a_.X,b.Z-a_.Z)<4.6)||W.t>14)){
       W.phi=Math.atan2(b.X-a_.X,b.Z-a_.Z);W.D=Math.max(2.3,Math.hypot(b.X-a_.X,b.Z-a_.Z));W.M=[(a_.X+b.X)/2,(a_.Z+b.Z)/2];W.D1=2.55;for(const q of[a_,b]){q.pin=1;q.to=null;q.mode='dare';q.act=null;q.mad1=1;q.off_=0;q.off1=0;q.back=0;q.back1=0}next('face');
       for(const m of H.B)if(!m.rival&&m!==a_&&Math.hypot(m.X-W.M[0],m.Z-W.M[1])<7&&!m.mom){const x=m.X-W.M[0],z=m.Z-W.M[1],l=Math.hypot(x,z)||1;go(m,m.X+x/l*4-D[0]*3,m.Z+z/l*4-D[1]*3,T.trot)}}}
   else if(W.st==='face'){if(W.t>.7&&!W.p1){W.p1=1;(r()<.5?a_:b).stamp=1.9}if(W.t>1.5&&!W.p2){W.p2=1;(a_.stamp>0?b:a_).stamp=1.6}if(W.t>3.2){W.p1=W.p2=0;W.rd=0;next('gap')}}

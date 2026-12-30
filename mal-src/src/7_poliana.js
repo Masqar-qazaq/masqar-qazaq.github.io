@@ -32,4 +32,4 @@ function settle(W){for(const y of W.yards||[])W.blocks=[...W.blocks,[y.x,y.z,(y.
   for(let k=0;k<(W.n<40?0:3);k++)if(c=best(11,c=>c[3]<inner&&c[2]>8.5,c=>Math.min(c[2],13)-c[3]*.35-r()*2))add(k===1?'camel':'horse',c,11,k===1?3:4,{foals:.5,near:1});
   // степь вокруг
   const N=W.n<40?2:W.own?4:8;for(let k=0;k<N;k++){const a=k/N*6.28318+.5+r()*.3,cam=k%3===1;if(c=best(cam?26:32,c=>c[5]&&c[2]>22&&Math.abs(veer_(Math.atan2(c[0],c[1])-a))<.42,c=>-c[3]*3+Math.min(c[2],40)*.12))add(cam?'camel':'horse',c,cam?26:32,cam?7:13,{foals:.45})}
-  return H}
+  ways(W,D,C,edge,inner,H);return H}

@@ -1,12 +1,12 @@
 // api: страница даёт холст, взгляд и юрты, здесь — стада и всё, что с ними происходит
 const api=C=>{const pa=Paint(C);let H=[],list=[],tick=0;
   const hoofs={horse:['Hoof_L','Hoof_R','Hoof_back_L','Hoof_back_R'],camel:['Hoof_L','Hoof_R','Hoof_back_L','Hoof_back_R']};for(const k in BREED)hoofs[k]=['FrontToe_L','FrontToe_R','BackToe_L','BackToe_R'];
-  const A={KIND,COATS,WOOL,frame:frame_,pa,mix:mix_,clear:clear_,unit:unit_,bend,bones,joint,herd,settle,room,yards,pose:pose_,live,scare,get herds(){return H},set herds(v){H=v},
+  const A={KIND,COATS,WOOL,trek,whither,kosh,trail,get way(){return WAY},frame:frame_,pa,mix:mix_,clear:clear_,unit:unit_,bend,bones,joint,herd,settle,room,yards,pose:pose_,live,scare,get herds(){return H},set herds(v){H=v},
     // мир: f и n — юрты аула (x, z, радиус …), ell — сколько единиц в метре, blocks — что ещё обходить, grow — насколько подросли жеребята
     reset(){pa.reset()},
     world(W){H=settle(W);list=[];kennel(W,H);return H},get pets(){return IT},get homes(){return HOMES},kennel,itStep,itPose,pup,BREED,
     // один шаг жизни: dt — секунды, e — {eye, flies, fast, cold, calm, puff, grow, sees(x,z,r) → пикселей в метре или 0}
-    step(dt,e){waft(dt);for(const h of H){const p=e.sees(h.x,h.z,(h.R+3)*h.s);h.px=p*h.s;h.seen=h.px>1.1;if(!h.seen){if(h.B[1]&&e.grow!==undefined)for(const b of h.B)if(b.mom&&Math.abs(b.big-e.grow)>.04)grown(b,e.grow);h.far=(h.far||0)+dt;continue}h.far=0;
+    step(dt,e){waft(dt);if(WAY)WAY.cool-=dt;if(dt>0)plough();for(const h of H){const p=e.sees(h.x,h.z,(h.R+3)*h.s);h.px=p*h.s;h.seen=h.px>1.1;if(!h.seen){if(h.B[1]&&e.grow!==undefined)for(const b of h.B)if(b.mom&&Math.abs(b.big-e.grow)>.04)grown(b,e.grow);h.far=(h.far||0)+dt;if(dt>0)kosh(h,dt,e,0);continue}if(h.far>1.3&&h.R0)scatter(h);h.far=0;
         // подрастают на глазах медленно, а новой весной — только пока не видно
         if(e.grow!==undefined)for(const b of h.B)if(b.mom&&e.grow>b.big+.03)grown(b,Math.min(e.grow,b.big+.05));if(dt>0)live(h,dt,e);else if(!h.set){h.set=1;live(h,.016,{...e,flies:0})}}itStep(dt,e)},
     // кого рисуем: ближние подробно, дальние просто; поза дальних считается через кадр
@@ -19,4 +19,4 @@ const api=C=>{const pa=Paint(C);let H=[],list=[],tick=0;
     // на пути ли зверь: для полёта и для людей
     bump(x,y,z,m){for(const b of list){if(b.pet||y>(b.kind==='camel'?2.15:1.6)*b.s*b.size+.04)continue;const S=Math.sin(b.a),c=Math.cos(b.a),k=b.s*b.size,X=x-b.x,Z=z-b.z,r=.52*k+m;if(X*X+Z*Z>(r+.8*k)*(r+.8*k))continue;const t=Math.max(-.7*k,Math.min(.8*k,X*S+Z*c)),u=X-S*t,v=Z-c*t,d=Math.hypot(u,v);if(d<r){const q=d>1e-4?r/d:0;return q?[b.x+S*t+u*q,b.z+c*t+v*q]:[b.x+S*t+c*r,b.z+c*t-S*r]}}return null}};
   return A};
-api.v=2; // страница не возьмёт из памяти телефона копию старее
+api.v=3; // страница не возьмёт из памяти телефона копию старее
