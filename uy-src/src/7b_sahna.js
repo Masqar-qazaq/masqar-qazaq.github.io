@@ -12,12 +12,12 @@ class Sahna{
   thing(x,z,q){this.things.push([x,z,q])}
   // человек: k — кто, t и q — угол и расстояние от очага (или [x,z]), лицом к очагу или к точке
   man(k,t,q,o={}){const[x,z]=Array.isArray(t)?t:polar(deg(t),q);let ry;const f=o.face;if(typeof f==='number')ry=f;else{const[X,Z]=f||[0,0];ry=Math.atan2(X-x,Z-z)}const w=k==='kelin'||k==='kelin2'||k==='aje'||k==='qyz',C=this.deal(w?'w':'m',w?WOM:MEN),a=1+(this.r()-.5)*.24;const p=new Kisi(this,k,x,z,ry+(o.turn||0),{...o,C:{a:C[0].map(v=>Math.min(255,v*a)),b:C[1],c:C[2],d:C[3]||C[1]}});
-    const H=k==='er'?(this.o.war?[17,18]:this.chance(.62)?[17,18]:[16]):k==='qart'?this.any([[17,18],[16,17,18],[16,19],[16,17,18]]):k==='bala'?this.any([[17,18,23],[17,18,23],[16,17,18],[16,23]]):[];p.hide=o.hide||H;if(k==='er')p.mo=this.any([1,1,2,2,0]);p.y=o.y||0;this.kisi.push(p);return p}
+    const H=k==='er'?(this.o.war?[17,18]:this.chance(this.o.season===0?.40:this.o.season===2?1:.62)?[17,18]:[16]):k==='qart'?this.any([[17,18],[16,17,18],[16,19],[16,17,18]]):k==='bala'?this.any([[17,18,23],[17,18,23],[16,17,18],[16,23]]):[];p.hide=o.hide||H;if(k==='er')p.mo=this.any([1,1,2,2,0]);p.y=o.y||0;this.kisi.push(p);return p}
   // подвижная вещь: fn рисует, where(t) — матрица места
   part(fn,where){const k='p'+this.n++;this.m.in(k,fn);this.parts[k]=where;return k}
   mat(x,z,ry,w=.78,l=.62,c=null){const q=c||this.any(this.Q),t=this.any(['korpe','quraq','korpe','alasha']);this.m.at(pose(x,.012,z,ry),m=>mat_(m,w,l,q,t,.055,{s:t==='alasha'?.62:.42}))} // подстилка под сидящим
   sit(k,t,q,o={}){const p=this.man(k,t,q,o);p.y=.052;if(!o.bare)this.mat(p.x-Math.sin(p.ry)*.02,p.z-Math.cos(p.ry)*.02,p.ry,k==='bala'||k==='qyz'?.60:.84,k==='bala'||k==='qyz'?.54:.74);return p}
-  bowl(p,w='R',o={}){const c=this.any([[226,220,204],[150,92,56]]);let tilt=0;const k=this.part(m=>ZAT.kese(m,{fill:o.fill||c,wood:o.wood,c:this.any([[40,72,140],[150,40,46],[40,96,70]])}),()=>{const h=p.hand(w,.085);return pose(h[0],h[1]+.004,h[2],p.ry,-(p.sip||0)*.95)});return k}
+  bowl(p,w='R',o={}){const c=this.any(this.o.season===0?[[150,92,56]]:this.o.season===2?[[226,220,204]]:[[226,220,204],[150,92,56]]);let tilt=0;const k=this.part(m=>ZAT.kese(m,{fill:o.fill||c,wood:o.wood,c:this.any([[40,72,140],[150,40,46],[40,96,70]])}),()=>{const h=p.hand(w,.085);return pose(h[0],h[1]+.004,h[2],p.ry,-(p.sip||0)*.95)});return k}
   // чай, қымыз: то держит пиалу у груди, то подносит ко рту
   sipper(p,o={}){const T=7+this.r()*5,f=this.r(),m=p.m,talky=o.talk??.4,s=m.h/1.72;this.bowl(p,'R',o);p.act=(t,q)=>{const x=cyc(t,T,f),k=hump(x,.55,.64,.76,.86);q.sip=S01(.62,.68,x)*(1-S01(.74,.80,x));const say=talky>q.d.r0(q)&&x<.45?talk(t,q.ph):0;return{lean:.05+.05*k,hp:-.18*q.sip+.03,L:x<.45&&say!==0?[.20*s,(.36+.05*Math.sin(t*1.9))*s,(.36+.04*Math.sin(t*1.3))*s]:null,R:mix3([-.10*s,.33*s,.33*s],[-.045*s,m.mouth[1]-.055*s,m.face+.075*s],k),eR:[-.8,-.6,-.1],gR:1,say}};return p}
   r0(q){return q.shy} 
