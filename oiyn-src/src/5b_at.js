@@ -1,0 +1,18 @@
+/* всадник: сидит в седле той лошади, которую ведёт mal.js. Лошадь ставят на место (h.x, h.z, h.s, b.a, b.v), человек подстраивается под её спину */
+function horseman(mal,k,r,o={}){const h=mal.steed(r,{type:k==='bala'?'tai':undefined,...o.horse}),p=person(k,r,{role:'rider',rise:0,twist:0,side:0,fwd:0,...o});return{h,b:h.B[0],p,v:0,X:0,Z:0,a:0,D:null}}
+// чего хочет всадник: lean — наклон вперёд, rise — привстать на стременах, twist — повернуть грудь, side — свеситься вправо (минус — влево), hl, hr — кисти от седла [влево, вверх, вперёд]
+function ride(q,dt,w={}){const p=q.p,b=q.b,v=b.v,run=sm((v-4.2)/3.6),trot=sm((v-1.7)/1.1)*(1-run),K=ease(dt,w.k||5);p.t+=dt;const want={lean:.05+.12*trot+.56*run,rise:.18*trot+.85*run,twist:0,side:-(b.roll||0)*.3,hp:0,hy:0};for(const n in want){p[n]=(p[n]||0)+((w[n]??want[n])-(p[n]||0))*K}
+  const s=Math.sin(b.ph*6.28318),n=lerp(1,1.25,run),h=p.k==='bala'?.82:1,L=w.hl||[.05*h,(.225+.03*run+.012*s*run)*h,(.27+.09*run+.05*s*run)*h],Rr=w.hr||[-.085*h,(.215+.03*run+.012*s*run)*h,(.24+.10*run+.05*s*run)*h];p.hl=p.hl?lerp3(p.hl,L,ease(dt,w.hk||9)):L.slice();p.hr=p.hr?lerp3(p.hr,Rr,ease(dt,w.hk||9)):Rr.slice();p.gl=(p.gl??.7)+((w.gl??.7)-(p.gl??.7))*ease(dt,9);p.gr=(p.gr??.7)+((w.gr??.7)-(p.gr??.7))*ease(dt,9);p.pr=w.pr;p.pl=w.pl}
+function inSaddle(q,mal){const b=q.b,p=q.p,m=p.b.man,D=q.D=mal.saddle(b),S=D.S,f=nor3(v3(D.F,S)),u0=nor3(v3(D.U,S)),l=nor3(crs(u0,f)),u=crs(f,l),pitch=-Math.asin(Math.max(-1,Math.min(1,f[1]))),roll=Math.asin(Math.max(-1,Math.min(1,l[1]))),yaw=Math.atan2(f[0],f[2]),k=m.h/1.74,sd=p.side||0,
+    R=euler(yaw+p.twist*.3,pitch*.45+p.lean*.45,roll*.5+sd*.55),at=add3(add3(add3(S,u,(p.k==='bala'?.085:.105)+.10*k*p.rise-.05*Math.abs(sd)),f,-.03-.06*p.rise),l,-.17*sd),Y=RY(yaw),H=v=>add3(S,app(Y,v));q.Y=Y;
+  const st={at,R,chest:[p.lean*.60-pitch*.3+.02*Math.sin(p.t*1.7),p.twist*.7,sd*.75],head:[p.hp-p.lean*.55,p.hy-p.twist*.5,-sd*.55],hl:H(p.hl),hr:H(p.hr),gl:p.gl,gr:p.gr};if(p.pr)st.pr=app(Y,p.pr);if(p.pl)st.pl=app(Y,p.pl);
+  for(const[i,hip,n,kn]of[[0,THL,'fl','kl'],[1,THR,'fr','kr']]){const g=i?-1:1,h=add3(at,app(R,v3(m.piv[hip],m.piv[PEL]))),L=(m.limb[i?'lr':'ll'].L1+m.limb[i?'lr':'ll'].L2)*.985,T=add3([D.st[i][0]-g*.005,D.st[i][1]+m.ank+.012,D.st[i][2]],f,-.085*k),d=v3(T,h),c=len3(d),e=c>L?add3(h,d,L/c):T;st[n]=[e[0],e[1]-m.ank,e[2],-.10-.18*p.rise,yaw+g*.30];st[kn]=app(Y,[g*1.15,.25,1])}
+  posture(p.b,st)}
+// точка из осей лошади — в мир
+const outw=(b,P)=>{const c=Math.cos(b.a),S=Math.sin(b.a);return[b.x+b.s*(P[0]*c+P[2]*S),b.s*P[1],b.z+b.s*(P[2]*c-P[0]*S)]};
+// точка мира — от седла, в осях всадника: чтобы тянуться рукой
+const fromw=(q,W)=>{const b=q.b,c=Math.cos(b.a),S=Math.sin(b.a),x=(W[0]-b.x)/b.s,z=(W[2]-b.z)/b.s,P=[x*c-z*S,W[1]/b.s,x*S+z*c];return q.D?app(tr3(q.Y),v3(P,q.D.S)):[P[0],P[1]-1.5,P[2]]};
+// поводья от удил к левой руке
+function reins(q,L){const b=q.b,p=q.p,W=p.b.wl;if(!W||!q.D)return;const h=add3(W,app(p.b.G[LAL],v3(p.b.man.piv[FIL],p.b.man.piv[LAL])),0),g=add3(W,nor3(v3(W,p.b.O[LAL])),.07),B=outw(b,g),c=[74,48,32];for(const t of q.D.bit){const m=lerp3(t,g,.55);m[1]-=.05+.05*(1-Math.min(1,b.v/6));m[0]=Math.sign(t[0])*.185*(p.k==='bala'?.80:1);const A=outw(b,t),M_=outw(b,m);L.push({a:A,b:M_,r:.006*b.s,c},{a:M_,b:B,r:.006*b.s,c})}}
+// камча: рукоять и ремень
+function whip(q,L){const b=q.b,W=q.p.b.wr;if(!W||!q.D)return;const d=nor3(v3(W,q.p.b.O[LAR])),h=add3(W,d,.07),t=add3(h,nor3([d[0]*.4,Math.max(.15,d[1]),d[2]*.4-.5]),.36),e=add3(t,[.04*Math.sin(q.p.t*9),-.22,-.20],1),A=outw(b,h),B=outw(b,t);L.push({a:A,b:B,r:.011*b.s,c:[92,58,36]},{a:B,b:outw(b,e),r:.007*b.s,c:[40,28,22]})}

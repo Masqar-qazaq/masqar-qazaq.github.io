@@ -1,7 +1,7 @@
 /* площадки: где какая игра и когда; люди приходят от ближних дверей и расходятся к ним же */
 const GAMES={kures:[kures,kuresStep,5.4],asyq:[asyq,asyqStep,4.4],langi:[langi,langiStep,2.7],gul:[gul,gulStep,6.2]};
 // чему быть на площадке в этот день: R — её размер. Пока цветут тюльпаны — собирают цветы, летом күрес и ләңгі, весной и осенью асық
-const PLAN=(G,e)=>{const d=e.day,R=G.R;if(e.snow>.22||d<92||d>=318)return null;if(R<4)return d>=100&&d<305?'langi':null;if(R<5)return d<158||d>=242?'asyq':'langi';if(e.tulip>.06)return'gul';if(d<146)return null;if(R<5.6)return d<305?'kures':null;return d>=242?'asyq':'langi'};
+const PLAN=(G,e)=>{const d=e.day,R=G.R;if(R>=5&&R<5.6)return'kures';if(e.snow>.22||d<92||d>=318)return null;if(R<4)return d>=100&&d<305?'langi':null;if(R<5)return d<158||d>=242?'asyq':'langi';if(e.tulip>.06)return'gul';if(d<146)return null;if(R<5.6)return d<305?'kures':null;return d>=242?'asyq':'langi'};
 function field(W){return W.map((s,k)=>({...s,k,g:null,px:0,seen:0,r:rnd_(k*977+((s.x*100)|0)*31+((s.z*100)|0)),out:0}))}
 const say_=(G,n)=>{const g=GAMES[n][0](G.r);g.roll=1;return g};
 // выйти из дверей: двери — точки площадки, откуда видно середину
