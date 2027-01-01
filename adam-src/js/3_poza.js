@@ -1,0 +1,14 @@
+// поза: записи живых людей смешиваются, потом повороты складываются от таза к пальцам
+const PAR=Int8Array.from([-1,0,1,2,3,2,5,6,7,8,9,8,2,12,13,14,15,16,15,0,19,20,21,0,23,24,25]),B_={pelvis:0,sp1:1,sp2:2,neck:3,head:4,clL:5,uaL:6,laL:7,haL:8,faL:9,fbL:10,thL:11,clR:12,uaR:13,laR:14,haR:15,faR:16,fbR:17,thR:18,tL:19,cL:20,fL:21,oL:22,tR:23,cR:24,fR:25,oR:26};
+const Pose=()=>({q:new Float32Array(NB*4),r:new Float32Array(3),G:new Float32Array(NB*9),O:new Float32Array(NB*3)});
+const clear_=P=>{P.q.fill(0);P.r.fill(0)};
+function mix_(P,c,u,w,mask){if(w<=.001||!c)return;const n=c.n,x=(u-Math.floor(u))*n,a=Math.floor(x)%n,b=(a+1)%n,t=x-Math.floor(x),Q=c.Q,q=P.q,L=NB*4,A=a*L,B=b*L;for(let i=0,k=0;i<L;i+=4,k++){const W=mask?w*mask[k]:w;if(W<=0)continue;const s=Q[A+i]*Q[B+i]+Q[A+i+1]*Q[B+i+1]+Q[A+i+2]*Q[B+i+2]+Q[A+i+3]*Q[B+i+3]<0?-t:t,x0=Q[A+i]*(1-t)+Q[B+i]*s,x1=Q[A+i+1]*(1-t)+Q[B+i+1]*s,x2=Q[A+i+2]*(1-t)+Q[B+i+2]*s,x3=Q[A+i+3]*(1-t)+Q[B+i+3]*s,d=x0*q[i]+x1*q[i+1]+x2*q[i+2]+x3*q[i+3]<0?-W:W;q[i]+=x0*d;q[i+1]+=x1*d;q[i+2]+=x2*d;q[i+3]+=x3*d}
+  const W=mask?w*mask[0]:w;for(let k=0;k<3;k++)P.r[k]+=W*(c.R[a*3+k]*(1-t)+c.R[b*3+k]*t)}
+const unit_=P=>{const q=P.q;for(let i=0;i<q.length;i+=4){const l=1/(Math.hypot(q[i],q[i+1],q[i+2],q[i+3])||1);if(!q[i]&&!q[i+1]&&!q[i+2]&&!q[i+3])q[i+3]=1;q[i]*=l;q[i+1]*=l;q[i+2]*=l;q[i+3]*=l}};
+// довернуть кость в осях родителя (снаружи): ось и угол
+function turn_(P,i,x,y,z,a){const s=Math.sin(a/2),c=Math.cos(a/2),q=P.q,o=i*4,X=x*s,Y=y*s,Z=z*s,a0=q[o],a1=q[o+1],a2=q[o+2],a3=q[o+3];q[o]=c*a0+X*a3+Y*a2-Z*a1;q[o+1]=c*a1-X*a2+Y*a3+Z*a0;q[o+2]=c*a2+X*a1-Y*a0+Z*a3;q[o+3]=c*a3-X*a0-Y*a1-Z*a2}
+const lerpq=(P,i,Q,w)=>{const q=P.q,o=i*4,d=q[o]*Q[0]+q[o+1]*Q[1]+q[o+2]*Q[2]+q[o+3]*Q[3]<0?-w:w;let l=0;for(let k=0;k<4;k++){q[o+k]=q[o+k]*(1-w)+Q[k]*d;l+=q[o+k]*q[o+k]}l=1/Math.sqrt(l);for(let k=0;k<4;k++)q[o+k]*=l};
+function bones_(v,P,out,at){const{q,r,G,O}=P;for(let i=0;i<NB;i++){const o=i*4,x=q[o],y=q[o+1],z=q[o+2],w=q[o+3],k=i*9,p=PAR[i],a=1-2*(y*y+z*z),b=2*(x*y-z*w),c=2*(x*z+y*w),d=2*(x*y+z*w),e=1-2*(x*x+z*z),f=2*(y*z-x*w),h=2*(x*z-y*w),l=2*(y*z+x*w),m=1-2*(x*x+y*y),i3=i*3;
+    if(p<0){G[k]=a;G[k+1]=b;G[k+2]=c;G[k+3]=d;G[k+4]=e;G[k+5]=f;G[k+6]=h;G[k+7]=l;G[k+8]=m;O[i3]=r[0];O[i3+1]=r[1];O[i3+2]=r[2]}else{const j=p*9,p3=p*3,X=v[i3]-v[p3],Y=v[i3+1]-v[p3+1],Z=v[i3+2]-v[p3+2];for(let t=0;t<3;t++){const A=G[j+t*3],B=G[j+t*3+1],C=G[j+t*3+2];G[k+t*3]=A*a+B*d+C*h;G[k+t*3+1]=A*b+B*e+C*l;G[k+t*3+2]=A*c+B*f+C*m;O[i3+t]=O[p3+t]+A*X+B*Y+C*Z}}
+    for(let t=0;t<3;t++){const A=G[k+t*3],B=G[k+t*3+1],C=G[k+t*3+2],o2=at+(i*3+t)*4;out[o2]=A;out[o2+1]=B;out[o2+2]=C;out[o2+3]=O[i3+t]-A*v[i3]-B*v[i3+1]-C*v[i3+2]}}}
+const spot_=(P,i,v,x,y,z,o)=>{const k=i*9,i3=i*3,G=P.G,X=x-v[i3],Y=y-v[i3+1],Z=z-v[i3+2];for(let t=0;t<3;t++)o[t]=P.O[i3+t]+G[k+t*3]*X+G[k+t*3+1]*Y+G[k+t*3+2]*Z;return o};
