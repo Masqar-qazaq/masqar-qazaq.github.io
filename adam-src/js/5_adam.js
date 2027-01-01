@@ -17,6 +17,7 @@ const MEN_=['er','jigit','keng','uzyn','myqty','jas']; // шесть разны�
 const WHO_={0:r=>{const head=MEN_[Math.min(5,r(11)*6|0)],t=.90+.16*r(12);return{body:'er',head,beard:'murt_'+head,hat:'borik',hatW:'tymaq',hand:'m',skin:[t,t*(.985+.03*r(13)),t*(.97+.05*r(13))]}}, // усы у каждого: «раньше казахи все усатые были» (Арсен 31.12.2026)
 
  2:r=>{const head=r(11)<.5?'ata':'ata2';return{body:'qart',head,beard:'saqal_'+head,hat:head==='ata'?'qalpaq':'qalpaq_ata2',hatW:head==='ata'?'qalpaq':'qalpaq_ata2',hand:'o',walk:'walko',idle:'idleo',hair:[.30,.29,.27],grey:.9}},
+ 50:r=>({body:'batyr',head:'batyr',beard:'murt_batyr',hat:'dulyga',hatW:'dulyga',hand:'m',brim:.03,it1:'naiza',it2:'qalqan',grip:1}),
  3:r=>({body:'bala',head:'ul',hat:'taqiya_ul',hatW:'taqiya_ul',hand:'f',walk:'walkk',running:'runk',idle:'idlek'}),
  4:r=>({body:'qyzbala',head:'qyz',hat:'taqiya_qyz',hatW:'taqiya_qyz',beard:'uki_qyz',hair_:'shash_qyz',hand:'f',walk:'walkk',running:'runk',idle:'idlek',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
  1:r=>({body:'ayel',head:r(11)<.30?'zha':r(11)<.58?'ana':r(11)<.82?'kelin':'aje',hat:null,hatW:null,hand:'f',walk:'walkf',idle:'idlef',brim:.043,shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0]),orn:r(7)<.5?[.52,.34,.11]:[.46,.44,.40],boot:[.10,.035,.024],headk:1.03})};

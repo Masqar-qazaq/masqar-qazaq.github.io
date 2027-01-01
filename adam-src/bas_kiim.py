@@ -86,6 +86,13 @@ def qalpaq(h,lod=0):
     L=[]
     for t in((0,.12,.28,.46,.64,.80,.92,1.) if lod==0 else(0,.3,.65,1.)):L.append((cz-.006*t,R*(1.02-.10*t-.88*t**2.6)+.004*k,y0+.010*k+(top+.105*k-y0)*t,1.5+t))
     s.rings(L,12,n=32 if lod==0 else 14,ao=[.6]+[1]*(len(L)-1));return s.out()
+def dulyga(h,lod=0):
+    """дулыға: железный шлем с шишаком и кольчужной бармицей по бокам и сзади"""
+    H=HH[h];s=Hat();e=H['eye']['l']['c'][1];kk=(H['top']-e)/.115;y0=e+.034*kk;top=H['top'];cz,_,R=horizon(h,y0);cz1,_,R1=horizon(h,min(y0+.045*kk,top-.014));n=30 if lod==0 else 14
+    s.rings([(cz,R+.006*kk,y0,0),(cz,R+.009*kk,y0+.010*kk,.1),(cz1,R1+.008*kk,y0+.045*kk,.4),(cz1,R1*.70,top+.012*kk,.7),(cz1,R1*.34,top+.040*kk,.88),(cz1,R1*.10,top+.070*kk,.96),(cz1,R1*.03,top+.115*kk,1.)],13,n=n,ao=[.6,.9,1,1,1,1,1])
+    # бармица: от виска до виска через затылок
+    s.rings([(cz,R+.007*kk,y0+.004*kk,0),(cz,R+.012*kk,y0-.045*kk,.5),(cz-.004*kk,R+.020*kk,y0-.100*kk,1.),(cz-.008*kk,R+.034*kk,y0-.150*kk,1.5)],13,n=n,ao=[.45,.6,.7,.75],span=(.62,2*np.pi-.62),uv=(6,3))
+    return s.out()
 def taqiya(h,lod=0):
     H=HH[h];s=Hat();e=H['eye']['l']['c'][1];k=(H['top']-e)/.115;y0=e+.052*k;top=H['top'];cz,_,R=horizon(h,y0);cz1,_,R1=horizon(h,y0+.026*k);s.rings([(cz,R+.0045*k,y0,0),(cz,R+.0085*k,y0+.004*k,.05),(cz1,R1*1.0+.010*k,y0+.030*k,.34),(cz1,R1*.93+.007*k,y0+.046*k,.5),(cz1,R1*.62,top+.004*k,.72),(cz1,R1*.30,top+.013*k,.88),(cz1,R1*.02,top+.016*k,1.)],17,n=28 if lod==0 else 12,ao=[.7,.9,1,1,1,1,1]);return s.out()
 def lipline(h):

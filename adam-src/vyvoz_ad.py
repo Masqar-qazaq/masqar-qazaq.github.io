@@ -76,9 +76,9 @@ def hands(lod):
         for a in('hand','fa','fb','th','larm'):R[:,ID[a+'_r']]=w[:,ID[a+'_l']];R[:,ID[a+'_l']]=0
         out[s]=dict(P=b64(pos(np.vstack([v,v*m]))),N=b64(nrm(np.vstack([n,n*m])).T.copy()));W=np.vstack([w,R]) if s=='m' else W
     o,w=top4(W);n=len(U);print('руки',lod,n,len(T));return dict(n=n,U=b64(np.round(np.clip(U,0,1)*65535).astype('<u2').T.copy()),B=b64(o.T.copy()),W=b64(w.T.copy()),E=b64(np.c_[np.full(n,255),np.zeros(n),np.full(n,3),np.zeros(n)].astype(np.uint8).T.copy()),I=b64(T.astype('<u2')),of=out)
-def hat(o,uvk=8.):
+def hat(o,uvk=8.,bone='head'):
     # у уборов развёртка идёт несколько раз по кругу: храним в доле от uvk
-    n=len(o['V']);W=np.zeros((n,NB));W[:,ID['head']]=1;return mesh(o['V'],np.clip(o['U'],0,uvk)/uvk,o['N'],W,o['T'],o['mat'],ao=o['ao'],flex=o['flex'])
+    n=len(o['V']);W=np.zeros((n,NB));W[:,ID[bone]]=1;return mesh(o['V'],np.clip(o['U'],0,uvk)/uvk,o['N'],W,o['T'],o['mat'],ao=o['ao'],flex=o['flex'])
 if __name__=='__main__':
     bodies=[a for a in sys.argv[1].split(',')] if len(sys.argv)>1 else ['er'];hs=sys.argv[2].split(',') if len(sys.argv)>2 else ['er','ata']
     J=dict(par=PA,rig={s:np.round(SK_['B'][s]['piv'],4).ravel().tolist() for s in'mfk'},body={},head=dict(lod=[],of={}),hand=dict(lod=[],tex={}),hat={})
@@ -91,6 +91,15 @@ if __name__=='__main__':
         q=[p(h) for p in P];J['head']['of'][h]=dict(P=[b64(pos(a)) for a,_ in q],N=[b64(nrm(b).T.copy()) for _,b in q],tex=webp(np.asarray(Image.open(f'/home/claude/adam/t_{h}.png')),f'h_{h}.webp',68),eye=np.round(np.r_[HH[h]['eye']['l']['c'],HH[h]['eye']['l']['r']],4).tolist(),top=round(float(HH[h]['top']),4),sk=HH[h]['sex']);print('лицо',h,len(J['head']['of'][h]['tex'])*3//4096,'КБ')
     for i in(0,1):J['hand']['lod'].append(hands(i))
     for k,(p,t) in HAND.items():J['hand']['tex'][k]=webp(qol.skin(SKP+'skins/'+SK[p],t),f'q_{k}.webp',80)
-    for n,f in dict(borik=lambda l:borik('er',l),tymaq=lambda l:tymaq('er',l),qalpaq=lambda l:qalpaq('ata',l),saqal_ata=lambda l:saqal('ata','ata',l),saqal_ata2=lambda l:saqal('ata2','ata2',l),**({'qalpaq_ata2':lambda l:qalpaq('ata2',l)} if 'ata2' in hs else {}),**({'taqiya_ul':lambda l:taqiya('ul',l)} if 'ul' in hs else {}),**({'taqiya_qyz':lambda l:taqiya('qyz',l),'uki_qyz':lambda l:uki('qyz',l,tall=.004),'shash_qyz':lambda l:crown('qyz',l)} if 'qyz' in hs else {}),**{'murt_'+h_:(lambda l,h_=h_,st_=st_:saqal(h_,'murt',l,style=st_)) for h_,st_ in dict(er='a',jigit='b',keng='d',uzyn='c',myqty='a',jas='b',batyr='c').items() if h_ in hs}).items():J['hat'][n]=[hat(f(l)) for l in(0,1)]
+    for n,f in dict(borik=lambda l:borik('er',l),tymaq=lambda l:tymaq('er',l),qalpaq=lambda l:qalpaq('ata',l),saqal_ata=lambda l:saqal('ata','ata',l),saqal_ata2=lambda l:saqal('ata2','ata2',l),**({'dulyga':lambda l:dulyga('batyr',l),'saqal_batyr':lambda l:saqal('batyr','batyr',l)} if 'batyr' in hs else {}),**({'qalpaq_ata2':lambda l:qalpaq('ata2',l)} if 'ata2' in hs else {}),**({'taqiya_ul':lambda l:taqiya('ul',l)} if 'ul' in hs else {}),**({'taqiya_qyz':lambda l:taqiya('qyz',l),'uki_qyz':lambda l:uki('qyz',l,tall=.004),'shash_qyz':lambda l:crown('qyz',l)} if 'qyz' in hs else {}),**{'murt_'+h_:(lambda l,h_=h_,st_=st_:saqal(h_,'murt',l,style=st_)) for h_,st_ in dict(er='a',jigit='b',keng='d',uzyn='c',myqty='a',jas='b',batyr='c').items() if h_ in hs}).items():J['hat'][n]=[hat(f(l)) for l in(0,1)]
+    if 'batyr' in hs:
+        # копьё в правом кулаке (рука опущена, древко стоит на земле), щит на левом предплечье лицом наружу
+        from shashy import naiza,qalqan
+        pv=SK_['B']['m']['piv'];hr=pv[ID['hand_r']];hl=pv[ID['hand_l']];fl=pv[ID['larm_l']]
+        def spear(l):
+            o=naiza(l,up=1.30,down=float(hr[1])-.01);o=dict(o);o['V']=o['V']+np.array([hr[0]-.012,hr[1],hr[2]+.035]);return hat(o,bone='hand_r')
+        def shield(l):
+            o=dict(qalqan(l,R=.26));V=o['V'];N=o['N'];c=(hl+fl)/2+np.array([.045,-.02,.0]);o['V']=np.c_[V[:,2],V[:,1],-V[:,0]]+c;o['N']=np.c_[N[:,2],N[:,1],-N[:,0]];return hat(o,bone='larm_l')
+        J['hat']['naiza']=[spear(l) for l in(0,1)];J['hat']['qalqan']=[shield(l) for l in(0,1)]
     from buiym import ORN;J['oyu']=webp((cv2.resize(ORN,(256,128),interpolation=cv2.INTER_AREA)*255).astype(np.uint8),'oyu.webp',80);l,a=tufts();J['shash']=webp((np.vstack([l,a])*255).astype(np.uint8),'shash.webp',72);J['clip']=json.load(open('/home/claude/adam/clips.json')) if os.path.exists('/home/claude/adam/clips.json') else {}
     s=json.dumps(J,separators=(',',':'));open('/home/claude/adam/adam.json','w').write(s);print('adam.json',len(s)//1024,'КБ, сжатый',len(gzip.compress(s.encode()))//1024,'КБ')

@@ -1059,7 +1059,7 @@ function stroll(dt){if(!aul||!many||dawn||dive?.on)return;tiriT+=dt;if(!tiriGot&
     a.jam=Math.max(0,(a.jam||0)+(a.bump?dt:-dt*.5));if(a.jam>1.3){a.jam=0;a.thru=1.6}
     if(a.off>0){a.off-=dt;const f=aul.f,n=a.P.length/2;for(const j of c.near){if(j===a.A&&a.i<=2||j===a.B&&a.i>=n-2)continue;const u=a.x-f[j*7],v=a.z-f[j*7+1],r=f[j*7+2]*1.045,q=u*u+v*v;if(q<r*r&&q>0){const k=r/Math.sqrt(q);a.x=f[j*7]+u*k;a.z=f[j*7+1]+v*k}}}}}
 // живые люди вблизи (просьба Арсена 30.12.2026): файл adam.js грузится, когда гость уже в ауле; пока его нет, видны простые фигуры
-const TIRIJS=/^http/.test(location.protocol)?'../adam.js?v=4cea8fb4':'';let tiriGot=0,tiriKit=null,tiriT=0,tiriFans=[];
+const TIRIJS=/^http/.test(location.protocol)?'../adam.js?v=b3bd3685':'';let tiriGot=0,tiriKit=null,tiriT=0,tiriFans=[];
 // L — кто в кадре и сколько точек ростом; берём самых близких, остальные остаются простыми
 function living(L,now,up){if(tiriGot<2||!globalThis.ADAM)return null;if(lush<=0&&slow>.045)return null;tiriKit??=globalThis.ADAM({get gl(){return gl},get many(){return many},get rug(){return GT.rug},get eye(){return eye},get M(){return M},feed});if(!tiriKit.ready())return null;const c=crew,cap=[[3,5],[5,9],[8,16]][lush>=1?2:lush>0?1:0],Q=L.concat(tiriFans.map(p=>({p,px:p.px}))).filter(q=>q.px>62*dpr&&tiriKit.can(q.p.k)).sort((a,b)=>b.px-a.px).slice(0,cap[0]+cap[1]);if(!Q.length){tiriT=0;return null}
   const list=Q.map((q,i)=>{const p=q.p;p.says=p.pal&&!p.P?+(Math.floor(c.t/3.6+p.q+p.pal.q)%2===(p.q<p.pal.q?0:1)):0;return{p,s:p.s*up*p.far*soft01(p.up),lod:q.px>215*dpr&&i<cap[0]?0:1}}),e={t:calm?3:c.t%3600,sun:[Math.sin(SUN),Math.cos(SUN)],fire:flick(now),dim:1-gloom*(.70-.22*(onLand()?1-soft01((cam.d-9)/14):0)),snow:S.snow};
@@ -1688,7 +1688,7 @@ addEventListener('keyup',e=>pressed.delete(e.code));for(const k of['blur','pageh
 /* ---------- внутри юрты: у каждой юрты открывается дверь (просьба Арсена 30.12.2026) ---------- */
 // убранство, людей и их занятия строит uy.js, он грузится, когда понадобится; здесь только дорога через дверь, полёт внутри и кнопка
 // nest — открытая юрта: k — какая, q — где стоит, d — что внутри, E — где камера в метрах юрты (дверь на +z, төр на -z), go — нас ведут через дверь, on — мы внутри
-const UYJS=/^http/.test(location.protocol)?'../uy.js?v=524974de':'',DEEDS=[['ertegi',{kids:5}],['qonaq urshyq',{kilem:1}],['qobyz tigu asyq'],['bata sabau qylysh',{tu:1}],['ertegi nan',{kids:2}],['kitap'],['qonaq saba burkit'],['dombyra er'],['toguz keli er'],,['as nan qamshy'],['as saba qozy'],['uiqy sabau qamshy'],['dombyra tigu er'],['ertegi besik oiu'],['shai diirmen qamshy',{bowls:9}]];
+const UYJS=/^http/.test(location.protocol)?'../uy.js?v=cb370f96':'',DEEDS=[['ertegi',{kids:5}],['qonaq urshyq',{kilem:1}],['qobyz tigu asyq'],['bata sabau qylysh',{tu:1}],['ertegi nan',{kids:2}],['kitap'],['qonaq saba burkit'],['dombyra er'],['toguz keli er'],,['as nan qamshy'],['as saba qozy'],['uiqy sabau qamshy'],['dombyra tigu er'],['ertegi besik oiu'],['shai diirmen qamshy',{bowls:9}]];
 let uyGot=0,uyKit=null,nest=null,nests=[],cave=false,sought=0,hutAt=-1,await_=-1;
 const uyOk=()=>!!(UYJS&&gl&&many&&T&&grow>=1&&!dive&&!trip&&aul?.n);
 function fetchUy(){if(uyGot||!UYJS)return;uyGot=1; // нет связи — берём копию, которую телефон сохранил в прошлый раз
@@ -1703,7 +1703,7 @@ const dayNo=()=>{const d=new Date;return Math.floor((d-d.getTimezoneOffset()*6e4
 function furnish(k){ // обставить юрту; три последние держим готовыми, пока не заходили
   if(nest?.k===k&&nest.of===aul)return nest;const U=kit();if(!U)return null;let n=nests.find(n=>n.k===k&&n.of===aul&&n.lang===lang);if(n&&worn(n)){nests.splice(nests.indexOf(n),1);U.spill(n.d);n=null}if(nest&&crew?.of===nest.of)delete crew.open[nest.k];
   if(!n){const i=aul.who[k],L_=[],f=aul.f,o=k*7;for(let j=i;j>=0&&L_.length<8;j=T.rows[j][1])if(named(j))L_.push(N(T.rows[j][0]));const g=T.depth[i],own_=!T.own&&T.marks?.find(q=>q[0]===i),x=!T.own&&(g===0||loreOf(i))&&typeof SCENES!=='undefined'&&DEEDS[g],life=aul.life??=new Map,v=life.get(k)||{n:0},own=x&&(dayNo()+v.n+g)%3===0; // у предка с рассказом занятие из рассказа выпадает на каждый третий раз
-    n={k,of:aul,lang,at:performance.now(),was:0,q:{x:f[o],z:f[o+1],s:f[o+2]/3,a:f[o+3]},E:[0,1,9],d:U.build(k,{names:L_,depth:T.own?12:g,what:own?x[0].split(' '):[],sign:!own_?null:SIGN[own_[1]]?PIC[own_[1]]:i?PICT.sign:fiveRings(),...x?.[1],season:mezgil(),turn:dayNo()*41+v.n,era:dayNo()*7+mezgil()+4*Math.floor(performance.now()/3e5),last:v.last})};life.set(k,{n:v.n+1,last:[n.d.main,n.d.right,n.d.left]});Object.assign(n.d,n.q);nests.push(n);if(nests.length>3)U.spill(nests.shift().d)}
+    n={k,of:aul,lang,at:performance.now(),was:0,q:{x:f[o],z:f[o+1],s:f[o+2]/3,a:f[o+3]},E:[0,1,9],d:U.build(k,{names:L_,depth:T.own?12:g,what:own?x[0].split(' '):[],sign:!own_?null:SIGN[own_[1]]?PIC[own_[1]]:i?PICT.sign:fiveRings(),cats:!!(own_&&SIGN[own_[1]]),...x?.[1],season:mezgil(),turn:dayNo()*41+v.n,era:dayNo()*7+mezgil()+4*Math.floor(performance.now()/3e5),last:v.last})};life.set(k,{n:v.n+1,last:[n.d.main,n.d.right,n.d.left]});Object.assign(n.d,n.q);nests.push(n);if(nests.length>3)U.spill(nests.shift().d)}
   n.d.open=0;n.on=false;n.go=null;nest=n;aul.a=9;if(crew?.of===aul)crew.open[k]=2;return n}
 function shutNest(all){if(nest){if(crew?.of===nest.of)delete crew.open[nest.k];nest.on=false;nest.go=null}nest=null;cave=false;if(aul)aul.a=9;if(all){for(const n of nests)uyKit?.spill(n.d);nests=[]}latch()}
 // какая юрта сейчас перед нами: в полёте — ближайшая впереди, а у дерева — та, к которой подошли кнопкой
@@ -1777,7 +1777,7 @@ function glimpse(x,z,r){const[X,,q]=spot(x,r*.4,z);if(q<=.02)return false;const 
 
 /* ---------- табун, верблюды, собаки с кошками и игры: күрес, асық, ләңгі, тюльпаны (просьбы Арсена 30.12.2026) ---------- */
 // зверей ведёт mal.js, игроков — oiyn.js; оба грузятся, когда дерево уже выросло. Здесь — где им место, когда шагать и когда рисовать
-const MALJS=/^http/.test(location.protocol)?'../mal.js?v=b74e6495':'',OIYNJS=MALJS&&'../oiyn.js?v=3e6a1a86';let atjol=null,kokAt=null,malGot=0,malKit=null,flock=null,malAt=0,oiynGot=0,oiynKit=null,plays=[],played=null,footMap=null,trod=null;
+const MALJS=/^http/.test(location.protocol)?'../mal.js?v=b74e6495':'',OIYNJS=MALJS&&'../oiyn.js?v=94f977d9';let atjol=null,kokAt=null,malGot=0,malKit=null,flock=null,malAt=0,oiynGot=0,oiynKit=null,plays=[],played=null,footMap=null,trod=null;
 // нет связи — берём копию, которую телефон сохранил в прошлый раз
 function depot(url,box,set){const lost=()=>setTimeout(()=>set(0),8000),put=(src,ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)},
     keep=async()=>{try{const c=await caches.open(box);if(await c.match(url))return;for(const k of await c.keys())await c.delete(k);await c.add(url)}catch{}};

@@ -1,5 +1,5 @@
 // стоящий зритель вблизи: страница может нарисовать его новым человеком (adam.js), тогда здесь его пропускаем
-const TW_={tore:2,paluan:0,bala:3,qyz:4};
+const TW_={tore:2,bala:3,qyz:4}; // палуанов (борцов среди зрителей) оставляем прежними: крепкие, а новые мужчины в халатах рядом с ковром смотрелись хлипко
 // лица вблизи: брови не «домиком», рот там, где он у этой головы
 const calmFace=f=>{const a="el(e-vec2(.002,.0205*q+e.x*-.14),vec2(.0180,.0036)*q)";return(f.includes(a)?f.replace(a,"el(e-vec2(.001,.0196*q+e.x*.16-e.x*e.x*9.),vec2(.0185,.0036)*q)"):f).replace("pt<1.5&&uFc.w<.5","pt<1.5")};
 const api=C=>{const pa=Paint(C);let F=[],list=[],bits_=[],up=1,mal=null,band=null,guard=[],arena=null,kok=null,ropes=[],puffs=[],riders=[],PX=900,fine=1,rr=rnd_(77);

@@ -531,6 +531,7 @@ Object.assign(Sahna.prototype,{
   busy(x,z,q=.80){return Math.hypot(x,z)>2.12||Math.hypot(x,z)<.95||this.kisi.some(p=>!p.small&&Math.hypot(p.x-x,p.z-z)<q)},
   asyq(c){let n=this.r()*6;const at=(n,i)=>{const a=n+i*Math.PI+(i?.25:0);return[c[0]+Math.sin(a)*.72,c[1]+Math.cos(a)*.72]};let k_=0;while(k_<12&&(this.busy(...at(n,0))||this.busy(...at(n,1)))){n+=.55;k_++}if(k_>11)return false;const ks=[this.any(['bala','bala','qyz']),'bala'],P=[0,1].map(i=>{const a=n+i*Math.PI+(i?.25:0);return this.sit(ks[i],[c[0]+Math.sin(a)*.72,c[1]+Math.cos(a)*.72],0,{face:c})});this.m.at(pose(c[0],.018,c[1],n+Math.PI/2),m=>ZAT.asyq(m,this.r,6));const T=6.4,X=t=>cyc(t,T),W=p=>p.out([0,0,.34]);this.part(m=>ZAT.asyq(m,()=>.3,1),t=>{const x=X(t),i=x<.5?0:1,y=(x*2)%1,a=W(P[i]),k=S01(.36,.52,y),b=[c[0]+(i?.05:-.05),0,c[1]],q=y<.36?a:mix3(a,b,k);return pose(q[0],.022+.05*Math.sin(Math.PI*k),q[2],k*9)});P.forEach((p,i)=>{p.gaze=[c[0],.05,c[1]];const h=p.m.h/1.17;p.act=t=>{const x=X(t),me=(x<.5?0:1)===i,y=(x*2)%1,k=me?hump(y,.10,.22,.34,.50):0,w=me?hump(y,.52,.58,.80,.95):0;return{lean:.24+.14*k,R:mix3([-.10*h,.22*h,.26*h],[-.02,.12,.34],k),gR:k>.3&&y<.33?1:0,L:w>.1?[.20*h,(.30+.30*w)*h,.24*h]:[.12*h,.20*h,.25*h],say:me&&w>.2?.6:talk(t,i*3,.3)}}})},
   play(a){const[x,z]=polar(deg(a),1.72);this.asyq([x,z])},
+  cats(a,q){const[x,z]=polar(deg(a),q),ry=this.r()*6;this.catAt=[x,z];this.m.at(pose(x,.02,z,ry),m=>ZAT.mysyq(m,this.r));const n=3+(this.r()*2|0);for(let i=0;i<n;i++){const b=ry+1.2+i*.75,d=.17+.05*this.r();this.m.at(pose(x+Math.sin(b)*d,.012,z+Math.cos(b)*d,this.r()*6,0,0,.46),m=>ZAT.mysyq(m,this.r))}},
   pet(a,q){const[x,z]=polar(deg(a),q);this.m.at(pose(x,.02,z,this.r()*6),m=>ZAT[this.any(['mysyq','mysyq','tazy'])](m,this.r))},
   saddle(m){const q=this.any(this.Q);ZAT.er(m,this.r,{c:[q[0],q[1],q[2]||WHI]})}
 });
@@ -614,7 +615,8 @@ function build(k,o={}){ // k — какая по счёту юрта; o: names, 
   // очаг
   const heat=s.dim?.7:1;ZAT.oshak(m,r,{logs:s.hearth==='ot'?7:5,heat});if(s.hearth==='qazan')ZAT.qazan(m,r,{fill:s.any([[222,204,168],[206,176,130],[232,228,214]]),meat:r()<.7});else if(s.hearth==='shaugim')ZAT.shaugim(m,r,{brass:r()<.5,low:r()<.65});s.flame=s.dim?s.flame:s.hearth==='ot'?.95:.45;
   put(23,2.30,m=>ZAT.shyraq(m));if(s.dim)s.lamp[3]*=.45;
-  if(r()<.42)for(const[a,R]of[[-26,1.05],[128,1.15],[-138,1.25],[28,1.05],[150,1.40]])if(clear(a,R,1.05)&&!((s.free.table===0||s.free.tor===0)&&Math.abs(a)<70)){s.pet(a,R);break}
+  if(o.cats){for(const[a,R]of[[-26,1.05],[128,1.15],[-138,1.25],[28,1.05],[150,1.40],[62,1.30],[-62,1.30],[172,1.50]])if(clear(a,R,.95)){s.cats(a,R);break}} // в юрте хозяина сайта всегда кошка с котятами (просьба Арсена 01.01.2027)
+  else if(r()<.42)for(const[a,R]of[[-26,1.05],[128,1.15],[-138,1.25],[28,1.05],[150,1.40]])if(clear(a,R,1.05)&&!((s.free.table===0||s.free.tor===0)&&Math.abs(a)<70)){s.pet(a,R);break}
   if(o.extra)o.extra(s,{put,W,clear});s.cost={людей:s.kisi.length,вершин:m.n};return s}
 const ZHETI={what:1};
 /* ---------- от басы: круг у очага под открытым небом (просьба Арсена 30.12.2026) ---------- */
