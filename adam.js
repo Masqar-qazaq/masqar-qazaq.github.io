@@ -141,7 +141,7 @@ const MEN_=['er','jigit','keng','uzyn','myqty','jas']; // шесть разны�
 const WHO_={0:r=>{const head=MEN_[Math.min(5,r(11)*6|0)],t=.90+.16*r(12);return{body:'er',head,beard:'murt_'+head,hat:'borik',hatW:'tymaq',hand:'m',skin:[t,t*(.985+.03*r(13)),t*(.97+.05*r(13))]}}, // усы у каждого: «раньше казахи все усатые были» (Арсен 31.12.2026)
 
  2:r=>{const head=r(11)<.5?'ata':'ata2';return{body:'qart',head,beard:'saqal_'+head,hat:head==='ata'?'qalpaq':'qalpaq_ata2',hatW:head==='ata'?'qalpaq':'qalpaq_ata2',hand:'o',walk:'walko',idle:'idleo',hair:[.30,.29,.27],grey:.9}},
- 50:r=>({body:'batyr',head:'batyr',beard:'murt_batyr',hat:'dulyga',hatW:'dulyga',hand:'m',brim:.03,it1:'naiza',it2:'qalqan',grip:1}),
+ 5:r=>({buff:1,body:'batyr',head:'batyr',beard:'murt_batyr',hat:'dulyga',hatW:'dulyga',hand:'m',brim:.03,it1:'naiza',it2:'qalqan',grip:1}),
  3:r=>({body:'bala',head:'ul',hat:'taqiya_ul',hatW:'taqiya_ul',hand:'f',walk:'walkk',running:'runk',idle:'idlek'}),
  4:r=>({body:'qyzbala',head:'qyz',hat:'taqiya_qyz',hatW:'taqiya_qyz',beard:'uki_qyz',hair_:'shash_qyz',hand:'f',walk:'walkk',running:'runk',idle:'idlek',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
  1:r=>({body:'ayel',head:r(11)<.30?'zha':r(11)<.58?'ana':r(11)<.82?'kelin':'aje',hat:null,hatW:null,hand:'f',walk:'walkf',idle:'idlef',brim:.043,shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0]),orn:r(7)<.5?[.52,.34,.11]:[.46,.44,.40],boot:[.10,.035,.024],headk:1.03})};
@@ -166,6 +166,11 @@ function pose_(s,p,e,dt){const g=s.look,rig=RIG[s.sk],P=s.P,v=p.v||0,run=s.run;c
   bones_(rig.v,P,s.M,0);
   // голова чуть крупнее мерки: под шапкой и в халате глаз иначе видит её маленькой
   {const z=(g.headk||1.05),o=B_.head*12,i=B_.head*3,v=rig.v;for(let t=0;t<3;t++){const a=s.M[o+t*4],b=s.M[o+t*4+1],c=s.M[o+t*4+2];s.M[o+t*4]=a*z;s.M[o+t*4+1]=b*z;s.M[o+t*4+2]=c*z;s.M[o+t*4+3]+=(1-z)*(a*v[i]+b*v[i+1]+c*v[i+2])}}
+  // богатырское сложение (g.buff 0..1): грудь и плечи шире, руки, шея и ноги толще — кости те же, тело раздаётся от своих осей
+  if(g.buff>0){const b=g.buff,v=rig.v,M=s.M,sc=(i,sx,sz,px,pz,dx)=>{const o=i*12;for(let t=0;t<3;t++){const a=M[o+t*4],c=M[o+t*4+2];M[o+t*4+3]+=a*((1-sx)*px+dx)+c*(1-sz)*pz;M[o+t*4]=a*sx;M[o+t*4+2]=c*sz}};
+    const tx=1+.20*b,tz=1+.15*b,cz=v[B_.sp2*3+2];sc(B_.sp1,1+.09*b,1+.08*b,0,cz,0);for(const i of[B_.sp2,B_.clL,B_.clR])sc(i,tx,tz,0,cz,0);sc(B_.neck,1+.16*b,1+.16*b,0,v[B_.neck*3+2],0);sc(B_.pelvis,1+.05*b,1+.05*b,0,v[2],0);
+    for(const[u,L]of[[B_.uaL,[B_.uaL,B_.laL,B_.haL,B_.faL,B_.fbL,B_.thL]],[B_.uaR,[B_.uaR,B_.laR,B_.haR,B_.faR,B_.fbR,B_.thR]]]){const px=v[u*3],pz=v[u*3+2],dx=(tx-1)*px,dz=0,k=1+.22*b;for(const i of L)sc(i,k,k,px,pz+(tz-1)*(pz-cz)*0,dx)}
+    for(const[u,L]of[[B_.tL,[B_.tL,B_.cL,B_.fL,B_.oL]],[B_.tR,[B_.tR,B_.cR,B_.fR,B_.oR]]]){const k=1+.13*b;for(const i of L)sc(i,k,k,v[u*3],v[u*3+2],0)}}
   // ступни на земле: ниже всех опущенная касается травы
   const f=(i,y,z)=>{spot_(P,i,rig.v,rig.v[i*3],y,rig.v[B_.fL*3+2]+z,V3);return V3[1]},k=rig.k,lo=Math.min(f(B_.fL,0,-.055*k),f(B_.oL,0,.20*k),f(B_.fL,0,.12*k),f(B_.fR,0,-.055*k),f(B_.oR,0,.20*k),f(B_.fR,0,.12*k)),up=lo*(1-.55*rr);P.r[1]-=up;for(let i=0;i<NB;i++)P.O[i*3+1]-=up;for(let i=0;i<NB;i++)s.M[i*12+7]-=up;
   const b=D.body[g.body];if(b.E)sway_(b,s,rig,P,dt,s.mv,s.M,0)}
