@@ -140,7 +140,10 @@ function itPose(b,e){const K=KIND[b.kind],g=K.rig,c=g.clips,P=K.P,I=g.id,m=b.m,t
   // уши
   for(let i=0;i<2;i++){const f=so(Math.sin(t*(.8+i*.3)+i*3+b.seed*30)*6-5),s=i?-1:1;if(taz){const fl=w3*(.55+.45*Math.sin(b.ph*6.283+i*.5))+w2*.18*Math.sin(b.ph*12.57+i);bend(P,E[i],2,s*(.75*fl+.12*b.see));bend(P,E[i],0,.65*w3+.10*f)}else if(cat){bend(P,E[i],1,s*(.55*f-.15*b.see));if(w3>.1)bend(P,E[i],0,-.5*w3)}else{bend(P,E[i],0,-.35*w3+.25*f);bend(P,E[i],2,s*.2*f)}}
   if(!cat&&!taz&&(b.cr??=b.seed*17.3%1<.72)){b.ES??=(()=>{const S=new Float32Array(g.N*3).fill(1);for(const i of E){S[i*3]=.50;S[i*3+1]=.30;S[i*3+2]=.48}return S})();for(let i=0;i<2;i++)bend(P,E[i],2,(i?-1:1)*(1.55+.25*b.see))}
-  if(b.feetFix)b.feetFix(P);bones(g,P,b.ES||null,1,b.M,0);face2_(b,e||{})}
+  if(b.feetFix)b.feetFix(P);bones(g,P,b.ES||null,1,b.M,0);
+  // пока перекладывается с боку на бок, лапы не уходят в землю
+  if(L_>0){const M=b.M,v=g.pivot;let lo=0;for(const n of['FrontToe_L','FrontToe_R','BackToe_L','BackToe_R','FrontLeg3_L','FrontLeg3_R','FrontLeg2_L','FrontLeg2_R']){const i=I[n],o=i*12+4,k=i*3,toe=n.includes('Toe'),y=toe?0:v[k+1]-(cat?.006:taz?.012:.024),z=v[k+2]+(toe?cat?.012:taz?.032:.050:0);lo=Math.min(lo,M[o]*v[k]+M[o+1]*y+M[o+2]*z+M[o+3])}const d=-lo-(cat?.004:.012);if(d>0)for(let i=0;i<g.N;i++)M[i*12+7]+=d}
+  face2_(b,e||{})}
 // кошачье: хвост трубой на ходу, обёрнут вокруг лап сидя; клубок, «буханка», умывание
 function itCat(b,P,I,ch,T,t,sit,dn,w3,dw){const s=b.sd,q=1-Math.max(sit,so((b.d-SIT)/.12)),u=b.tl,wv=Math.sin(t*1.7+b.seed*20)*.12;
   if(q>.01){bend(P,T[0],0,(1.05+.80*u-.30*w3)*q);bend(P,T[1],0,(.25+.42*u-.2*w3)*q);bend(P,T[2],0,(.10+.24*u)*q);bend(P,T[3],0,(.04+.02*u)*q);bend(P,T[4],0,(-.05-.30*u)*q)}
