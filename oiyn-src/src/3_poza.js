@@ -20,7 +20,7 @@ function hand(b,i,u,l,f,W,n,g,q){const d=b.man,p=d.piv,G=b.G,O=b.O;if(n){const a
   g??=-.35;O[f]=add3(O[l],app(G[l],v3(p[f],p[l])));G[f]=mul3(G[l],spin(d.fy[i],d.fs[i]*g*(g<0?.75:1.1)))}
 /* st: at — где таз (метры от места человека), R — поворот таза; chest, head — [наклон, поворот, крен] к предыдущему;
    hl, hr — куда тянутся кисти; pl, pr — куда смотрят локти; tl, tr — куда смотрит ладонь; gl, gr — пальцы: −1 раскрыты, 0 как в покое, 1 кулак; fl, fr — где стопы (по щиколотке, от земли) с наклоном и разворотом; kl, kr — куда смотрят колени */
-function posture(b,st){const p=b.man.piv,G=b.G,O=b.O;G[PEL]=st.R;O[PEL]=st.at;const on=(i,j)=>add3(O[j],app(G[j],v3(p[i],p[j])));
+function posture(b,st){b.st=st;const p=b.man.piv,G=b.G,O=b.O;G[PEL]=st.R;O[PEL]=st.at;const on=(i,j)=>add3(O[j],app(G[j],v3(p[i],p[j])));
   O[CHE]=on(CHE,PEL);G[CHE]=mul3(st.R,mul3(RY(st.chest[1]),mul3(RX(st.chest[0]),RZ(st.chest[2]))));O[HEA]=on(HEA,CHE);G[HEA]=mul3(G[CHE],mul3(RY(st.head[1]),mul3(RX(st.head[0]),RZ(st.head[2]))));
   const sho=(i,T,q)=>{const o=on(i,CHE),m=b.man.h/1.7,e=Math.max(0,Math.min(1,(T[1]-o[1])/(.45*m)));return e?add3(o,app(G[CHE],[-.02*q*e*m,.05*e*m,0])):o}; // рука вверх — и плечо вверх
   b.wl=reach(b,'al',sho(UAL,st.hl,1),st.hl,st.pl||app(G[CHE],[.55,-.45,-.7]));b.wr=reach(b,'ar',sho(UAR,st.hr,-1),st.hr,st.pr||app(G[CHE],[-.55,-.45,-.7]));hand(b,0,UAL,LAL,FIL,b.wl,st.tl,st.gl,st.ql??1);hand(b,1,UAR,LAR,FIR,b.wr,st.tr,st.gr,st.qr??1);

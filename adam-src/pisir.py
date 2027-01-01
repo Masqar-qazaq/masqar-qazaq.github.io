@@ -7,18 +7,18 @@ from luch import *
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def thin(V,F,tris_,border=True,agg=5):
     T=tris(F);m=pyfqmr.Simplify();m.setMesh(V.astype(np.float64),T.astype(np.int32));m.simplify_mesh(target_count=int(tris_),aggressiveness=agg,preserve_border=False if not border else False,verbose=False);v,f,_=m.getMesh();return np.array(v),np.array(f).astype(np.int64)
-def thin_border(V,F,tris_,keep=1.):
+def thin_border(V,F,tris_,keep=1.,wall=.05,eps=.006):
     # край полотна держим: вдоль него пришиваем «стенку», и упрощение не съедает подол
     T=tris(F);E={}
     for t in T:
         for a,b in((t[0],t[1]),(t[1],t[2]),(t[2],t[0])):E.setdefault((min(a,b),max(a,b)),[]).append((a,b))
-    B=[v[0] for v in E.values() if len(v)==1];N=vnormals(V,T);bi=np.unique(np.array(B).ravel()) if B else np.zeros(0,int);r={i:len(V)+k for k,i in enumerate(bi)};W=V[bi]-N[bi]*.05 if len(bi) else np.zeros((0,3));Q=[]
+    B=[v[0] for v in E.values() if len(v)==1];N=vnormals(V,T);bi=np.unique(np.array(B).ravel()) if B else np.zeros(0,int);r={i:len(V)+k for k,i in enumerate(bi)};W=V[bi]-N[bi]*wall if len(bi) else np.zeros((0,3));Q=[]
     for a,b in B:Q+=[(b,a,r[a]),(b,r[a],r[b])]
     V2=np.vstack([V,W]);T2=np.vstack([T,np.array(Q,np.int64).reshape(-1,3)]);n=len(Q);k=tris_;res=None
     for _ in range(6):
         v,f=thin(V2,T2,k+max(0,n)*0+k*.15)
         # стенку отрезаем: её точки далеко от полотна
-        t=Tree(V,T);d,_,_,_=t.near(v);ok=d[f].max(1)<.006;g=f[ok];res=(v,g)
+        t=Tree(V,T);d,_,_,_=t.near(v);ok=d[f].max(1)<eps;g=f[ok];res=(v,g)
         if len(g)>tris_*1.04:k*=tris_/len(g)
         elif len(g)<tris_*.93:k*=tris_/max(1,len(g))
         else:break

@@ -5,12 +5,12 @@ sys.path.insert(0,'/home/claude/adam')
 from kozgal import ID,NM
 S=pickle.load(open('/home/claude/adam/suyek.pkl','rb'));B=S['B']['p'];V,W=B['V'],B['W'];UV=S['UV'];HB=[ID[n+s] for n in('hand','fa','fb','th') for s in('_l','_r')];hk=W[:,HB].sum(1);pv=B['piv'];nk,hd=pv[ID['neck']],pv[ID['head']]
 # верх — под челюстью: спереди ниже, к затылку выше
-top=lambda p:p[1]<1.560+(.052-p[2])*.62
-low=pv[ID['pelvis']][1]-.02
+top=lambda p:p[1]<1.562+(.052-p[2])*.44
+low=pv[ID['spine1']][1]-.030;AR=[ID[n+s_] for n in('uarm','larm','hand','fa','fb','th') for s_ in('_l','_r')]
 F=[];U=[];H=[]
 for f,u in zip(S['F'],S['FU']):
     q=V[f];hand=min(hk[i] for i in f)>.12 and UV[u][:,1].max()<.30
-    if q[:,1].min()<low and not hand or not all(top(p) for p in q) or W[f][:,ID['head']].min()>.80:continue
+    if q[:,1].min()<low and not hand and W[f][:,AR].sum(1).min()<.5 or not all(top(p) for p in q) or W[f][:,ID['head']].min()>.80:continue
     F.append(f);U.append(u);H.append(hand)
 v_,inv=np.unique(np.concatenate([np.ravel(f) for f in F]),return_inverse=True);o=0;G=[]
 for f in F:G.append([int(x) for x in inv[o:o+len(f)]]);o+=len(f)

@@ -30,7 +30,7 @@ def figure(name,sk,P,wy,hem,cz,S=1024,cloth=None,rays=(40,20),occ=None):
             elif w=='head':W[q,ID['head']]=1
             elif w=='hood':W[q]=bodyw(sk,X[q],only=lambda V_,W_:W_[:,NOH[1:]].sum(1)<.5,k=8);sm[q]=1
             else:W[q]=bodyw(sk,X[q],only=lambda V_,W_:W_[:,NOH].sum(1)<.5);sm[q]=1;sk_[q]=w=='skirt'
-        T_=r['T'];W=smoothw(X,T_,W,p.get('it',10),mask=sm);hd=np.isin(pc,[i for i,p in enumerate(P) if p['w']=='hood'])
+        T_=r['T'];W=smoothw(X,T_,W,max(p_.get('it',10) for p_ in P),mask=sm);hd=np.isin(pc,[i for i,p in enumerate(P) if p['w']=='hood'])
         if hd.any():
             # убор: руки почти не тянут его, верх целиком за головой, переход мягкий
             if L==0: # убор идёт за тканью платья под ним: поднятая рука его не прорезает
