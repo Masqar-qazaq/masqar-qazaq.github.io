@@ -1,0 +1,15 @@
+// ---------- игры: позу в осях площадки считает oiyn.js (posture: таз, грудь, голова, кисти, стопы), здесь её надевает живое тело ----------
+const ry3=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c]},rx3=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c]},rz3=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,s,c,0,0,0,1]};
+// доля поворота: наклон груди делят поясница и грудь, наклон головы — шея и голова
+const dolia_=(R,k)=>{let q=qu3(R);if(q[3]<0)q=q.map(x=>-x);const l=Math.hypot(q[0],q[1],q[2]);if(l<1e-6)return[0,0,0,1];const h=Math.atan2(l,q[3])*k,z=Math.sin(h)/l;return[q[0]*z,q[1]*z,q[2]*z,Math.cos(h)]};
+const grip_=g=>g==null||g>-.5&&g<.12?'rest':g<-.7?'flat':g<=-.5?'none':g<.45?'hold':'fist';
+const mixq=(a,b,k)=>{let d=0;for(let i=0;i<4;i++)d+=a[i]*b[i];const q=a.map((v,i)=>v*(1-k)+b[i]*(d<0?-k:k)),l=Math.hypot(...q)||1;return q.map(v=>v/l)};
+// st — поза; o — человек: X, Z, A — где стоит на площадке и куда смотрит, Hp — на какой высоте таз у прежней фигуры, hand — хват словом, если рукой что-то держат
+function igra_(s,st,o,t,dt){const v=RIG[s.sk].v,kk=RIG[s.sk].k,P=s.P,M=s.M,HB=D.hb[s.sk],b=D.body[s.look.body],fl=b.floor||0,I=ry3(-o.A),loc=q=>mv3(I,[q[0]-o.X,q[1],q[2]-o.Z]),dir=d=>mv3(I,d);
+  P.q.fill(0);for(let i=0;i<NB;i++)P.q[i*4+3]=1;const at=loc(st.at),R=mm3(I,st.R);at[1]+=(v[1]-fl-o.Hp)*Math.max(0,Math.min(1,at[1]/o.Hp));const sk=o.sit&&D.malda?so((.66-(o.up??1))/.46):0,low=D.malda?.h||0;let down=0;if(sk>0){const y=at[1];at[1]+=(low-y)*sk;down=(v[1]-fl-at[1])*sk}for(let k=0;k<3;k++)P.r[k]=at[k];setq(P,0,sk>0?mixq(qu3(R),[0,0,0,1],sk*.8):qu3(R));
+  const C=mm3(ry3(st.chest[1]),mm3(rx3(st.chest[0]),rz3(st.chest[2]))),H=mm3(ry3(st.head[1]),mm3(rx3(st.head[0]),rz3(st.head[2])));{const c=1-sk*.62;setq(P,1,dolia_(C,.48*c));setq(P,2,dolia_(C,.52*c));setq(P,3,dolia_(H,.45*(1-sk*.3)));setq(P,4,dolia_(H,.55*(1-sk*.3)))}bones_(v,P,M,0);const G2=gm_(P,2);
+  const hand=(T,p,q,g,w,sg)=>({p:AT3(loc(T)),o:p&&(q??1)>.25?{n:dir(p)}:null,g:w||grip_(g)}),l=hand(st.hl,st.tl,st.ql,st.gl,o.gL),r=hand(st.hr,st.tr,st.qr,st.gr,o.gR);if(sk>0)for(const[h,sg]of[[l,1],[r,-1]]){if(o.ges)h.p[1]-=down;else{const q=[sg*.235*kk,low+.085*kk,.215*kk];for(let k=0;k<3;k++)h.p[k]+=(q[k]-h.p[k])*sk;if(sk>.6){h.o={n:[0,-1,.12]};h.g='rest'}}}const g={L:l.p,R:r.p,oL:o.oL||l.o,oR:o.oR||r.o,gL:l.g,gR:r.g,eL:st.pl?dir(st.pl):mv3(G2,[.55,-.45,-.7]),eR:st.pr?dir(st.pr):mv3(G2,[-.55,-.45,-.7])};
+  const K={l:reach_(s,P,v,side_(1,g,HB,kk,WEE.rest),kk,dt),r:reach_(s,P,v,side_(-1,g,HB,kk,WEE.rest),kk,dt)},an=v[B_.fL*3+1]-fl;
+  for(const[i,F,Rq,k,sg]of[[B_.tL,st.fl,st.Rl,st.kl,1],[B_.tR,st.fr,st.Rr,st.kr,-1]]){const f=loc(F),Q=mm3(I,Rq||mm3(ry3(F[4]||0),rx3(F[3]||0)));f[1]+=an;nog_(P,v,i,{f,e:k?dir(k):mv3(R,[.18*sg,0,1]),td:mv3(Q,[0,0,1]),tu:mv3(Q,[0,1,0])})}
+  if(sk>0)for(const[i0]of[[B_.tL],[B_.tR]]){let G=[1,0,0,0,1,0,0,0,1];for(let i=i0;i<i0+4;i++){const g=D.malda.G[i],q=qu3(mm3(tt3(G),g)),o4=i*4;setq(P,i,mixq([P.q[o4],P.q[o4+1],P.q[o4+2],P.q[o4+3]],q,sk));G=g}}
+  bones_(v,P,M,0);return K}

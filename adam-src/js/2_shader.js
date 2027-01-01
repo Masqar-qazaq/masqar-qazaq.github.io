@@ -34,7 +34,7 @@ if(m<7.5){vec4 t=texture2D(uA,uv);vec2 e=t.xy*2.007874-1.003937;if(back>.5)e=-e*
  else if(m<2.5){float go=smoothstep(.30,.75,t.w);c=prm(3.).rgb*(1.+z*.18+w*.25);c=mix(c,prm(1.).rgb*(1.05+w*.4),go);sh=.03;fz=.4;if(back>.5){c*=.75;ao*=.6;}}
  else if(m<3.5){c=prm(4.).rgb*(1.+z*.8+w*.35);c=mix(c,c*vec3(1.5,1.32,1.1)+.012,smoothstep(.12,.0,r.y)*.65*smoothstep(-.1,.3,z+.1));sh=.10;pw=26.;fz=.15;}
  else if(m<4.5){float k=smoothstep(.35,.65,t.w);c=mix(vec3(.050,.026,.013)*(1.+z*.7+w*.4),vec3(.50,.47,.42)*(1.+z*.4),k);sh=mix(.10,1.,k);pw=mix(24.,42.,k);met=k;fz=.12;}
- else{c=prm(5.).rgb*(1.+z*.35+w*.45);sh=.02;fz=.5;}
+ else{c=(m>6.5?prm(7.).rgb:prm(5.).rgb)*(1.+z*.35+w*.45);sh=.02;fz=.5;}
 }else if(m<8.5){float z=nz(r.xz*13.+r.y*7.),u=fract(uv.x*4.+.5)-.5,sm=exp(-pow(u*.55/.010,2.))*step(.08,uv.y)*(1.-smoothstep(.90,1.,uv.y));c=prm(7.).rgb*(1.+z*.4);h=-sm;float o=texture2D(uOy,vec2(uv.x*7.,.97-uv.y*3.4)).r*step(uv.y,.285)*step(.0,uv.y);c=mix(c,prm(2.).rgb,o*.85*nr);c*=1.-.35*sm;sh=.05;fz=.7;if(back>.5){c=prm(6.).rgb*.7;ao*=.5;}}
 else if(m<9.5){float z=nz(vec2(uv.x*3.,uv.y*.7+uv.x*.4)),y=nz(vec2(uv.x*11.,uv.y*1.7));c=prm(6.).rgb*(.42+.9*z+.9*y+.18);ao*=.62;sh=.02;fz=.5;N=normalize(N+T*(z*1.2+y));}
 else if(m<11.5){vec4 t=texture2D(uH,uv);float mp=log2(max(max(length(s1),length(s2))*512.,1.));al=t.a*(1.+mp*.25);if(al<.36)discard;if(dot(N,V)<0.)N=reflect(N,V);float br=step(10.5,m);vec3 k=br>.5?prm(8.).rgb:prm(6.).rgb;float l=t.r,tip=fract(uv.y*2.);c=k*(.40+1.20*l)*(br>.5?1.:mix(.62,1.30,smoothstep(.05,.8,tip)));if(br>.5)c=mix(c,vec3(.40,.385,.355)*(.5+l),prm(8.).a*step(.5,fract(sin(floor(uv.x*31.)*12.9)*43758.5)));N=normalize(N+T*(l-.5)*.9);vec3 F=normalize(B);float a1=dot(F,normalize(V+S));sh=.05*(.3+1.6*l*l);sc=vec3(1.);h=0.;fz=.55;pw=0.;met=-1.;ao*=.9;
@@ -66,7 +66,7 @@ if(m>.5&&m<1.5){ // глаз: белок, радужка под роговице
 vec3 t=texture2D(uA,uv).rgb,al=pow(t,vec3(2.2));vec3 q1=dFdx(vP.xyz),q2=dFdy(vP.xyz);vec2 s1=dFdx(uv),s2=dFdy(uv);
 // поры и морщинки: свет снимка чуть приподнимает кожу
 {float e=1./uTex,L0=dot(t,vec3(.4,.5,.1)),Lx=dot(texture2D(uA,uv+vec2(e,0.)).rgb,vec3(.4,.5,.1)),Ly=dot(texture2D(uA,uv+vec2(0.,e)).rgb,vec3(.4,.5,.1));vec3 a_=cross(q2,N),b_=cross(N,q1),T=a_*s1.x+b_*s2.x,B=a_*s1.y+b_*s2.y;float g=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));float k=1.7*(1.-smoothstep(1.2,5.,D));N=normalize(N-(T*(Lx-L0)+B*(Ly-L0))*g*k);}
-al*=m<2.5?k9.rgb:prm(12.).rgb;${y?'if(m<2.5)al*=mix(.42,1.,smoothstep(.16,.40,dot(t,vec3(.4,.5,.1))));DSK=mix(DSK,vec3(dot(DSK,vec3(.34,.5,.16))),.34)*.80;gC=mix(gC,vec3(dot(gC,vec3(.34,.5,.16))),.25);':''}ao=vN.w;if(m<2.5){ao*=brim;ao*=mix(.45,1.,smoothstep(k11.w-.030,k11.w+.045,r.y));}
+{float ey=prm(13.).z;if(ey>0.&&m<.5){float x=abs(r.x),hm=smoothstep(.052,.084,r.y-ey+.30*max(0.,x-.030)+.006*sin(x*160.)+.02*nz(r.xz*9.));al=mix(al,vec3(.030,.024,.021),hm*(.66+.34*nz(uv*190.)+.10*nz(uv*41.)));}}al*=m<2.5?k9.rgb:prm(12.).rgb;${y?'if(m<2.5)al*=mix(.42,1.,smoothstep(.16,.40,dot(t,vec3(.4,.5,.1))));DSK=mix(DSK,vec3(dot(DSK,vec3(.34,.5,.16))),.34)*.80;gC=mix(gC,vec3(dot(gC,vec3(.34,.5,.16))),.25);':''}ao=vN.w;if(m<2.5){ao*=brim;ao*=mix(.45,1.,smoothstep(k11.w-.030,k11.w+.045,r.y));}
 float sd=dot(N,S),nv=max(0.,dot(N,V)),sa=mix(.3,1.,ao);
 // свет входит в кожу: край тени тёплый
 vec3 wr=max(vec3(0.),(sd+${y?'vec3(.34,.20,.15))/vec3(1.34,1.20,1.15)':'vec3(.46,.24,.17))/vec3(1.46,1.24,1.17)'});wr*=wr*.35+.65;vec3 fi=fires(N,.32),l=sky(N,S,ao)*vec3(1.06,.99,.97)+DSK*2.25*wr*sa+fi*1.7*sa;o=al*l*2.3;o+=al*vec3(1.6,.32,.16)*DSK*.9*pow(max(0.,-dot(V,S)*.6+.4),2.)*pow(1.-nv,2.)*ao;

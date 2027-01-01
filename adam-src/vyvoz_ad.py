@@ -95,6 +95,11 @@ def hands(lod):
 def hat(o,uvk=8.,bone='head'):
     # у уборов развёртка идёт несколько раз по кругу: храним в доле от uvk
     n=len(o['V']);W=np.zeros((n,NB));W[:,ID[bone]]=1;return mesh(o['V'],np.clip(o['U'],0,uvk)/uvk,o['N'],W,o['T'],o['mat'],ao=o['ao'],flex=o['flex'])
+def tayaq48():
+    # таяқ старика на 48-й кости: начало осей у нижнего конца
+    from shashy import tayaq
+    def f(l):o=dict(tayaq(l));o['V']=o['V']+np.array([0,.98,0]);n=len(o['V']);W=np.zeros((n,48));W[:,47]=1;return mesh(o['V'],np.clip(o['U'],0,8.)/8.,o['N'],W,o['T'],o['mat'],ao=o['ao'],flex=o['flex'])
+    return [f(l) for l in(0,1)]
 if __name__=='__main__':
     bodies=[a for a in sys.argv[1].split(',')] if len(sys.argv)>1 else ['er'];hs=sys.argv[2].split(',') if len(sys.argv)>2 else ['er','ata']
     J=dict(par=PA,hb=handaxes(),rig={s:np.round(SK_['B'][s]['piv'],4).ravel().tolist() for s in'mfk'},body={},head=dict(lod=[],of={}),hand=dict(lod=[],tex={}),hat={})
@@ -121,5 +126,6 @@ if __name__=='__main__':
             o['V']=V;o['N']=N;return hat(o,bone='larm_l' if sd>0 else 'larm_r')
         J['hat']['qalqan_r']=[shield(l,-1) for l in(0,1)]
         J['hat']['naiza']=[spear(l) for l in(0,1)];J['hat']['qalqan']=[shield(l) for l in(0,1)]
+    J['hat']['tayaq']=tayaq48()
     from buiym import ORN;J['oyu']=webp((cv2.resize(ORN,(256,128),interpolation=cv2.INTER_AREA)*255).astype(np.uint8),'oyu.webp',80);l,a=tufts();J['shash']=webp((np.vstack([l,a])*255).astype(np.uint8),'shash.webp',72);J['clip']=json.load(open('/home/claude/adam/clips.json')) if os.path.exists('/home/claude/adam/clips.json') else {}
     s=json.dumps(J,separators=(',',':'));open('/home/claude/adam/adam.json','w').write(s);print('adam.json',len(s)//1024,'КБ, сжатый',len(gzip.compress(s.encode()))//1024,'КБ')

@@ -1065,7 +1065,7 @@ function stroll(dt){if(!aul||!many||dawn||dive?.on)return;tiriT+=dt;if(!tiriGot&
     a.jam=Math.max(0,(a.jam||0)+(a.bump?dt:-dt*.5));if(a.jam>1.3){a.jam=0;a.thru=1.6}
     if(a.off>0){a.off-=dt;const f=aul.f,n=a.P.length/2;for(const j of c.near){if(j===a.A&&a.i<=2||j===a.B&&a.i>=n-2)continue;const u=a.x-f[j*7],v=a.z-f[j*7+1],r=f[j*7+2]*1.045,q=u*u+v*v;if(q<r*r&&q>0){const k=r/Math.sqrt(q);a.x=f[j*7]+u*k;a.z=f[j*7+1]+v*k}}}}}
 // живые люди вблизи (просьба Арсена 30.12.2026): файл adam.js грузится, когда гость уже в ауле; пока его нет, видны простые фигуры
-const TIRIJS=/^http/.test(location.protocol)?'adam.js?v=64defd06':'',OTYRJS=TIRIJS&&'otyr.js?v=4f446277';let tiriGot=0,otyrGot=0,tiriKit=null,tiriT=0,tiriFans=[];
+const TIRIJS=/^http/.test(location.protocol)?'adam.js?v=5bd8dc21':'',OTYRJS=TIRIJS&&'otyr.js?v=4f446277';let tiriGot=0,otyrGot=0,tiriKit=null,tiriT=0,tiriFans=[];
 // сам набор людей: им рисуют аул, юрта и очаги; сидящие лежат в otyr.js и приходят следом, когда гость подошёл к юрте или костру
 const tiri_=()=>{if(tiriGot<2||!globalThis.ADAM||lush<=0&&slow>.045)return null;tiriKit??=globalThis.ADAM({get gl(){return gl},get many(){return many},get rug(){return GT.rug},get eye(){return eye},get M(){return M},feed});return tiriKit.ready()?tiriKit:null},seats_=()=>!!tiri_()?.seats();
 // юрта собрана раньше, чем пришли люди: собираем её с ними заново, занятия те же
