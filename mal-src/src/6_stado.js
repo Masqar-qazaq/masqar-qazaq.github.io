@@ -84,9 +84,9 @@ function pose_(H,b,e){const K=KIND[b.kind],g=K.rig,c=g.clips,P=K.P,camel=b.kind=
   const y=b.yaw*(1-.75*G)*(1-pw),pt=-b.nod*b.see*up;const sh=[.24,.24,.20,.32];for(let i=0;i<n;i++){if(y)bend(P,ch[i],1,y*sh[i]);if(pt)bend(P,ch[i],0,pt*sh[i])}
   if(G>.3&&m<.6){const s=Math.sin(t*.55)*Math.sin(t*.23+2),q=Math.sin(t*7.3)*so(Math.sin(t*.9)*3);bend(P,ch[0],1,.13*s*G);bend(P,ch[2],1,.10*s*G);bend(P,ch[3],0,.035*q*G);bend(P,ch[1],0,.02*Math.sin(t*.8)*G)}
   if(b.mode==='suck'&&b.near){bend(P,ch[3],0,-.55);bend(P,ch[1],0,.05*Math.sin(t*6))}
-  if(camel){const j=g.id.Bot_Jaw_1,cud=.5+.5*so(Math.sin(t*.21)*4);bend(P,j,0,.07*cud*(1+Math.sin(t*5.2)));bend(P,j,1,.10*cud*Math.sin(t*2.6))}
+  if(camel){const j=g.id.Bot_Jaw_1,cud=.5+.5*so(Math.sin(t*.21)*4);P.q[j*4]=P.q[j*4+1]=P.q[j*4+2]=0;P.q[j*4+3]=1;bend(P,j,0,.030*cud*(1+Math.sin(t*5.2)));bend(P,j,1,.040*cud*Math.sin(t*2.6))}
   else{const E=K.ears;for(let i=0;i<2;i++){const f=so(Math.sin(t*(.9+i*.37)+i*3)*6-5);bend(P,E[i],0,(.28*b.see-.75*w3-.10+.35*f*(1-b.see))*(1-Math.min(1,(b.mad||0)+(b.snk||0)))-1.05*Math.min(1,(b.mad||0)+(b.snk||0)));bend(P,E[i],1,(i?-1:1)*(.45*f+.15))}}
   // хвост: летом отмахивается от мошек, на скаку вытягивается ровнее
   const T=K.tail,fl=(e.cold?.35:1)*so(Math.sin(t*.7+b.seed*5)*3-1.6),sw=.10*Math.sin(t*1.3)+.42*fl*Math.sin(t*4.6);for(let i=0;i<T.length;i++)bend(P,T[i],2,sw*(i<1?.7:.55));if(w3>.01&&!camel){bend(P,T[0],0,-.55*w3);bend(P,T[1],0,-.20*w3)}
   if(b.roll){bend(P,0,2,b.roll);P.r[0]-=1.18*Math.sin(b.roll)}
-  bones(g,P,b.F.S,b.F.lift,b.M,0)}
+  bones(g,P,b.F.S,b.F.lift,b.M,0);if(camel)face3_(b,e)}

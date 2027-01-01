@@ -113,20 +113,20 @@ function itMove(b,dt,e){const K=x=>1-Math.exp(-dt*x),B=BREED[b.kind],C=KIND[b.ki
   if((b.v<.25||b.d1<b.d)&&!(b.d1<b.d&&((b.cu||0)>.10||(b.lf||0)>.3))){const q=b.d1-b.d,k=q>0?dt/3.4:-dt/(b.mode==='alert'?1.1:b.kind==='mysyq'?1.3:2.1);b.d=Math.abs(q)<=Math.abs(k)?b.d1:b.d+k}b.lie=b.d;
   b.shut=b.chin>.6||(b.cu||0)>.6||b.d>.9&&b.pose==='loaf'&&Math.sin(b.t*.21+b.seed*9)>.2||(b.t*.21+b.seed*7)%1<.028&&!b.bk;b.F.L=1-.55*(b.cu||0)-.25*so((b.d-.5)/.4)*(1-(b.cu||0));
   if(b.bw>=0){b.bw+=dt/4.15;if(b.bw>=1)b.bw=-1}b.sn=(b.sn||0)+((b.mode==='sniff'?1:0)-(b.sn||0))*K(2.6);b.chin+=((b.d>.97?b.chin1:0)-b.chin)*K(1.3);b.tl+=((b.tl1??.4)-b.tl)*K(3);b.wg+=(b.wg1-b.wg)*K(3);
-  if(b.bk>0){b.bk+=dt/.30;if(b.bk>=1)b.bk=0}const fast=b.w[1]>.5;b.puffed=Math.max(0,Math.min(1,(b.puffed||0)+(fast?dt/3:-dt/16)));b.pant=b.kind==='tazy'&&b.puffed>.25?Math.min(1,b.puffed*2):0;b.jaw+=((b.bk>0?Math.sin(b.bk*3.1416)*.62:b.pant?.20+.05*Math.sin(b.t*17):fast?.14:0)-b.jaw)*K(b.bk>0?40:8);
+  if(b.bk>0){b.bk+=dt/.30;if(b.bk>=1)b.bk=0}const fast=b.w[1]>.5;b.puffed=Math.max(0,Math.min(1,(b.puffed||0)+(fast?dt/3:-dt/16)));const hot=b.kind==='tobet'&&!e.cold&&b.mode==='rest'&&!b.shut&&b.chin<.3&&!((b.cu||0)>.1)&&Math.sin(b.t*.13+b.seed*40)>-.1;b.pant=b.kind!=='mysyq'&&b.puffed>.25?Math.min(1,b.puffed*2):hot?.9:0;b.tng=(b.tng||0)+((b.pant>.2&&!(b.bk>0)?1:0)-(b.tng||0))*K(2.5);b.jaw+=((b.bk>0?Math.sin(b.bk*3.1416)*.62:b.pant?.27+.04*Math.sin(b.t*17):fast?.14:0)-b.jaw)*K(b.bk>0?40:8);
   b.gr=(b.gr||0)+((b.pose==='groom'&&b.d>SIT-.02&&b.d<SIT+.02?1:0)-(b.gr||0))*K(2);b.cu=(b.cu||0)+((b.pose==='curl'&&b.d>.97?1:0)-(b.cu||0))*K(b.pose==='curl'?1.2:b.mode==='alert'?6:3);b.lf=(b.lf||0)+((b.pose==='loaf'&&b.d>.97?1:0)-(b.lf||0))*K(b.pose==='loaf'?1.5:4);
   // пыль и снег из-под лап
   if(b.v>4.5&&b.px>16){b.du=(b.du||0)+dt*b.v*.55;while(b.du>1){b.du-=1;const S_=Math.sin(b.a),c=Math.cos(b.a);shang(b.wx-S_*.35*b.s0,b.wz-c*.35*b.s0,b.s0,-S_*b.v*.1,-c*b.v*.1,1,e,.42)}}
   // куда смотрит: на того, за кем следит, на пролетающего, просто по сторонам
   let yaw=0,nod=0,see=0;const T=b.to_,look=(x,z,y,w)=>{const t=veer_(Math.atan2(x,z)-b.a),l=Math.max(.4,Math.hypot(x,z));if(Math.abs(t)<2.3){yaw=Math.max(-1.25,Math.min(1.25,t));nod=Math.max(-.45,Math.min(.75,Math.atan2(y-.75*(b.kind==='mysyq'?.4:1),l)));see=w}};
   if(T&&!fast)look(T[0],T[1],T[2],1);else if(e.eye&&b.D<(b.kind==='mysyq'?6:9)&&!fast&&b.chin<.5&&!b.cu&&b.sn<.3&&b.gr<.3)look((e.eye[0]-b.wx)/b.s0,(e.eye[2]-b.wz)/b.s0,e.eye[1]/b.s0,.9);else if(!fast&&b.v<.3)yaw=.75*Math.sin(b.t*.23+b.seed*40)*so(1.6*Math.sin(b.t*.31+b.seed*90)+.6);
-  b.yaw+=(yaw-b.yaw)*K(3);b.nod+=(nod-b.nod)*K(3);b.see+=(see-b.see)*K(2.5)}
+  b.gz_=(yaw-b.yaw)*.35;b.yaw+=(yaw-b.yaw)*K(3);b.nod+=(nod-b.nod)*K(3);b.see+=(see-b.see)*K(2.5)}
 function itPose(b,e){const K=KIND[b.kind],g=K.rig,c=g.clips,P=K.P,I=g.id,m=b.m,t=b.t,L_=so(b.d*9),cat=b.kind==='mysyq',taz=b.kind==='tazy',w3=b.w[1]*m,w2=b.w[0]*m,w1=(1-b.w[0]-b.w[1])*m,bw=b.bw>=0?Math.min(1,b.bw*7)*Math.min(1,(1-b.bw)*6):0,st=(1-m)*(1-L_);clear_(P);
   mix_(P,c.stand,0,st*(1-bw));if(bw>0)mix_(P,c.bow,Math.min(.999,b.bw)*(c.bow.n-1.001)/c.bow.n,st*bw);for(const[k,w]of[['walk',w1],['trot',w2],['run',w3]])if(w>.001)mix_(P,c[k],b.ph,w*(1-L_));if(L_>0){const cu=b.cu||0,lf=(b.lf||0)*(1-cu),gr=b.gr||0,q=1-Math.min(1,cu+lf+gr);if(q>0)mix_(P,c.lie,b.d*(c.lie.n-1.001)/c.lie.n,L_*q);for(const[k,w]of[['curl',cu],['loaf',lf],['groom',gr]])if(w>.001&&c[k])mix_(P,c[k],0,L_*w)}unit_(P);
   const ch=K.chain,T=K.tail,E=K.ears,sit=so(1-Math.abs(b.d-SIT)/.22),dn=so((b.d-.62)/.3),up=1-b.sn,br=Math.sin(t*(b.pant?15:2.1)+b.seed*9)*(b.pant?.010:.012);bend(P,I.spine2,0,br);
   // голова: взгляд, лай, нюхает землю, спит на лапах
-  if(b.sn>.01){const q=b.sn*(1-L_),j=.05*Math.sin(t*9)*so(Math.sin(t*1.3)*3);bend(P,I.spine2,0,.10*q);bend(P,ch[0],0,.62*q);bend(P,ch[1],0,.42*q);bend(P,ch[2],0,.16*q);bend(P,ch[3],0,(-.30+j)*q);bend(P,ch[0],1,.22*Math.sin(t*.9)*q)}
-  if(b.chin>.01){const q=b.chin*(1-(b.cu||0));bend(P,ch[0],0,.46*q);bend(P,ch[1],0,.40*q);bend(P,ch[2],0,.22*q);bend(P,ch[3],0,-.80*q)}
+  if(b.sn>.01){const q=b.sn*(1-L_),j=.05*Math.sin(t*9)*so(Math.sin(t*1.3)*3),B=cat?[.62,.42,.16,-.30]:taz?[1.3,.6,.1,-1.3]:[1.3,.6,.3,-1.3];if(cat)bend(P,I.spine2,0,.10*q);else{const p=.24*q,f=.72*Math.sqrt(q);bend(P,I.wolfhound,0,p);for(const s of['_L','_R']){bend(P,I['BackLeg1'+s],0,-p);bend(P,I['FrontLeg1'+s],0,f-p);bend(P,I['FrontLeg2'+s],0,-2*f);bend(P,I['FrontLeg3'+s],0,f)}}for(let i=0;i<4;i++)bend(P,ch[i],0,(B[i]+(i===3?j:0))*q);bend(P,ch[0],1,.22*Math.sin(t*.9)*q)}
+  if(b.chin>.01){const q=b.chin*(1-(b.cu||0));const B=cat?[.46,.40,.22,-.80]:taz?[.9,.8,.1,-1.5]:[.9,.6,.1,-1.5];for(let i=0;i<4;i++)bend(P,ch[i],0,B[i]*q)}if(!cat&&b.cu>.01){const q=b.cu,C=taz?[.12,.10,.25,.40,-.75]:[0,.10,.20,.40,-.5];P.r[1]+=(taz?.030:.015)*q;for(let i=0;i<3;i++){bend(P,ch[i],1,C[0]*q);bend(P,ch[i],0,C[1]*q)}bend(P,ch[3],1,C[2]*q);bend(P,ch[3],0,C[3]*q);bend(P,ch[3],2,C[4]*q);for(let i=1;i<5;i++)bend(P,T[i],2,(taz?.10:.16)*q)}
   const cz=1-(b.cu||0),y=b.yaw*(1-b.sn)*(1-.8*b.chin)*cz,pt=-b.nod*b.see*(1-b.sn)*(1-b.chin)*cz,sh=[.20,.22,.22,.36];for(let i=0;i<4;i++){if(y)bend(P,ch[i],1,y*sh[i]);if(pt)bend(P,ch[i],0,pt*sh[i])}
   if(!cat){const q=b.bk>0?Math.sin(b.bk*3.1416):0;if(q){bend(P,ch[0],0,-.16*q);bend(P,ch[3],0,-.10*q);bend(P,I.wolfhound,0,-.045*q)}}
   if(b.jaw>.005)bend(P,I.Jaw2,0,b.jaw);
@@ -139,7 +139,8 @@ function itPose(b,e){const K=KIND[b.kind],g=K.rig,c=g.clips,P=K.P,I=g.id,m=b.m,t
     const side=taz?[.22,.30,.38,.42,.40]:[.18,.26,.32,.34,.25];for(let i=0;i<5;i++)bend(P,T[i],2,(wag*cz_+lz*q)*(i<1?.8:.4)+k*side[i])}
   // уши
   for(let i=0;i<2;i++){const f=so(Math.sin(t*(.8+i*.3)+i*3+b.seed*30)*6-5),s=i?-1:1;if(taz){const fl=w3*(.55+.45*Math.sin(b.ph*6.283+i*.5))+w2*.18*Math.sin(b.ph*12.57+i);bend(P,E[i],2,s*(.75*fl+.12*b.see));bend(P,E[i],0,.65*w3+.10*f)}else if(cat){bend(P,E[i],1,s*(.55*f-.15*b.see));if(w3>.1)bend(P,E[i],0,-.5*w3)}else{bend(P,E[i],0,-.35*w3+.25*f);bend(P,E[i],2,s*.2*f)}}
-  if(b.feetFix)b.feetFix(P);bones(g,P,null,1,b.M,0)}
+  if(!cat&&!taz&&(b.cr??=b.seed*17.3%1<.72)){b.ES??=(()=>{const S=new Float32Array(g.N*3).fill(1);for(const i of E){S[i*3]=.50;S[i*3+1]=.30;S[i*3+2]=.48}return S})();for(let i=0;i<2;i++)bend(P,E[i],2,(i?-1:1)*(1.55+.25*b.see))}
+  if(b.feetFix)b.feetFix(P);bones(g,P,b.ES||null,1,b.M,0);face2_(b,e||{})}
 // кошачье: хвост трубой на ходу, обёрнут вокруг лап сидя; клубок, «буханка», умывание
 function itCat(b,P,I,ch,T,t,sit,dn,w3,dw){const s=b.sd,q=1-Math.max(sit,so((b.d-SIT)/.12)),u=b.tl,wv=Math.sin(t*1.7+b.seed*20)*.12;
   if(q>.01){bend(P,T[0],0,(1.05+.80*u-.30*w3)*q);bend(P,T[1],0,(.25+.42*u-.2*w3)*q);bend(P,T[2],0,(.10+.24*u)*q);bend(P,T[3],0,(.04+.02*u)*q);bend(P,T[4],0,(-.05-.30*u)*q)}
