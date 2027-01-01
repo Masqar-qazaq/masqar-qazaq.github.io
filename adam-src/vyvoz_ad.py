@@ -97,9 +97,13 @@ if __name__=='__main__':
         from shashy import naiza,qalqan
         pv=SK_['B']['m']['piv'];hr=pv[ID['hand_r']];hl=pv[ID['hand_l']];fl=pv[ID['larm_l']]
         def spear(l):
-            o=naiza(l,up=1.30,down=float(hr[1])-.01);o=dict(o);o['V']=o['V']+np.array([hr[0]-.012,hr[1],hr[2]+.035]);return hat(o,bone='hand_r')
-        def shield(l):
-            o=dict(qalqan(l,R=.26));V=o['V'];N=o['N'];c=(hl+fl)/2+np.array([.045,-.02,.0]);o['V']=np.c_[V[:,2],V[:,1],-V[:,0]]+c;o['N']=np.c_[N[:,2],N[:,1],-N[:,0]];return hat(o,bone='larm_l')
+            # копьё на своей, 48-й кости: подошва древка в начале осей, стоит вверх; куда поставить и как наклонить, решает поза стража
+            o=dict(naiza(l,up=1.52,down=.88));o['V']=o['V']+np.array([0,.88,0]);n=len(o['V']);W=np.zeros((n,48));W[:,47]=1;return mesh(o['V'],np.clip(o['U'],0,8.)/8.,o['N'],W,o['T'],o['mat'],ao=o['ao'],flex=o['flex'])
+        def shield(l,sd=1):
+            o=dict(qalqan(l,R=.26));V=o['V'];N=o['N'];c=(hl+fl)/2+np.array([.045,-.02,.0]);V=np.c_[V[:,2],V[:,1],-V[:,0]]+c;N=np.c_[N[:,2],N[:,1],-N[:,0]]
+            if sd<0:V=V*[-1,1,1];N=N*[-1,1,1];o['T']=o['T'][:,::-1]
+            o['V']=V;o['N']=N;return hat(o,bone='larm_l' if sd>0 else 'larm_r')
+        J['hat']['qalqan_r']=[shield(l,-1) for l in(0,1)]
         J['hat']['naiza']=[spear(l) for l in(0,1)];J['hat']['qalqan']=[shield(l) for l in(0,1)]
     from buiym import ORN;J['oyu']=webp((cv2.resize(ORN,(256,128),interpolation=cv2.INTER_AREA)*255).astype(np.uint8),'oyu.webp',80);l,a=tufts();J['shash']=webp((np.vstack([l,a])*255).astype(np.uint8),'shash.webp',72);J['clip']=json.load(open('/home/claude/adam/clips.json')) if os.path.exists('/home/claude/adam/clips.json') else {}
     s=json.dumps(J,separators=(',',':'));open('/home/claude/adam/adam.json','w').write(s);print('adam.json',len(s)//1024,'КБ, сжатый',len(gzip.compress(s.encode()))//1024,'КБ')
