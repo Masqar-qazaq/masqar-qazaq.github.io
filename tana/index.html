@@ -1688,7 +1688,7 @@ addEventListener('keyup',e=>pressed.delete(e.code));for(const k of['blur','pageh
 /* ---------- внутри юрты: у каждой юрты открывается дверь (просьба Арсена 30.12.2026) ---------- */
 // убранство, людей и их занятия строит uy.js, он грузится, когда понадобится; здесь только дорога через дверь, полёт внутри и кнопка
 // nest — открытая юрта: k — какая, q — где стоит, d — что внутри, E — где камера в метрах юрты (дверь на +z, төр на -z), go — нас ведут через дверь, on — мы внутри
-const UYJS=/^http/.test(location.protocol)?'../uy.js?v=cb370f96':'',DEEDS=[['ertegi',{kids:5}],['qonaq urshyq',{kilem:1}],['qobyz tigu asyq'],['bata sabau qylysh',{tu:1}],['ertegi nan',{kids:2}],['kitap'],['qonaq saba burkit'],['dombyra er'],['toguz keli er'],,['as nan qamshy'],['as saba qozy'],['uiqy sabau qamshy'],['dombyra tigu er'],['ertegi besik oiu'],['shai diirmen qamshy',{bowls:9}]];
+const UYJS=/^http/.test(location.protocol)?'../uy.js?v=84c6e5fd':'',DEEDS=[['ertegi',{kids:5}],['qonaq urshyq',{kilem:1}],['qobyz tigu asyq'],['bata sabau qylysh',{tu:1}],['ertegi nan',{kids:2}],['kitap'],['qonaq saba burkit'],['dombyra er'],['toguz keli er'],,['as nan qamshy'],['as saba qozy'],['uiqy sabau qamshy'],['dombyra tigu er'],['ertegi besik oiu'],['shai diirmen qamshy',{bowls:9}]];
 let uyGot=0,uyKit=null,nest=null,nests=[],cave=false,sought=0,hutAt=-1,await_=-1;
 const uyOk=()=>!!(UYJS&&gl&&many&&T&&grow>=1&&!dive&&!trip&&aul?.n);
 function fetchUy(){if(uyGot||!UYJS)return;uyGot=1; // нет связи — берём копию, которую телефон сохранил в прошлый раз
