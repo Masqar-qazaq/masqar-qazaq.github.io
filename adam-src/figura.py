@@ -1,7 +1,7 @@
 # сборка фигуры: подробная ткань и вещи -> две лёгкие сетки с одной картинкой (рельеф, затенение, отделка с узором)
 import sys;sys.path.insert(0,'/home/claude/adam')
 from buiym import *
-W27={k:SK_['B'][k]['W'] for k in'mfk'}
+W27={k:SK_['B'][k]['W'] for k in SK_['B']}
 def noise3(P,f,seed=0):
     q=P*f+seed*17.3+100;i=np.floor(q).astype(np.int64);t=q-i;t=t*t*(3-2*t);o=0
     def hsh(a,b,c):x=(a*73856093)^(b*19349663)^(c*83492791)^(seed*2654435);x=(x^(x>>13))*1274126177;return((x^(x>>16))&0xffff)/65535.

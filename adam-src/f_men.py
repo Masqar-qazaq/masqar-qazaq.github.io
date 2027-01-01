@@ -1,6 +1,6 @@
 # мужчины и мальчик: халат, рубаха в вороте, пояс, штаны, сапоги
 from kur import *
-def men(name,cloth,sk='m',tri=(4300,1250),S=1024,quilt=0.,width=.036,belt='kumis',hemtop=.42,chest=.255,vw=.112,extra=None,bt=(480,150),scale=.088,cloth_=None):
+def men(name,cloth,sk='m',tri=(4300,1250),S=1024,quilt=0.,width=.036,belt='kumis',hemtop=.42,chest=.255,vw=.112,extra=None,bt=(480,150),scale=.088,cloth_=None,sit=False):
     d=pickle.load(open(f'/home/claude/adam/tk_{cloth}.pkl','rb'));V=d['V'];m=d['m'];T=tris([tuple(f) for f in d['F']]);piv=SK_['B'][sk]['piv'];k=piv[ID['calf_l']][1]/.49;rob=Tree(V,T);hN=vnormals(V,T);eg=m['at']['edge'][:,None];wy=m['wy'];cz=float(piv[ID['spine1']][2]);ny=float(np.ravel(m['ny'])[-2] if np.size(m['ny'])==3 else m['ny']);vd=m['vneck'][1]/k
     def cov(q):
         for _ in range(2):
@@ -9,8 +9,9 @@ def men(name,cloth,sk='m',tri=(4300,1250),S=1024,quilt=0.,width=.036,belt='kumis
     sh=patch(sk,lambda p:(abs(p[0])<vw*k and p[1]>ny-(vd+.085)*k and p[1]<ny+.030*k and (p[2]>piv[ID['neck']][2]-.02*k or p[1]>ny-.050*k)),out=.0065*k);nn=piv[ID['head']]-piv[ID['neck']];nn[0]=0;nn/=np.linalg.norm(nn);sh=slice_(sh[0],sh[1],piv[ID['neck']]+nn*.0085*k,nn);sh=(cov(sh[0]),sh[1]);sv,st=refine(*sh,2);sv=cov(sv)
     def frobe(X,G,A):return trims(A,X,G,width*k,quilt=quilt,scale=scale*k)
     P=[dict(n='robe',hV=V,hT=T,lo=light(V,T,*tri),k=1.,mat=0,at=m['at'],V0=d['V0'],w='skirt',fine=frobe)]
-    if belt=='kumis':P.append(silver(V,T,wy,k,h=.050,th=.006,pitch=.052,arm=m['at']['arm']))
-    elif belt=='belbeu':P.append(sash(V,T,wy,k,m['at']['arm']))
+    ba=np.maximum(m['at']['arm'],np.abs(np.asarray(d['V0'])[:,1]-wy)>.035*k) if sit else m['at']['arm']
+    if belt=='kumis':P.append(silver(V,T,wy,k,h=.050,th=.006,pitch=.052,arm=ba))
+    elif belt=='belbeu':P.append(sash(V,T,wy,k,ba))
     P.append(dict(n='shirt',hV=sv,hT=st,lo=[thin_border(cov(sh[0]),sh[1],n) for n in(190,60)],k=.8,mat=2,w='skin',fine=lambda X,G,A:((noise3(X*np.array([1,.35,1]),46/k,3)-.5)*.0030*k+(noise3(X,150/k,4)-.5)*.0006*k,np.zeros(len(X)),np.ones(len(X)))));P.append(collar_(sk))
     P+=boots(sk,bt=bt,top=hemtop,rob=rob,hN=hN)
     if extra:extra(P,dict(V=V,T=T,k=k,wy=wy,m=m,rob=rob,hN=hN,piv=piv,sk=sk,d=d))

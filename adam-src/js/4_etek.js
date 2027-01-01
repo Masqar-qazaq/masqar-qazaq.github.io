@@ -13,7 +13,7 @@ function web_(A,o,ux,uz,hp,kn,an,r0,r1,cx,cz){const cu=cx*ux+cz*uz;const y=A[o+1
 function knee_(st,o,ux,uz,kn,r,cx,cz){const cu=cx*ux+cz*uz,T=st.T,M=st.M,H=st.H;for(let s=0;s<2;s++){const k=kn[s],y=k[1],h=cu+(k[0]*ux+k[2]*uz-cu)*1.12+r;if(y<M[o+1]){const t=Math.min(1,(M[o+1]-y)/Math.max(.05,M[o+1]-H[o+1])),a=1-t,d=h-((M[o]*a+H[o]*t)*ux+(M[o+2]*a+H[o+2]*t)*uz);if(d>0){const q=d/(a*a+t*t);M[o]+=ux*q*a;M[o+2]+=uz*q*a;H[o]+=ux*q*t;H[o+2]+=uz*q*t}}
     else{const t=Math.max(.25,Math.min(1,(T[o+1]-y)/Math.max(.05,T[o+1]-M[o+1]))),d=h-((T[o]*(1-t)+M[o]*t)*ux+(T[o+2]*(1-t)+M[o+2]*t)*uz);if(d>0){M[o]+=ux*d/t;M[o+2]+=uz*d/t}}}}
 // подол до земли обходит носок и пятку
-function toe_(A,o,ux,uz,an,to,sc,cx,cz){if(A[o+1]>.20*sc)return;const cu=cx*ux+cz*uz;let h=-9;for(let s=0;s<2;s++)h=Math.max(h,to[s][0]*ux+to[s][2]*uz+.075*sc,(an[s][0]*1.3-to[s][0]*.3)*ux+(an[s][2]*1.3-to[s][2]*.3)*uz+.045*sc);const d=h-(A[o]*ux+A[o+2]*uz);if(d>0){A[o]+=ux*d;A[o+2]+=uz*d}}
+function toe_(A,o,ux,uz,an,to,sc,cx,cz){if(A[o+1]>.20*sc)return;const cu=cx*ux+cz*uz;let h=-9;for(let s=0;s<2;s++)h=Math.max(h,to[s][0]*ux+to[s][2]*uz+.112*sc,(an[s][0]*1.3-to[s][0]*.3)*ux+(an[s][2]*1.3-to[s][2]*.3)*uz+.045*sc);const d=h-(A[o]*ux+A[o+2]*uz);if(d>0){A[o]+=ux*d;A[o+2]+=uz*d}}
 function sway_(b,S,rig,P,dt,mv,out,at){const n=NC,E=b.E,k=b.etek,st=S.c??={M:new Float32Array(n*3),H:new Float32Array(n*3),m:new Float32Array(n*3),h:new Float32Array(n*3),T:new Float32Array(n*3),on:0},v=rig.v,sc=rig.k;
   // верх цепочек сидит на тазу, а поворачивает за ним лишь наполовину по наклону
   for(let i=0;i<n;i++){spot_(P,0,v,E.T[i*3],E.T[i*3+1],E.T[i*3+2],V3);st.T[i*3]=V3[0];st.T[i*3+1]=V3[1];st.T[i*3+2]=V3[2]}

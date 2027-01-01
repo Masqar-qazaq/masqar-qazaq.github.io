@@ -51,7 +51,7 @@ def armplanes(sk):
     for s in'lr':
         inv=lambda n:(np.linalg.inv(M[n])@np.r_[B['piv'][ID[n]],1])[:3];a,b=inv('uarm_'+s),inv('larm_'+s);u=(b-a)/np.linalg.norm(b-a);o.append((a,u))
     return o
-def vest(d,sk,k,hem,off=.010,vn=(.054,.20),open_=.05,arm=-.006,armr=.118,smooth=26,necky=-.012,wave=0.):
+def vest(d,sk,k,hem,off=.010,vn=(.054,.20),open_=.05,arm=-.006,armr=.118,smooth=26,necky=-.012,wave=0.,cut=False):
     """d — сшитое полотно (tk_*), возвращает подробную сетку жилета и разметку"""
     V=d['V'];T=tris([tuple(f) for f in d['F']]);m=d['m'];ny=np.ravel(m['ny']);ny,nz=(ny[1],ny[2]) if len(ny)==3 else (float(ny[0]),0.);wy=m['wy'];X0=np.asarray(d['V0']);A=dict(x0=X0,V=V,arc=m['at']['arc'],arm=m['at']['arm'])
     P=V;Q=T
@@ -59,20 +59,21 @@ def vest(d,sk,k,hem,off=.010,vn=(.054,.20),open_=.05,arm=-.006,armr=.118,smooth=
         nonlocal P,Q,A
         P,Q,A=clip_(P,Q,f(P,A),A)
     for (c,u),g in zip(armplanes(sk),(1,-1)):go(lambda p,a:np.where(a['x0'][:,0]*g>0,np.minimum((a['x0']-c)@u-arm*k,armr*k-np.linalg.norm(np.cross(a['x0']-c,u),axis=1)),-1.))
-    go(lambda p,a:p[:,1]-(ny+necky*k));go(lambda p,a:hem-p[:,1])
+    Y_=lambda p,a:a['x0'] if cut else p # сидящему режем по выкройке, а не по тому, как полотно легло
+    go(lambda p,a:Y_(p,a)[:,1]-(ny+necky*k));go(lambda p,a:hem-Y_(p,a)[:,1])
     w,dp=vn or(0,.2);yb=ny-dp*k
     def front(p,a):
         # вырез клином до груди, ниже сходится, от талии вниз полы расходятся
-        t=np.clip((p[:,1]-yb)/(dp*k),0,1.4);h=np.where(p[:,1]>yb,w*k*t**.85,0);lo=np.clip((wy-.035*k-p[:,1])/max(1e-3,wy-hem),0,1);h=h+open_*k*lo**.8;return np.where(p[:,2]>nz-.01*k,h+.0022*k-np.abs(p[:,0]),-1.)
+        p=Y_(p,a);t=np.clip((p[:,1]-yb)/(dp*k),0,1.4);h=np.where(p[:,1]>yb,w*k*t**.85,0);lo=np.clip((wy-.035*k-p[:,1])/max(1e-3,wy-hem),0,1);h=h+open_*k*lo**.8;return np.where(p[:,2]>nz-.01*k,h+.0022*k-np.abs(p[:,0]),-1.)
     if vn:go(front)
     # самый большой связный кусок
     n=len(P);G=sp.csr_matrix((np.ones(len(Q)*2),(np.r_[Q[:,0],Q[:,1]],np.r_[Q[:,1],Q[:,2]])),(n,n));from scipy.sparse.csgraph import connected_components as cc;_,lb=cc(G,directed=False);big=np.argmax(np.bincount(lb));Q=Q[(lb[Q]==big).all(1)];u,i=np.unique(Q,return_inverse=True);Q=i.reshape(-1,3);P=P[u];A={q:x[u] for q,x in A.items()}
     loops=border(Q);fix=np.zeros(len(P),bool)
     for l in loops:
         smooth_loop(P,l,30);fix[l]=1
-    lo=ss(wy-.02*k,wy-.12*k,P[:,1]);S1=lap_(P,Q,smooth*3,fix);S2=lap_(P,Q,smooth,fix);P=S1*(1-lo)[:,None]+S2*lo[:,None];N=vnormals(P,Q);N=lap_(N,Q,8);N/=np.maximum(np.linalg.norm(N,axis=1),1e-9)[:,None]
+    lo=ss(wy-.02*k,wy-.12*k,(A['x0'] if cut else P)[:,1]);S1=lap_(P,Q,smooth*3,fix);S2=lap_(P,Q,smooth,fix);P=S1*(1-lo)[:,None]+S2*lo[:,None];N=vnormals(P,Q);N=lap_(N,Q,8);N/=np.maximum(np.linalg.norm(N,axis=1),1e-9)[:,None]
     # талия прилегает
-    P=P+N*(off*k*(1-.35*np.exp(-((P[:,1]-wy)/(.035*k))**2)))[:,None]
+    P=P+N*(off*k*(1-.35*np.exp(-(((A['x0'] if cut else P)[:,1]-wy)/(.035*k))**2)))[:,None]
     for l in border(Q):smooth_loop(P,l,8)
     e,s=edgeat(P,Q);return dict(V=P,T=Q,at=dict(edge=e,along=s,step=np.full(len(P),9.),arc=A['arc'],arm=np.zeros(len(P))),x0=A['x0'])
 if __name__=='__main__':

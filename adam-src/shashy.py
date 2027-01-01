@@ -19,14 +19,13 @@ def crown(h,lod=0,seed=3,n=None):
 def ortim(cloth,sk,h,lod=0,back=False):
     """две косы через плечо на грудь, с серебряной подвеской (шолпы) на конце"""
     H=HH[h];e=H['eye']['l']['c'];piv=SK_['B'][sk]['piv'];k=piv[ID['calf_l']][1]/.49;kh=(H['top']-e[1])/.115;ny=piv[ID['neck']];V=[];T=[];tr=[]
-    for f in(f'kz_{cloth}.pkl',f'tk_{cloth}.pkl'):
-        d=pickle.load(open('/home/claude/adam/'+f,'rb'));t_=Tree(d['V'],d.get('T',d.get('F')));t_.nn=vnormals(t_.V,t_.T);tr.append(t_)
+    fg=pickle.load(open(f'/home/claude/adam/fg_{cloth}.pkl','rb'));r_=fg['lod'][0];aw=r_['W'][:,[i for i,n in enumerate(NM) if n[:4] in('uarm','larm','hand')]].sum(1);tt=r_['T'];t_=Tree(r_['V'],tt[(aw[tt]<.6).all(1)]);t_.nn=vnormals(r_['V'],r_['T']);tr.append(t_)
     def cast(o,d):
         r=1e9
         for t in tr:r=min(r,t.ray(np.array([o]),np.array([d]),1.)[0][0])
         return np.array(o)+np.array(d)*min(r,.9)
     s=Hat();Wt=[];from sdf import spl
-    wy=pickle.load(open(f'/home/claude/adam/tk_{cloth}.pkl','rb'))['m']['wy']
+    wy=fg['wy']
     for g in(1,-1):
         r0=.0125*k;P=[np.array([g*.044*kh,e[1]-.070*kh,e[2]-.146*kh]),np.array([g*.060*kh,ny[1]+.066*k,ny[2]-.016*k]),np.array([g*.070*k,ny[1]+.036*k,ny[2]+.008*k])]
         for x,z in((.080,.040),(.088,.074)):q=cast([g*x*k,ny[1]+.3,ny[2]+z*k],[0,-1.,0]);P.append(q+np.array([0,r0*.9,0]))
@@ -52,7 +51,7 @@ def ortim(cloth,sk,h,lod=0,back=False):
             # шолпы: три бляшки на конце
             p=Q[-1]
             for q in range(3):
-                c=p+np.array([0,-(.006+.021*q)*k,.002]);n=14;a=np.linspace(0,2*np.pi,n,endpoint=False);rr=(.0095-.001*q)*k;vv=np.vstack([c+np.array([0,0,.0028*k]),c+np.c_[np.cos(a),np.sin(a),0*a]*rr]);ff=np.array([(0,1+i,1+(i+1)%n) for i in range(n)]);s.add(vv,np.c_[.5+.5*np.r_[0,np.cos(a)],.5+.5*np.r_[0,np.sin(a)]],ff,14,1.,0);w=np.zeros((len(vv),len(NM)));w[:,ID['spine1']]=1;Wt.append(w)
+                c=p+np.array([0,-(.006+.021*q)*k,.002]);n=14;a=np.linspace(0,2*np.pi,n,endpoint=False);rr=(.0095-.001*q)*k;vv=np.vstack([c+np.array([0,0,.0028*k]),c+np.c_[np.cos(a),np.sin(a),0*a]*rr]);ff=np.array([(0,1+i,1+(i+1)%n) for i in range(n)]);s.add(vv,np.c_[.5+.5*np.r_[0,np.cos(a)],.5+.5*np.r_[0,np.sin(a)]],ff,13,1.,0);w=np.zeros((len(vv),len(NM)));w[:,ID['spine1']]=1;Wt.append(w)
     o=s.out();o['W']=np.vstack(Wt);return o
 def uki(h,lod=0,tall=.070,seed=5):
     """үкі: пучок совиных перьев на девичьей шапке"""

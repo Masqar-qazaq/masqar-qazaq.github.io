@@ -67,7 +67,7 @@ def brows(h,col,tex,wt,gain=1.):
         for a,c in zip(f,g):q.append(key.setdefault((a,c),len(key)))
         for k in range(1,len(q)-1):T.append((q[0],q[k],q[k+1]))
     K=list(key);X=np.array([U[a] for a,_ in K]);W_=np.array([b['uv'][c] for _,c in K]);im=cv2.GaussianBlur(im,(0,0),im.shape[0]/700.);rasttex(X[:,0]*AW_,X[:,1]*AH_,W_,np.array(T),AW_,AH_,tex,wt,im)
-def make(h,tan=(1,1,1),brow=(.05,.032,.022),bgain=1.,lips=.0,grey=0.,stub=0.,blush=0.,crop=0.,save=True):
+def make(h,tan=(1,1,1),brow=(.05,.032,.022),bgain=1.,lips=.0,grey=0.,stub=0.,blush=0.,crop=0.,save=True,full=0.):
     im=photo(HH[h]['skin']);nk_=necksample(HH[h]['skin'],im);X=on(HH[h]['V'][SV]);Nn=on(HH[h]['N'][SV]);Nn/=np.linalg.norm(Nn,axis=1)[:,None];e=HH[h]['eye']['l']['c'];H=HH[h];s=(H['top']-e[1])/.115
     y=(X[:,1]-e[1])/s;x=np.abs(X[:,0])/s;z=(X[:,2]-e[2])/s
     mm=M_|M_[:,::-1];im=np.where((M_[:,::-1]&~M_)[...,None],im[:,::-1] if False else im,im);im=spread(im,mm)
@@ -79,7 +79,7 @@ def make(h,tan=(1,1,1),brow=(.05,.032,.022),bgain=1.,lips=.0,grey=0.,stub=0.,blu
         yb=-.060+.030*ss(.028,.068,x);S,_=sheet_(np.clip(ss(yb+.012,yb-.010,y)*ss(-.112,-.070,z)*ss(-.150,-.118,y)+.9*np.exp(-((y+.0475)/.0060)**2-(x/.026)**4)*ss(-.02,.0,z),0,1)*(1-np.clip(lip*1.3,0,1)));rng=np.random.default_rng(4);n=cv2.GaussianBlur(rng.random((AH_,AW_)),(0,0),.7);n=(n-n.mean())/n.std();im=im*(1-stub*S[...,None]*(.55+.25*n[...,None])*np.array([.75,.70,.62]))
     if crop:
         # коротко стриженная голова: линия волос от виска к уху и за ним, волоски зерном
-        hl=-.058+.62*np.maximum(0,y-.016);fr=ss(.004,-.006,z-hl)*ss(-.028,-.012,y);bk=ss(-.092,-.104,z)*ss(-.060,-.040,y);hm=np.clip(np.maximum(fr,bk),0,1)*(1-ss(.0,.004,z)*0);S,_=sheet_(hm);rng=np.random.default_rng(9);n=cv2.GaussianBlur(rng.random((AH_,AW_)),(0,0),.65);n=(n-n.mean())/n.std();n2=cv2.GaussianBlur(rng.random((AH_,AW_)),(0,0),2.2);n2=(n2-n2.mean())/n2.std();k=np.clip(S*(1+.10*n2)*(.80+.20*n),0,1)[...,None]*crop;hc=np.array([.030,.024,.021]) if grey<.5 else np.array([.24,.225,.205]);im=im*(1-k)+hc*k
+        hl=-.058+.62*np.maximum(0,y-.016);fr=ss(.004,-.006,z-hl)*ss(-.028,-.012,y);bk=ss(-.092,-.104,z)*ss(-.060,-.040,y);hm=np.clip(np.maximum(fr,bk),0,1)*(1-ss(.0,.004,z)*0);hm=np.maximum(hm,full*ss(.050,.082,y+.30*np.maximum(0,x-.030)+.010*np.sin(x*160))) if full else hm;S,_=sheet_(hm);rng=np.random.default_rng(9);n=cv2.GaussianBlur(rng.random((AH_,AW_)),(0,0),.65);n=(n-n.mean())/n.std();n2=cv2.GaussianBlur(rng.random((AH_,AW_)),(0,0),2.2);n2=(n2-n2.mean())/n2.std();k=np.clip(S*(1+.10*n2)*(.80+.20*n),0,1)[...,None]*crop;hc=np.array([.030,.024,.021]) if grey<.5 else np.array([.24,.225,.205]);im=im*(1-k)+hc*k
     tex=np.zeros((AH_,AW_,3));wt=np.zeros((AH_,AW_));brows(h,None,tex,wt);wt=np.clip(cv2.GaussianBlur(np.clip(wt*bgain,0,1),(0,0),1.1)*1.5,0,1)[...,None];rng=np.random.default_rng(2);g=cv2.GaussianBlur(rng.random((AH_,AW_)),(0,0),.8);g=np.clip((g-g.mean())/g.std()*.12+.90,0,1)[...,None];bc=np.array(brow)*(1-grey*g)+np.array([.31,.265,.215])*grey*g;im=im*(1-wt)+bc*wt
     # собственные тени лица: глазницы, ноздри, под носом, за ухом
     V=H['V'];F2=np.array([(a,b,c) for f in FQ for a,b,c in((f[0],f[1],f[2]),(f[0],f[2],f[3]))]);t=Tree(V,F2);sel=(_jj%2==0)&(_ii%2==0);o=ao(X[sel],Nn[sel],[t],36,.12,.0,bias=.0012);A=np.zeros((AH_//2,AW_//2));W_=np.zeros((AH_//2,AW_//2),bool);A[_jj[sel]//2,_ii[sel]//2]=o;W_[_jj[sel]//2,_ii[sel]//2]=1;f=W_[:,::-1];A=np.where(~W_&f,A[:,::-1],A);W_|=f;A=cv2.resize(cv2.GaussianBlur(spread(A,W_),(0,0),.8),(AW_,AH_));A=np.clip(A,0,1)[...,None]

@@ -1,10 +1,12 @@
 // кто во что одет и как живёт
+const rigs_=J=>{for(const s in J.rig||{}){const v=Float32Array.from(J.rig[s]);RIG[s]={v,k:v[(B_.cL)*3+1]/.49,h:v[1]}}D.hb=Object.assign(D.hb||{},J.hb)};
 const D={};let RIG={},CL={};
-function setup(J){D.J=J;D.body={};D.hat={};D.head={of:{}};for(const s in J.rig){const v=Float32Array.from(J.rig[s]);RIG[s]={v,k:v[(B_.cL)*3+1]/.49,h:v[1]}}for(const k in J.clip)CL[k]=clip_(J.clip[k]);
+function setup(J){D.J=J;D.body={};D.hat={};D.head={of:{}};rigs_(J);for(const k in J.clip)CL[k]=clip_(J.clip[k]);
   const pic=s=>{const im=new Image;im.src='data:image/webp;base64,'+s;return im};
-  for(const k in J.body){const b=J.body[k];D.body[k]={...b,mesh:b.lod.map(m=>mesh_(m)),pic:b.tex.map(t=>({S:t.S,a:pic(t.a)})),E:b.etek&&Etek(b)}}
+  D.pic=pic;bodies_(J);
   D.head.mo=J.head.lod.map(face_);for(const k in J.head.of){const h=J.head.of[k];D.head.of[k]={...h,mesh:J.head.lod.map((m,i)=>mesh_(m,h.P[i],h.N[i])),pic:pic(h.tex)}}
-  D.hand={};for(const s in J.rig)D.hand[s]=J.hand.lod.map(m=>mesh_(m,m.of[s].P,m.of[s].N));D.palm={};for(const k in J.hand.tex)D.palm[k]=pic(J.hand.tex[k]);for(const k in J.hat)D.hat[k]=J.hat[k].map(m=>mesh_(m));D.shash=pic(J.shash);D.oyu=pic(J.oyu)}
+  D.hand={};for(const s in J.rig)D.hand[s]=J.hand.lod.map(m=>mesh_(m,m.of[s].P,m.of[s].N));D.palm={};for(const k in J.hand.tex)D.palm[k]=pic(J.hand.tex[k]);hats_(J);D.shash=pic(J.shash);D.oyu=pic(J.oyu)}
+const bodies_=J=>{for(const k in J.body){const b=J.body[k];D.body[k]={...b,mesh:b.lod.map(m=>mesh_(m)),pic:b.tex.map(t=>({S:t.S,a:D.pic(t.a)})),E:b.etek&&Etek(b)}}},hats_=J=>{for(const k in J.hat)D.hat[k]=J.hat[k].map(m=>mesh_(m))},more=J=>{rigs_(J);bodies_(J);hats_(J);for(const k in J.head||{}){const h=J.head[k];D.head.of[k]={...h,mesh:D.J.head.lod.map((m,i)=>mesh_(m,h.P[i],h.N[i])),pic:D.pic(h.tex)}}for(const k in J.hand||{})D.hand[k]=J.hand[k].map(m=>mesh_(m))}; // more — сидящие и малыш, отдельным файлом otyr.js
 const so=x=>x<=0?0:x>=1?1:x*x*(3-2*x),hash=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
 const lin=c=>c.map(v=>Math.pow(v/255,2.2));
 // цвета халатов — приглушённые краски, как у крашеного сукна и бархата
@@ -20,7 +22,7 @@ const WHO_={0:r=>{const head=MEN_[Math.min(5,r(11)*6|0)],t=.90+.16*r(12);return{
  2:r=>{const head=r(11)<.5?'ata':'ata2';return{body:'qart',head,beard:'saqal_'+head,hat:head==='ata'?'qalpaq':'qalpaq_ata2',hatW:head==='ata'?'qalpaq':'qalpaq_ata2',hand:'o',walk:'walko',idle:'idleo',hair:[.30,.29,.27],grey:.9}},
  5:(r,p)=>{const sd=p&&p.D&&p.D[0]>185?-1:1;return{buff:1,proud:1,spear:sd,body:'batyr',head:'batyr',beard:'murt_batyr',hat:'dulyga',hatW:'dulyga',hand:'m',brim:.03,it1:'naiza',it2:sd>0?'qalqan_r':'qalqan'}}, // sd: в какой руке копьё (+1 — в левой, x>0), щит на другой
  3:r=>({body:'bala',head:'ul',hat:'taqiya_ul',hatW:'taqiya_ul',hand:'f',walk:'walkk',running:'runk',idle:'idlek'}),
- 4:r=>({body:'qyzbala',head:'qyz',hat:'taqiya_qyz',hatW:'taqiya_qyz',beard:'uki_qyz',hair_:'shash_qyz',hand:'f',walk:'walkk',running:'runk',idle:'idlek',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
+ 4:r=>({body:'qyzbala',head:'qyz',hat:'taqiya_qyz',hatW:'taqiya_qyz',beard:'uki_qyz',hair_:'shash_qyz',it1:'ortim_qyz',hand:'f',walk:'walkk',running:'runk',idle:'idlek',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
  1:r=>({body:'ayel',head:r(11)<.30?'zha':r(11)<.58?'ana':r(11)<.82?'kelin':'aje',hat:null,hatW:null,hand:'f',walk:'walkf',idle:'idlef',brim:.043,shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0]),orn:r(7)<.5?[.52,.34,.11]:[.46,.44,.40],boot:[.10,.035,.024],headk:1.03})};
 // человек страницы -> наряд; q — его личное число
 const lum_=c=>c[0]*.3+c[1]*.55+c[2]*.15;
@@ -56,4 +58,4 @@ function pose_(s,p,e,dt){const g=s.look,rig=RIG[s.sk],P=s.P,v=p.v||0,run=s.run;c
   const f=(i,y,z)=>{spot_(P,i,rig.v,rig.v[i*3],y,rig.v[B_.fL*3+2]+z,V3);return V3[1]},k=rig.k,lo=Math.min(f(B_.fL,0,-.055*k),f(B_.oL,0,.20*k),f(B_.fL,0,.12*k),f(B_.fR,0,-.055*k),f(B_.oR,0,.20*k),f(B_.fR,0,.12*k)),up=lo*(1-.55*rr);P.r[1]-=up;for(let i=0;i<NB;i++)P.O[i*3+1]-=up;for(let i=0;i<NB;i++)s.M[i*12+7]-=up;
   const b=D.body[g.body];if(b.E)sway_(b,s,rig,P,dt,s.mv,s.M,0)}
 // личные цвета и лицо — за костями
-function paint_(s,p,e){const M=s.M,g=s.look,o=PAR0*4,h=D.head.of[g.head],put=(k,c,a)=>{M[o+k*4]=c[0];M[o+k*4+1]=c[1];M[o+k*4+2]=c[2];M[o+k*4+3]=a};put(0,g.main,.045);put(1,g.trim,0);put(2,g.orn,0);put(3,g.shirt,0);put(4,g.boot,0);put(5,g.pant,0);put(6,g.fur,0);put(7,g.top,0);put(8,g.hair,g.grey);put(9,g.skin,h.eye[1]+(g.brim||.05)*(h.top-h.eye[1])/.115);put(10,[s.lid,s.smile,s.mouth],p.snow||0);put(11,[s.gx,s.gy,g.q],h.eye[1]-.135*(h.top-h.eye[1])/.115);put(12,g.palm||g.skin,0)}
+function paint_(s,p,e){const M=s.M,g=s.look,o=PAR0*4,h=D.head.of[g.head],put=(k,c,a)=>{M[o+k*4]=c[0];M[o+k*4+1]=c[1];M[o+k*4+2]=c[2];M[o+k*4+3]=a};put(0,g.main,.045);put(1,g.trim,0);put(2,g.orn,0);put(3,g.shirt,0);put(4,g.boot,0);put(5,g.pant,0);put(6,g.fur,0);put(7,g.top,0);put(8,g.hair,g.grey);put(9,g.skin,h.eye[1]+(g.brim||.05)*(h.top-h.eye[1])/.115);put(10,[s.lid,s.smile,s.mouth],p.snow||0);put(11,[s.gx,s.gy,g.q],h.eye[1]-.135*(h.top-h.eye[1])/.115);put(12,g.palm||g.skin,0);put(13,[s.me??-9,s.fl??-9,0],0)}

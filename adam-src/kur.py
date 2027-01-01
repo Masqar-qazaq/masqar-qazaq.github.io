@@ -13,6 +13,7 @@ def figure(name,sk,P,wy,hem,cz,S=1024,cloth=None,rays=(40,20),occ=None):
         for i,p in enumerate(P):
             q=wh==i
             if p.get('fine') and q.any():a,b,c=p['fine'](X[q],G[q],{n:v[q] for n,v in A.items()});h[q]=a;M[q]=b;D[q]=c
+            if 'lift' in p and q.any():o_=np.maximum(np.asarray(O)[q],.05);s_=ss(.3,.7,np.ravel(A['arm'])[q]) if 'arm' in A else 1.;D[q]*=1+s_*((1-(1-o_)*p['lift'])/o_-1) # подвижному рукаву тень от позы покоя ни к чему
         return h,dict(m=M,_ao=D)
     out=[]
     for L in range(2):
@@ -32,7 +33,9 @@ def figure(name,sk,P,wy,hem,cz,S=1024,cloth=None,rays=(40,20),occ=None):
         T_=r['T'];W=smoothw(X,T_,W,p.get('it',10),mask=sm);hd=np.isin(pc,[i for i,p in enumerate(P) if p['w']=='hood'])
         if hd.any():
             # убор: руки почти не тянут его, верх целиком за головой, переход мягкий
-            aw=[ID[n+s] for n in('uarm','larm','hand') for s in('_l','_r')];Wh=smoothw(X,T_,W,40,mask=hd.astype(float));u=Wh[hd];a=u[:,aw].sum(1);f=np.minimum(1,.30/np.maximum(a,1e-6));u[:,aw]*=f[:,None];u[:,ID['spine2']]+=a*(1-f);up=ss(piv[ID['neck']][1]+.045*k,piv[ID['neck']][1]+.105*k,X[hd][:,1]);u*=(1-up)[:,None];u[:,ID['head']]+=up;W[hd]=u/u.sum(1)[:,None]
+            if L==0: # убор идёт за тканью платья под ним: поднятая рука его не прорезает
+                cv=np.asarray(P[0]['hV'],float);Wc=smoothw(cv,tr[0].T,bodyw(sk,cv,only=lambda V_,W_:W_[:,NOH].sum(1)<.5),14)
+            _,i_,u_,v_=tr[0].near(X[hd]);W[hd]=tr[0].at(i_,u_,v_,Wc);Wh=smoothw(X,T_,W,(16,5)[L],mask=hd.astype(float));u=Wh[hd];up=ss(piv[ID['neck']][1]+.045*k,piv[ID['neck']][1]+.105*k,X[hd][:,1]);u*=(1-up)[:,None];u[:,ID['head']]+=up;W[hd]=u/u.sum(1)[:,None]
         armw=W[:,[ID[n+s] for n in('uarm','larm','hand') for s in('_l','_r')]].sum(1);W2=np.zeros((len(X),len(NM)+2*NC));W2[:,:len(NM)]=W;g=sk_&(X[:,1]<wy+.02)&(armw<.30)
         if g.any():W2[g]=skirtw(sk,X[g],W[g],wy-.03*k,(wy+hem)/2-.02,hem,cz)
         r['W']=W2;r['mat']=np.array([p['mat'] for p in P])[pc];out.append(r);print(name,'подробность',L,'граней',len(r['T']),'точек',len(X),round(time.time()-t0,1),flush=True)

@@ -1,16 +1,27 @@
 # женщина: длинное платье с оборками, камзол, серебряный пояс; ayel — в кимешеке с тюрбаном, boyjet — без убора (волосы и шапка отдельно)
 from kur import *
-def women(name,cloth='koilek',sk='f',hood=True,S=1024,tri=((2600,760),(1500,420),(1700,480)),vkw={},kz=.27,ruff=(.33,.17)):
-    d=pickle.load(open(f'/home/claude/adam/tk_{cloth}.pkl','rb'));V=d['V'];T=tris([tuple(f) for f in d['F']]);m=d['m'];piv=SK_['B'][sk]['piv'];k=piv[ID['calf_l']][1]/.49;wy=m['wy'];cz=float(piv[ID['spine1']][2]);ar=m['at']['arm'];r=vest(d,sk,k,wy-kz*k,**vkw);kt=Tree(r['V'],r['T']);kn=vnormals(r['V'],r['T'])
+def women(name,cloth='koilek',sk='f',hood=True,S=1024,tri=((2600,760),(1500,420),(1700,480)),vkw={},kz=.27,ruff=(.33,.17),sit=False):
+    d=pickle.load(open(f'/home/claude/adam/tk_{cloth}.pkl','rb'));V=d['V'];T=tris([tuple(f) for f in d['F']]);m=d['m'];piv=SK_['B'][sk]['piv'];k=piv[ID['calf_l']][1]/.49;wy=m['wy'];cz=float(piv[ID['spine1']][2]);ar=m['at']['arm'];r=vest(d,sk,k,wy-kz*k,cut=sit,**vkw);kt=Tree(r['V'],r['T']);kn=vnormals(r['V'],r['T'])
     # платье прячем под камзол, рукав не трогаем
     x0=np.asarray(d['V0']);sl=np.full(len(V),-1.)
     for (c,u),g in zip(armplanes(sk),(1,-1)):sl=np.where(x0[:,0]*g>0,np.minimum((x0-c)@u+.004*k,.118*k-np.linalg.norm(np.cross(x0-c,u),axis=1)),sl)
+    if sit:sl=np.where(np.ravel(np.asarray(ar,float))>.5,.05*k,-1.) # у сидящей рукав отмечен ещё в выкройке
     tor=sl<0;D=V.copy();D[tor]=under(V[tor],kt,.0055*k,.05*k,kn);P=[];hv=None
     if hood:
-        q=pickle.load(open('/home/claude/adam/tk_kimeshek.pkl','rb'));HV=q['V'];HT=tris([tuple(f) for f in q['F']]);HV=lap_(HV,HT,2);ht=Tree(HV,HT);hn=vnormals(HV,HT);ed,al=edgeat(HV,HT);D=under(D,ht,.020*k,.07*k,hn);r['V']=under(r['V'],ht,.015*k,.07*k,hn);kt=Tree(r['V'],r['T'])
+        q=pickle.load(open('/home/claude/adam/tk_kimeshek.pkl','rb'));HV=q['V'];HT=tris([tuple(f) for f in q['F']]);HV=lap_(HV,HT,2);ht=Tree(HV,HT);hn=vnormals(HV,HT);ed,al=edgeat(HV,HT)
+        HV=HV+hn*(.006*k*np.exp(-(ed/(.045*k))**2))[:,None];ht=Tree(HV,HT)
+        D=under(D,ht,.020*k,.07*k,hn);r['V']=under(r['V'],ht,.015*k,.07*k,hn);kt=Tree(r['V'],r['T'])
+    if 1: # подальше от края камзола платье уводим глубже: крупные грани лёгкой сетки не прорежут его
+        _,i_,u_,v_=kt.near(D);e_=kt.at(i_,u_,v_,np.asarray(r['at']['edge'])[:,None])[:,0];q_=tor&(e_>.022*k);D[q_]=under(D[q_],kt,.013*k,.05*k,vnormals(r['V'],r['T']))
+    if sit and not hood: # ворот платья присобран к шее
+        nk=piv[ID['neck']]
+        for l in border(T):
+            if len(l)>30 and D[l][:,1].mean()>nk[1]-.1*k:
+                from scipy.spatial import cKDTree
+                d_,_=cKDTree(D[l]).query(D);w_=np.clip(1-d_/(.045*k),0,1)**1.3;q_=D[:,[0,2]]-nk[[0,2]];r_=np.maximum(np.hypot(*q_.T),1e-4);t_=(.052*k)/r_;f_=1-w_*(1-np.minimum(1,t_));D[:,[0,2]]=nk[[0,2]]+q_*f_[:,None];D[:,1]+=w_*.006*k
     dt=Tree(D,T)
     def fdress(X,G,A):
-        h,M,O=trims(A,X,G,.030*k,scale=.080*k);y=X[:,1]/k;arc=A['arc']/k;H=hem_y=m['hem']/k
+        h,M,O=trims(A,X,G,.030*k,scale=.080*k);y=(A['y'] if sit else X[:,1])/k;arc=A['arc']/k;H=hem_y=m['hem']/k
         for y0,n in zip(ruff,(150,120)):
             # оборка: шов, под ним мелкая сборка
             z=y-(y0+H-.045);t=np.exp(-np.clip(-z,0,1)/.060)*(z<0);h+=k*(.0022*ss(.0035,-.0035,z)*np.exp(-np.clip(-z,0,1)/.05)+t*.0020*np.sin(arc*n+1.7*np.sin(arc*23)));O=O*(1-.40*np.exp(-(z/.0045)**2)*(A['arm']<.5))
@@ -22,16 +33,16 @@ def women(name,cloth='koilek',sk='f',hood=True,S=1024,tri=((2600,760),(1500,420)
     # полотно, которое целиком закрыто, выбрасываем
     tm=np.zeros(len(D),bool);tm[tor]=1;lod=[];lov=[]
     for q0,q1 in zip(light(D,T,*tri[0]),light(r['V'],r['T'],*tri[1])):
-        _,i_,u_,v_=dt.near(q0[0]);ex=dt.at(i_,u_,v_,tm.astype(float)[:,None])[:,0]>.5;a=hide(*q0,kt,r['at']['edge'],k,extra=ex)
-        if hood:a=hide(*a,ht,ed,k,.024,.075);q1=hide(*q1,ht,ed,k,.024,.075)
+        _,i_,u_,v_=dt.near(q0[0]);ex=dt.at(i_,u_,v_,tm.astype(float)[:,None])[:,0]>.5;a=hide(*q0,kt,r['at']['edge'],k,.022,extra=ex)
+        if hood:z=.012;a=hide(*a,ht,ed,k,z,.075);q1=hide(*q1,ht,ed,k,z,.075)
         lod.append(a);lov.append(q1)
     P.append(dict(n='dress',hV=D,hT=T,lo=lod,k=.80,mat=0,at=m['at'],V0=x0,w='skirt',fine=fdress))
     P.append(dict(n='vest',hV=r['V'],hT=r['T'],lo=lov,k=1.05,mat=1,at=r['at'],w='skirt',fine=fvest))
-    P.append(silver(r['V'],r['T'],wy,k,h=.034,pitch=.036,buckle=1.35))
+    P.append(silver(r['V'],r['T'],wy,k,h=.034,pitch=.036,buckle=1.35,arm=(np.abs(r['x0'][:,1]-wy)>.035*k).astype(float) if sit else None))
     if hood:
         e,cy,rx,ry=q['e'],q['cy'],q['rx'],q['ry'];face=np.sqrt((HV[:,0]/rx)**2+((HV[:,1]-cy)/ry)**2)
         def fhood(X,G,A):
-            e_=A['edge']/k;f=A['face']<1.9;wd=np.where(f,.020,.024);o=orn(A['along']/(.052*k),1-np.clip((e_-.0035)/(wd-.007),0,1))*(e_>.0035)*(e_<wd-.0035);ln=np.exp(-((e_-wd)/.0011)**2)+np.exp(-((e_-.0016)/.0011)**2);return k*(.0011*np.exp(-((e_-.0014)/.0014)**2)+o*.0004+(noise3(X,55/k,2)-.5)*.0016+(noise3(X,190/k,5)-.5)*.0003),np.clip(o+ln*.8,0,1),np.ones(len(X))
+            e_=A['edge']/k;f=A['face']<1.9;wd=np.where(f,.020,.024);o=ss(0,.30,1-np.abs((A['along']/(.027*k))%1-.5)*2-(e_-.0045)/.0145)*(e_>.0045);ln=np.exp(-((e_-wd)/.0011)**2)+np.exp(-((e_-.0016)/.0011)**2);return k*(.0011*np.exp(-((e_-.0014)/.0014)**2)+o*.0004+(noise3(X,55/k,2)-.5)*.0016+(noise3(X,190/k,5)-.5)*.0003),np.clip(o+ln*.8,0,1),np.ones(len(X))
         P.append(dict(n='hood',hV=HV,hT=HT,lo=light(HV,HT,*tri[2]),k=1.15,mat=2,at=dict(edge=ed,along=al,face=face),V0=np.asarray(q['V0']),w='hood',fine=fhood));P.append(turban(HV,HT,e,k))
     else:P.append(collar_(sk,mat=0,h=.030))
     P+=boots(sk,bt=(300,90),pants=False)

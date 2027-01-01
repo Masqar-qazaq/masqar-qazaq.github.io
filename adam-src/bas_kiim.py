@@ -133,6 +133,7 @@ def saqal(h,kind='ata',lod=0,seed=8,style=None):
     # где растёт: ниже линии от уха к углу рта; губы не трогаем
     line=-.064+.020*ss(.030,.066,x);lip=np.exp(-((y+.0625)/.0125)**2-(x/.030)**2)
     k1=fr&(y<line)&(y>-.128)&(lip<.25)&(x<(.060 if full>.7 else .034+.5*np.clip(-y-.07,0,1)))
+    if kind=='ata2':k1&=~((x>.034)&(y>-.084)) # на полной щеке отдельная прядь торчала сбоку
     if dens>0:
         idx=np.nonzero(k1)[0];m=int((210,60)[lod]*dens) if lod<2 else 24;m=min(m,len(idx));w=np.interp(x[idx],[0,.03,.06],[1.6,1,.6]);pick=rng.choice(idx,m,replace=False,p=w/w.sum());R=V[pick];Nn=N[pick];L=length*np.interp(np.abs(R[:,0])/k,[0,.02,.045,.07],[1.,.85,.45,.22])*k;chin=np.interp((R[:,1]-e[1])/k,[-.12,-.09,-.07],[.85,1.,.75]);L=L*chin
         seg=(6,3,2)[min(lod,2)];t=np.linspace(0,1,seg);d=Nn*.55+np.array([0,-.75,.10]);d/=np.linalg.norm(d,axis=1)[:,None];P=np.zeros((m,seg,3));g=np.array([0,-1.,.0]);p=R-Nn*.002;P[:,0]=p;q=d.copy()
