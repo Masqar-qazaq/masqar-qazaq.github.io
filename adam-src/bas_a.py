@@ -26,7 +26,7 @@ def subdiv(V,n=1):
     d=bpy.context.evaluated_depsgraph_get();e=o.evaluated_get(d);q=e.to_mesh();v=np.zeros(len(q.vertices)*3);q.vertices.foreach_get('co',v);u=np.zeros(len(q.loops)*2);q.uv_layers[0].data.foreach_get('uv',u);G=[tuple(p.vertices) for p in q.polygons];nn=np.zeros(len(q.vertices)*3);q.vertices.foreach_get('normal',nn);e.to_mesh_clear();drop(o);return I(v.reshape(-1,3)),u.reshape(-1,2),G,I(nn.reshape(-1,3))
 bpy.ops.wm.read_factory_settings(use_empty=True);out={}
 for n,(p,sk,br) in BET.items():
-    sx='k' if n in('ul','qyz') else 'f' if n in('ana','kelin','aje') else 'm';S=BODY[sx]();HS,_=heads(S);V=shape(p);V=V*(S[ids('body')][:,1].max()/V[ids('body')][:,1].max());H,_=heads(V);V=V-H['head']+HS['head'];v,u,g,nn=subdiv(V)
+    sx='k' if n in('ul','qyz') else 'f' if n in('zha','ana','kelin','aje') else 'm';S=BODY[sx]();HS,_=heads(S);V=shape(p);V=V*(S[ids('body')][:,1].max()/V[ids('body')][:,1].max());H,_=heads(V);V=V-H['head']+HS['head'];v,u,g,nn=subdiv(V)
     ey={}
     for c in'lr':
         b=V[ids(f'helper-{c}-eye')];ey[c]=dict(c=(b.max(0)+b.min(0))/2,r=float((b.max(0)-b.min(0))[0]/2),l1=V[ids(f'helper-{c}-eyelashes-1')],l2=V[ids(f'helper-{c}-eyelashes-2')])
