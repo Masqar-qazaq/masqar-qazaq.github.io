@@ -1,7 +1,7 @@
 // из чего складывается зверь: доли тела, масть, волосы — и его поза в эту минуту
 const KIND={},IMG={};
 function setup(D){if(D.mysyq2)cat2_(D.mysyq2);const add=(k,re,o)=>{const g=rig_(D[k],D[o.like]),N=g.N,neck=new Float32Array(N),body=new Float32Array(N);for(let i=0;i<N;i++){const q=re.test(g.names[i])?1:0;neck[i]=q;body[i]=1-q}const ids=l=>l.map(n=>g.id[n]);KIND[k]={rig:g,neck,body,P:Pose(g),...o,chain:ids(o.chain),ears:ids(o.ears),tail:ids(o.tail)}};
-  add('horse',/^(Neck|Head|ear)/,{img:'coat',tile:[.5,.25,0,0],hair:[.5,.75,.5,.25],eye:[.088,1.695,1.215,1],chain:['Neck','Neck_1','Neck_2','Head'],ears:['ear_R','ear_L'],tail:['Tail','Tail_3','Tail_5','Tail_7']});
+  add('horse',/^(Neck|Head|ear)/,{img:'coat',tile:[.5,.25,0,0],hair:[.5,.75,.5,.25],eye:[.0905,1.7205,1.193,1],chain:['Neck','Neck_1','Neck_2','Head'],ears:['ear_R','ear_L'],tail:['Tail','Tail_3','Tail_5','Tail_7']});
   add('camel',/^(Neck|Head|Bot)/,{img:'wool',fade:1,tile:[.5,1,0,0],hair:[.5,0,.5,.5],eye:[9,9,9,1],chain:['Neck_01','Neck_03','Neck_04','Head'],ears:[],tail:['Tail','Tail_02']});
   for(const[k,pet,w,fade,iris]of[['tobet',1,.82,.55,[.085,.032,.010,0]],['tazy',1,.70,.22,[.10,.042,.013,0]],['mysyq',2.7,.50,.30,[.24,.23,.045,1]]])if(D[k])add(k,/^(Neck|Head|Jaw|ear)/,{img:'pelt',like:k==='tobet'?'':'tobet',pet,fade,iris,tile:[.5,.5,0,0],hair:[.5,.5,.5,.5],eye:[...D[k].eye,w],hd:D[k].pivot.slice(18,21),dir:D[k].dir,nose:D[k].nose,chain:['Neck1','Neck2','Neck3','Head'],ears:['ear1_L','ear1_R'],tail:['Tail1','Tail2','Tail3','Tail4','Tail5']});
   for(const k of['coat','wool','pelt']){if(!D[k])continue;const im=IMG[k]=new Image;im.src='data:image/webp;base64,'+D[k]}}
