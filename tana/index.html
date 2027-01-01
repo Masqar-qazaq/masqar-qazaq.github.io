@@ -1688,14 +1688,14 @@ addEventListener('keyup',e=>pressed.delete(e.code));for(const k of['blur','pageh
 /* ---------- внутри юрты: у каждой юрты открывается дверь (просьба Арсена 30.12.2026) ---------- */
 // убранство, людей и их занятия строит uy.js, он грузится, когда понадобится; здесь только дорога через дверь, полёт внутри и кнопка
 // nest — открытая юрта: k — какая, q — где стоит, d — что внутри, E — где камера в метрах юрты (дверь на +z, төр на -z), go — нас ведут через дверь, on — мы внутри
-const UYJS=/^http/.test(location.protocol)?'../uy.js?v=84c6e5fd':'',DEEDS=[['ertegi',{kids:5}],['qonaq urshyq',{kilem:1}],['qobyz tigu asyq'],['bata sabau qylysh',{tu:1}],['ertegi nan',{kids:2}],['kitap'],['qonaq saba burkit'],['dombyra er'],['toguz keli er'],,['as nan qamshy'],['as saba qozy'],['uiqy sabau qamshy'],['dombyra tigu er'],['ertegi besik oiu'],['shai diirmen qamshy',{bowls:9}]];
+const UYJS=/^http/.test(location.protocol)?'../uy.js?v=4dc7fba5':'',DEEDS=[['ertegi',{kids:5}],['qonaq urshyq',{kilem:1}],['qobyz tigu asyq'],['bata sabau qylysh',{tu:1}],['ertegi nan',{kids:2}],['kitap'],['qonaq saba burkit'],['dombyra er'],['toguz keli er'],,['as nan qamshy'],['as saba qozy'],['uiqy sabau qamshy'],['dombyra tigu er'],['ertegi besik oiu'],['shai diirmen qamshy',{bowls:9}]];
 let uyGot=0,uyKit=null,nest=null,nests=[],cave=false,sought=0,hutAt=-1,await_=-1;
 const uyOk=()=>!!(UYJS&&gl&&many&&T&&grow>=1&&!dive&&!trip&&aul?.n);
 function fetchUy(){if(uyGot||!UYJS)return;uyGot=1; // нет связи — берём копию, которую телефон сохранил в прошлый раз
   const lost=()=>{setTimeout(()=>{uyGot=0},6000);if(await_>=0){await_=-1;latch()}},put=(src,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>{uyGot=2;if(src===UYJS)store();if(await_>=0){const k=await_;await_=-1;enter(k)}};s.onerror=()=>{s.remove();no()};document.head.append(s)},
     store=async()=>{try{const c=await caches.open('uy');if(await c.match(UYJS))return;for(const k of await c.keys())await c.delete(k);await c.add(UYJS)}catch{}};
   put(UYJS,async()=>{try{const a=await(await caches.open('uy')).match(UYJS,{ignoreSearch:true});put(URL.createObjectURL(new Blob([await a.text()],{type:'text/javascript'})),lost)}catch{lost()}})}
-const kit=()=>uyGot<2||!globalThis.UY?null:uyKit??=globalThis.UY({get gl(){return gl},get rug(){return GT.rug},get eye(){return eye},get M(){return M},feed});
+const kit=()=>uyGot<2||!globalThis.UY?null:uyKit??=globalThis.UY({get gl(){return gl},get many(){return many},get mal(){return malKit},get slow(){return slow},get rug(){return GT.rug},get eye(){return eye},get M(){return M},feed});
 const into=(q,p)=>{const x=(p[0]-q.x)/q.s,z=(p[2]-q.z)/q.s,c=Math.cos(q.a),s=Math.sin(q.a);return[c*x-s*z,p[1]/q.s,s*x+c*z]},outof=(q,p)=>{const c=Math.cos(q.a),s=Math.sin(q.a);return[q.x+q.s*(c*p[0]+s*p[2]),q.s*p[1],q.z+q.s*(c*p[2]-s*p[0])]};
 const fiveRings=()=>{const c=Object.assign(document.createElement('canvas'),{width:512,height:512});mesh(c.getContext('2d'),512);return c}; // знак на стене у того, у кого он есть и снаружи
 // жизнь за закрытой дверью идёт дальше: зашёл снова — там другие люди и другое занятие, по времени года; ковры и вещи меняются реже, со сменой времени года, каждые пять минут и каждый день (просьба Арсена 30.12.2026)
@@ -1777,7 +1777,7 @@ function glimpse(x,z,r){const[X,,q]=spot(x,r*.4,z);if(q<=.02)return false;const 
 
 /* ---------- табун, верблюды, собаки с кошками и игры: күрес, асық, ләңгі, тюльпаны (просьбы Арсена 30.12.2026) ---------- */
 // зверей ведёт mal.js, игроков — oiyn.js; оба грузятся, когда дерево уже выросло. Здесь — где им место, когда шагать и когда рисовать
-const MALJS=/^http/.test(location.protocol)?'../mal.js?v=b74e6495':'',OIYNJS=MALJS&&'../oiyn.js?v=94f977d9';let atjol=null,kokAt=null,malGot=0,malKit=null,flock=null,malAt=0,oiynGot=0,oiynKit=null,plays=[],played=null,footMap=null,trod=null;
+const MALJS=/^http/.test(location.protocol)?'../mal.js?v=3c88a1b3':'',OIYNJS=MALJS&&'../oiyn.js?v=94f977d9';let atjol=null,kokAt=null,malGot=0,malKit=null,flock=null,malAt=0,oiynGot=0,oiynKit=null,plays=[],played=null,footMap=null,trod=null;
 // нет связи — берём копию, которую телефон сохранил в прошлый раз
 function depot(url,box,set){const lost=()=>setTimeout(()=>set(0),8000),put=(src,ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)},
     keep=async()=>{try{const c=await caches.open(box);if(await c.match(url))return;for(const k of await c.keys())await c.delete(k);await c.add(url)}catch{}};
@@ -1786,7 +1786,7 @@ const foalAge=()=>day<100?1:Math.min(1,(day-100)/235); // весной құлы�
 // видно ли круг радиуса r и во сколько точек там единица
 const inView=(x,z,r)=>{const X=x-eye[0],Y=-eye[1],Z=z-eye[2],d=X*F[0]+Y*F[1]+Z*F[2];return d<-r||Math.abs(X*R[0]+Y*R[1]+Z*R[2])>d*lens.x*(1.04+Math.abs(cam.ox))+r*1.3||Math.abs(X*U[0]+Y*U[1]+Z*U[2])>d*lens.y*(1.04+Math.abs(cam.oy))+r*1.3?0:cv.height/2/lens.y/Math.max(.2,Math.hypot(X,Y,Z)-r*.6)};
 function pasture(dt){if(!aul?.n||!many||dawn||dive||T&&grow<1.15||!MALJS)return;if(malGot<2){if(!malGot&&(fly||(malAt+=dt)>(navigator.connection?.saveData?1e9:onLand()?1:5)))depot(MALJS,'mal',v=>{malGot=v});return}
-  if(!malKit&&!(globalThis.MAL?.v>=4)){malGot=1;setTimeout(()=>{malGot=0},2e4);return} // из памяти телефона пришла старая копия: ждём сеть
+  if(!malKit&&!(globalThis.MAL?.v>=5)){malGot=1;setTimeout(()=>{malGot=0},2e4);return} // из памяти телефона пришла старая копия: ждём сеть
   malKit??=globalThis.MAL({get gl(){return gl},get many(){return many},get rug(){return GT.rug},get orn(){return GT.orn},get eye(){return eye},get M(){return M},get R(){return R},get U(){return U},feed});if(crew?.of!==aul)return;
   if(flock!==aul){flock=aul;const W={f:aul.f,n:aul.n,ell,turf:T&&turf,own:!!T?.own,grow:foalAge(),a0:SUN-Math.PI+.35,blocks:[[0,0,T?.own?1.3:1.75],...FIRES.map(([x,z])=>[x,z,HEARTH]),...(T?.own?[]:MASTS.map(([x,z])=>[x,z,.12]))],path:byway,held:crew.held,kinds:[MAN,ELDER,BOY],seat:(k,X,Z)=>bySeat(k,ell(...FIRES[k]),X,Z),hearths:FIRES.flatMap((_,k)=>[...(OT[k].by?[{k,X:OT[k].by/90*3.15,Z:.1,kind:'tazy',face:[0,0]}]:[]),...(k===dayNo()%3?[{k,X:-.80,Z:-1.32,kind:'mysyq',face:[0,0]}]:[])])};W.yards=plays=malKit.yards({...W});kokAt=malKit.arena({...W});if(kokAt)W.blocks.push([kokAt.x,kokAt.z,(kokAt.R+3)*kokAt.s]);malKit.world(W);atjol=malKit.track({...W})}
   if(cave)return;const cold=S.snow>.45;malKit.step(calm?0:dt,{eye,flies:!!fly,fast:!!fly&&Math.hypot(...fly.v)>1.1*ell(eye[0],eye[2]),cold,calm,grow:foalAge(),puff:cold?burst:null,dry:S.rain>.05?.1:day>100&&day<135?.45:1,sees:inView,folk:crew.all,look:crew});

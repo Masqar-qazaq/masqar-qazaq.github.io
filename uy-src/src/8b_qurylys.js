@@ -57,7 +57,7 @@ function build(k,o={}){ // k — какая по счёту юрта; o: names, 
   // очаг
   const heat=s.dim?.7:1;ZAT.oshak(m,r,{logs:s.hearth==='ot'?7:5,heat});if(s.hearth==='qazan')ZAT.qazan(m,r,{fill:s.any([[222,204,168],[206,176,130],[232,228,214]]),meat:r()<.7});else if(s.hearth==='shaugim')ZAT.shaugim(m,r,{brass:r()<.5,low:r()<.65});s.flame=s.dim?s.flame:s.hearth==='ot'?.95:.45;
   put(23,2.30,m=>ZAT.shyraq(m));if(s.dim)s.lamp[3]*=.45;
-  if(o.cats){for(const[a,R]of[[-26,1.05],[128,1.15],[-138,1.25],[28,1.05],[150,1.40],[62,1.30],[-62,1.30],[172,1.50]])if(clear(a,R,.95)){s.cats(a,R);break}} // в юрте хозяина сайта всегда кошка с котятами (просьба Арсена 01.01.2027)
+  if(o.cats){let best=null;for(let a=-170;a<=180;a+=10)for(const R of[1.10,1.20,1.30,1.45,1.60]){const[x,z]=polar(deg(a),R);let q=Math.min(.56,2.24-R,R-.50);if(z>.35)q=Math.min(q,Math.abs(x)-.40);for(const p of s.kisi)if(!p.small)q=Math.min(q,Math.hypot(p.x-x,p.z-z)-(p.only?.62:.46));for(const p of s.things)q=Math.min(q,Math.hypot(p[0]-x,p[1]-z)-p[2]);if(s.free.table===0)q=Math.min(q,Math.hypot(s.T[0]-x,s.T[1]-z)-.66);if(s.free.tor===0&&!s.T)q=Math.min(q,Math.hypot(x,z+2.0)-1.0);if(!best||q>best[0])best=[q,a,R]}s.cats(best[1],best[2],Math.max(.42,Math.min(.62,best[0])))} // в юрте хозяина сайта всегда кошка с котятами (просьба Арсена 01.01.2027)
   else if(r()<.42)for(const[a,R]of[[-26,1.05],[128,1.15],[-138,1.25],[28,1.05],[150,1.40]])if(clear(a,R,1.05)&&!((s.free.table===0||s.free.tor===0)&&Math.abs(a)<70)){s.pet(a,R);break}
   if(o.extra)o.extra(s,{put,W,clear});s.cost={людей:s.kisi.length,вершин:m.n};return s}
 const ZHETI={what:1};
