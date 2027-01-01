@@ -56,4 +56,4 @@ if __name__=='__main__':
     for n in(sys.argv[1:] or['ayel']):
         if n=='ayel':women('ayel')
         elif n=='boyjet':women('boyjet',hood=False)
-        elif n=='qyzbala':women('qyzbala',cloth='koilek_k',sk='k',hood=False,S=768,tri=((2000,560),(1200,340),(0,0)),vkw=dict(vn=(.050,.15)),ruff=(.30,.16))
+        elif n=='qyzbala':women('qyzbala',cloth='koilek_k',sk='k',hood=False,S=1024,tri=((2000,560),(1200,340),(0,0)),vkw=dict(vn=(.050,.15)),ruff=(.30,.16))

@@ -28,4 +28,4 @@ def sash(V,T,wy,k,arm,h=.085,seed=2):
 if __name__=='__main__':
     for n in sys.argv[1:]:
         if n=='qart':men('qart','qart',quilt=.0011,belt='belbeu',chest=.30,vw=.118)
-        elif n=='bala':men('bala','bala','k',tri=(3000,850),S=768,belt='belbeu',hemtop=.46,width=.030,scale=.078,bt=(380,120))
+        elif n=='bala':men('bala','bala','k',tri=(3000,850),S=1024,belt='belbeu',hemtop=.46,width=.030,scale=.078,bt=(380,120))

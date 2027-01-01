@@ -1,4 +1,5 @@
 # люди → adam.json: скелеты, движения, тела, головы, руки, уборы, картинки
+from shashy import crown,uki
 import sys;sys.path[:0]=['/home/claude/adam','/home/claude/janly']
 import json,base64,gzip,os,pickle,io
 from teri import *;from bas_kiim import *;from kozgal import NM,PA,ID,quat,local
@@ -21,7 +22,7 @@ def etek(name,d):
         p=V[(np.abs(V[:,1]-h)<.02)&(c['m']['at']['arm']<.5)];a=np.arctan2(p[:,0],p[:,2]-d['cz']);r=np.hypot(p[:,0],p[:,2]-d['cz'])
         for i in range(10):t=i/10*2*np.pi;w=np.abs((a-t+np.pi)%(2*np.pi)-np.pi)<.30;R.append(round(float(np.percentile(r[w],60)),4) if w.any() else .2)
     return dict(y=[round(float(v),4) for v in y],r=R,cz=round(float(d['cz']),4),slit=1 if c['m'].get('slit') is not None else 0)
-def body(name,q=74):
+def body(name,q=60):
     d=pickle.load(open(f'/home/claude/adam/fg_{name}.pkl','rb'));L=[];X=[]
     for i,r in enumerate(d['lod']):
         L.append(mesh(r['V'],r['U'],r['N'],r['W'],r['T'],r['mat'],flex=r.get('flex')));pl=r['planes'];g=lambda k:u8(pl[k]);X.append(dict(S=r['S'],a=webp(np.vstack([np.hstack([g('nx'),g('ny')]),np.hstack([g('ao'),g('m')])]),f'b_{name}{i}.webp',(q,66)[i])))
@@ -87,9 +88,9 @@ if __name__=='__main__':
         m,p=head_mesh(n,i);J['head']['lod'].append(m);P.append(p)
     for h in hs:
         if not os.path.exists(f'/home/claude/adam/t_{h}.png') or '-t' in sys.argv:make(h,**TAN[h])
-        q=[p(h) for p in P];J['head']['of'][h]=dict(P=[b64(pos(a)) for a,_ in q],N=[b64(nrm(b).T.copy()) for _,b in q],tex=webp(np.asarray(Image.open(f'/home/claude/adam/t_{h}.png')),f'h_{h}.webp',80),eye=np.round(np.r_[HH[h]['eye']['l']['c'],HH[h]['eye']['l']['r']],4).tolist(),top=round(float(HH[h]['top']),4),sk=HH[h]['sex']);print('лицо',h,len(J['head']['of'][h]['tex'])*3//4096,'КБ')
+        q=[p(h) for p in P];J['head']['of'][h]=dict(P=[b64(pos(a)) for a,_ in q],N=[b64(nrm(b).T.copy()) for _,b in q],tex=webp(np.asarray(Image.open(f'/home/claude/adam/t_{h}.png')),f'h_{h}.webp',68),eye=np.round(np.r_[HH[h]['eye']['l']['c'],HH[h]['eye']['l']['r']],4).tolist(),top=round(float(HH[h]['top']),4),sk=HH[h]['sex']);print('лицо',h,len(J['head']['of'][h]['tex'])*3//4096,'КБ')
     for i in(0,1):J['hand']['lod'].append(hands(i))
     for k,(p,t) in HAND.items():J['hand']['tex'][k]=webp(qol.skin(SKP+'skins/'+SK[p],t),f'q_{k}.webp',80)
-    for n,f in dict(borik=lambda l:borik('er',l),tymaq=lambda l:tymaq('er',l),qalpaq=lambda l:qalpaq('ata',l),saqal_ata=lambda l:saqal('ata','ata',l),saqal_ata2=lambda l:saqal('ata2','ata2',l),**{'murt_'+h_:(lambda l,h_=h_,st_=st_:saqal(h_,'murt',l,style=st_)) for h_,st_ in dict(er='a',jigit='b',keng='d',uzyn='c',myqty='a',jas='b',batyr='c').items() if h_ in hs}).items():J['hat'][n]=[hat(f(l)) for l in(0,1)]
+    for n,f in dict(borik=lambda l:borik('er',l),tymaq=lambda l:tymaq('er',l),qalpaq=lambda l:qalpaq('ata',l),saqal_ata=lambda l:saqal('ata','ata',l),saqal_ata2=lambda l:saqal('ata2','ata2',l),**({'qalpaq_ata2':lambda l:qalpaq('ata2',l)} if 'ata2' in hs else {}),**({'taqiya_ul':lambda l:taqiya('ul',l)} if 'ul' in hs else {}),**({'taqiya_qyz':lambda l:taqiya('qyz',l),'uki_qyz':lambda l:uki('qyz',l,tall=.004),'shash_qyz':lambda l:crown('qyz',l)} if 'qyz' in hs else {}),**{'murt_'+h_:(lambda l,h_=h_,st_=st_:saqal(h_,'murt',l,style=st_)) for h_,st_ in dict(er='a',jigit='b',keng='d',uzyn='c',myqty='a',jas='b',batyr='c').items() if h_ in hs}).items():J['hat'][n]=[hat(f(l)) for l in(0,1)]
     from buiym import ORN;J['oyu']=webp((cv2.resize(ORN,(256,128),interpolation=cv2.INTER_AREA)*255).astype(np.uint8),'oyu.webp',80);l,a=tufts();J['shash']=webp((np.vstack([l,a])*255).astype(np.uint8),'shash.webp',72);J['clip']=json.load(open('/home/claude/adam/clips.json')) if os.path.exists('/home/claude/adam/clips.json') else {}
     s=json.dumps(J,separators=(',',':'));open('/home/claude/adam/adam.json','w').write(s);print('adam.json',len(s)//1024,'КБ, сжатый',len(gzip.compress(s.encode()))//1024,'КБ')
