@@ -31,7 +31,7 @@ function pose_(s,p,e,dt){const g=s.look,rig=RIG[s.sk],P=s.P,v=p.v||0,run=s.run;c
   const talk=s.talk;const tk=talk*(.40+.22*g.q);add(I,t/I.T,(1-w)*(1-tk)*(1-o));if(o)add(CL.idleo,t/CL.idleo.T,(1-w)*(1-tk)*o);if(tk>0){const T=CL[g.q<.5?'talk':'talk2'];add(T,t/T.T,(1-w)*tk)}
   if(w>0){add(W,s.ph,w*(1-rr)*(1-o));if(o)add(CL.walko,s.ph,w*(1-rr)*o);if(rr>0)add(R,s.ph,w*rr)}unit_(P);
   // дыхание, поклон в дверях, поворот головы к гостю
-  const br=Math.sin(t*1.5)*.012;turn_(P,B_.sp2,1,0,0,br);turn_(P,B_.neck,1,0,0,-br*.8);const bow=p.bow||0;if(bow>0){turn_(P,B_.sp1,1,0,0,bow*.42);turn_(P,B_.sp2,1,0,0,bow*.30);turn_(P,B_.neck,1,0,0,bow*.1)}
+  const br=Math.sin(t*1.5)*.012;turn_(P,B_.sp2,1,0,0,br);turn_(P,B_.neck,1,0,0,-br*.8);const bow=(p.bow||0)*(p.fl>0||p.dip?1:.30)*(p.fl>0||p.dip?1:so(((p.bow||0)-.35)/.5));if(bow>0){turn_(P,B_.sp1,1,0,0,bow*.42);turn_(P,B_.sp2,1,0,0,bow*.30);turn_(P,B_.neck,1,0,0,bow*.1)}
   const yaw=p.yaw||0;s.yaw=yaw;turn_(P,B_.sp2,0,1,0,yaw*.16);turn_(P,B_.neck,0,1,0,yaw*.36);turn_(P,B_.head,0,1,0,yaw*.40);turn_(P,B_.head,1,0,0,s.nod);
   // плечи опущены, как у спокойного человека
   turn_(P,B_.clL,0,0,1,-.07);turn_(P,B_.clR,0,0,1,.07);turn_(P,B_.uaL,0,0,1,.045);turn_(P,B_.uaR,0,0,1,-.045);
