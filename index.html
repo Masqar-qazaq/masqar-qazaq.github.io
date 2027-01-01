@@ -1787,7 +1787,7 @@ function glimpse(x,z,r){const[X,,q]=spot(x,r*.4,z);if(q<=.02)return false;const 
 
 /* ---------- табун, верблюды, собаки с кошками и игры: күрес, асық, ләңгі, тюльпаны (просьбы Арсена 30.12.2026) ---------- */
 // зверей ведёт mal.js, игроков — oiyn.js; оба грузятся, когда дерево уже выросло. Здесь — где им место, когда шагать и когда рисовать
-const MALJS=/^http/.test(location.protocol)?'mal.js?v=93a598de':'',OIYNJS=MALJS&&'oiyn.js?v=94f977d9';let atjol=null,kokAt=null,malGot=0,malKit=null,flock=null,malAt=0,oiynGot=0,oiynKit=null,plays=[],played=null,footMap=null,trod=null;
+const MALJS=/^http/.test(location.protocol)?'mal.js?v=93a598de':'',OIYNJS=MALJS&&'oiyn.js?v=ff3cffa8';let atjol=null,kokAt=null,malGot=0,malKit=null,flock=null,malAt=0,oiynGot=0,oiynKit=null,plays=[],played=null,footMap=null,trod=null;
 // нет связи — берём копию, которую телефон сохранил в прошлый раз
 function depot(url,box,set){const lost=()=>setTimeout(()=>set(0),8000),put=(src,ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)},
     keep=async()=>{try{const c=await caches.open(box);if(await c.match(url))return;for(const k of await c.keys())await c.delete(k);await c.add(url)}catch{}};
