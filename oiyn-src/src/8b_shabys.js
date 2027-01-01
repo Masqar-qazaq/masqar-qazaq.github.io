@@ -2,15 +2,15 @@
 const FWD=a=>[Math.sin(a),Math.cos(a)],LFT=a=>[Math.cos(a),-Math.sin(a)],cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 // поставить лошадь: x, z — единицы сайта, s — единиц в метре
 const stand_=(q,x,z,s,a)=>{q.h.x=x;q.h.z=z;q.h.s=s;q.b.a=a};
-function kids(mal,T,r){const n=T.len>230?5:4,L=[];let u=r()*T.len;for(let i=0;i<n;i++){const q=horseman(mal,'bala',r,{D:[[60,50,44],[44,40,52],[78,58,40]][r()*3|0]});q.u=u-i*4.5;q.q=(i&1?.9:-.9);q.lane=q.q;q.k=.93+r()*.12;q.seed=r()*9;q.v=3;L.push(q)}return{T,L,it:n-1,t:0,mode:'chase',tags:0,max:4+(r()*3|0),r}}
+function kids(mal,T,r){const n=T.len>230?5:4,L=[];let u=r()*T.len;for(let i=0;i<n;i++){const q=horseman(mal,'bala',r,{D:[[60,50,44],[44,40,52],[78,58,40]][r()*3|0]});q.u=u-i*4.5;q.q=(i&1?.9:-.9);q.lane=q.q;q.k=.93+r()*.12;q.seed=r()*9;q.v=3;L.push(q)}return{T,L,it:n-1,t:0,mode:'chase',tags:0,hold:2,max:4+(r()*3|0),r}}
 const slot=(T,u)=>{u=((u%T.len)+T.len)%T.len;let a=0,b=T.n;while(b-a>1){const m=a+b>>1;if(T.L[m]<=u)a=m;else b=m}const j=(a+1)%T.n,t=(u-T.L[a])/Math.max(1e-4,T.L[a+1]-T.L[a]);return{i:a,x:T.P[a][0]+(T.P[j][0]-T.P[a][0])*t,z:T.P[a][1]+(T.P[j][1]-T.P[a][1])*t,s:T.s[a]+(T.s[j]-T.s[a])*t,w:Math.min(T.w[a],T.w[j]),a:T.a[a]+veer(T.a[j]-T.a[a])*t,v:T.v[a]+(T.v[j]-T.v[a])*t,c:veer(T.a[(a+4)%T.n]-T.a[(a+T.n-4)%T.n])/12}};
 function kidsStep(g,dt,e,mal){const{T,L,r}=g,n=L.length;g.t+=dt;const it=L[g.it];
   // отдохнули — снова в догонялки
-  if(g.mode==='rest'&&g.t>g.T){g.mode='chase';g.t=0;g.tags=0;g.max=4+(r()*4|0)}
+  if(g.mode==='rest'&&g.t>g.nap){g.mode='chase';g.t=0;g.hold=2;g.tags=0;g.max=4+(r()*4|0)}
   // кого догонять: ближайший впереди
   let mark=null,gap=1e9;for(const q of L)if(q!==it){const d=(((q.u-it.u)%T.len)+T.len)%T.len;if(d<gap){gap=d;mark=q}}
   if(g.mode==='chase'&&g.t>g.hold&&g.touch===undefined&&mark&&gap<2.0&&Math.abs(mark.q-it.q)<2.1){g.touch=0;g.whom=mark}
-  if(g.touch>=0){g.touch+=dt;if(g.touch>.55){const w=L.indexOf(g.whom);it.free=3;it.joy=1.6;g.it=w;g.touch=undefined;g.hold=g.t+2.6;if(++g.tags>=g.max){g.mode='rest';g.t=0;g.T=12+r()*12;g.hold=0}}}
+  if(g.touch>=0){g.touch+=dt;if(g.touch>.55){const w=L.indexOf(g.whom);it.free=3;it.joy=1.6;g.it=w;g.touch=undefined;g.hold=g.t+2.6;if(++g.tags>=g.max){g.mode='rest';g.t=0;g.nap=12+r()*12;g.hold=0}}}
   for(let i=0;i<n;i++){const q=L[i],b=q.b,P=slot(T,q.u),A=slot(T,q.u+3+q.v*1.1),me=q===L[g.it];q.free=Math.max(0,(q.free||0)-dt);q.joy=Math.max(0,(q.joy||0)-dt);
     const top=Math.min(P.v,A.v),behind=(((q.u-L[g.it].u)%T.len)+T.len)%T.len;let v=g.mode==='rest'?1.5+.25*Math.sin(g.t*.3+q.seed):me?(g.t<(g.hold||0)?2.2:top*1.0):behind<16||q.free>0?top*(.90+.05*Math.sin(g.t*.7+q.seed)):top*(.66+.08*Math.sin(g.t*.4+q.seed));if(g.mode==='rest'&&behind>9&&!me)v=behind>T.len*.5?3.2:1.0;
     // дорожка: своя сторона, обойти того, кто рядом, и прохожих
@@ -21,7 +21,7 @@ function kidsStep(g,dt,e,mal){const{T,L,r}=g,n=L.length;g.t+=dt;const it=L[g.it]
     const N=slot(T,q.u),nl=LFT(N.a),a=N.a+Math.atan2(q.dq,Math.max(1.4,q.v));b.v=q.v;b.a+=veer(a-b.a)*ease(dt,7);b.roll=cl(-N.c*q.v*q.v*.055,-.20,.20);b.bend=cl(N.c*5+(q.dq||0)*.15,-.45,.45);stand_(q,N.x+nl[0]*q.q*N.s,N.z+nl[1]*q.q*N.s,N.s,b.a);
     const w={};if(g.touch>=0&&me&&g.whom.D){const o=g.whom,p=fromw(q,[o.b.x,o.b.s*1.95,o.b.z]),k=sm(g.touch/.3),lft=p[0]>0;w[lft?'hl':'hr']=lerp3([lft?.2:-.2,.35,.3],[cl(p[0],-.75,.75),.52,cl(p[2],-.2,.7)],k);w[lft?'gl':'gr']=-.8;w.twist=(lft?.35:-.35)*k;w.side=(lft?-.30:.30)*k;w.hk=16}
     else if(q.joy>.1){w.hr=[-.28,.95+.06*Math.sin(g.t*11),.05];w.gr=.9}
-    else if(!me&&behind<14&&g.mode==='chase'){w.twist=-.55*(Math.sin(g.t*.9+q.seed)>.1);w.hy=-.65*(Math.sin(g.t*.9+q.seed)>.1);if(behind<7){const c=(g.t*1.7+q.seed)%1;w.hr=[-.30,.42+.35*Math.sin(c*6.28),-.12];w.gr=.9;q.whip=1}}else q.whip=0;
+    else if(!me&&behind<14&&g.mode==='chase'){w.twist=-.55*(Math.sin(g.t*.9+q.seed)>.1);w.hy=-.65*(Math.sin(g.t*.9+q.seed)>.1);if(behind<7){const c=(g.t*1.7+q.seed)%1;swing_(w,c,-1);q.whip=1}}else q.whip=0;
     ride(q,dt,w)}}
 /* табунщик объезжает табун, останавливается и смотрит; в руке құрық */
 function herdsman(mal,H,r){const q=horseman(mal,'paluan',r,{hat:1,C:[[84,66,50],[62,70,84],[92,52,42]][r()*3|0]});q.H=H;q.f=r()*6.28;q.t=5+r()*8;q.mode='stand';q.d=r()<.5?-1:1;q.pole=1;return q}
@@ -37,4 +37,4 @@ function herdStep(q,dt,e,mal){const H=q.H,b=q.b,s=H.s,r=H.r_||(H.r_=rnd_((H.x*91
   b.v=q.v<.2&&Math.abs(t)>.25&&still?.5:q.v;b.a+=cl(t*3,-2,2)*dt*(q.v>.2?1:.45);b.bend=cl(t,-.5,.5);q.wx+=Math.sin(b.a)*q.v*s*dt;q.wz+=Math.cos(b.a)*q.v*s*dt;stand_(q,q.wx,q.wz,s,b.a);
   const c=veer(Math.atan2(H.x-q.wx,H.z-q.wz)-b.a);ride(q,dt,{hy:cl(c,-1.1,1.1)*(q.v<.3?.9:.55),hr:[-.33,.12,.16],gr:.9})}
 // құрық: шест с петлёй, нижний конец у стремени
-function pole(q,L){const b=q.b,W=q.p.b.wr;if(!W||!q.D)return;const h=add3(W,nor3(v3(W,q.p.b.O[LAR])),.07),d=nor3([-.10+.03*Math.sin(q.p.t*1.1),1,.20+.10*Math.min(1,b.v/3)]),A=outw(b,add3(h,d,-.95)),B=outw(b,add3(h,d,3.5)),c=[122,92,58],m=outw(b,add3(h,d,2.2)),g=outw(b,add3(add3(h,d,2.75),[-.16,-.12,.12]));L.push({a:A,b:B,r:.020*b.s,r2:.011*b.s,c},{a:B,b:g,r:.007*b.s,c:[70,52,38]},{a:g,b:m,r:.007*b.s,c:[70,52,38]})}
+function pole(q,L){const b=q.b,P=palmR_(q,1);if(!P||!q.D)return;const h=P.h,d=app(q.Y,q.pd||[-.1,1,.2]),A=outw(b,add3(h,d,-.95)),B=outw(b,add3(h,d,3.5)),c=[122,92,58],m=outw(b,add3(h,d,2.2)),g=outw(b,add3(add3(h,d,2.75),[-.16,-.12,.12]));L.push({a:A,b:B,r:.020*b.s,r2:.011*b.s,c},{a:B,b:g,r:.007*b.s,c:[70,52,38]},{a:g,b:m,r:.007*b.s,c:[70,52,38]})}

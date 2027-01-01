@@ -7,7 +7,7 @@ const al3=(a,b)=>{a=vn_(a);b=vn_(b);const v=vx(a,b),c=vd(a,b);if(c<-.9999)return
 const qu3=m=>{const t=m[0]+m[4]+m[8];let x,y,z,w,s;if(t>0){s=Math.sqrt(t+1)*2;w=s/4;x=(m[7]-m[5])/s;y=(m[2]-m[6])/s;z=(m[3]-m[1])/s}else if(m[0]>m[4]&&m[0]>m[8]){s=Math.sqrt(1+m[0]-m[4]-m[8])*2;w=(m[7]-m[5])/s;x=s/4;y=(m[1]+m[3])/s;z=(m[2]+m[6])/s}else if(m[4]>m[8]){s=Math.sqrt(1+m[4]-m[0]-m[8])*2;w=(m[2]-m[6])/s;x=(m[1]+m[3])/s;y=s/4;z=(m[5]+m[7])/s}else{s=Math.sqrt(1+m[8]-m[0]-m[4])*2;w=(m[3]-m[1])/s;x=(m[2]+m[6])/s;y=(m[5]+m[7])/s;z=s/4}return[x,y,z,w]};
 const setq=(P,i,q)=>{for(let k=0;k<4;k++)P.q[i*4+k]=q[k]};
 // хват: сгиб пальцев у ладони, дальше, большой палец к ладони, он же вдоль; где у кисти середина хвата (доли пясти вдоль пальцев и от ладони)
-const GRIP={none:[.30,.42,.16,.05,.86,.16],soft:[.42,.55,.24,.10,.86,.20],rest:[.16,.30,.06,.02,.86,.14],flat:[.02,.06,-.05,.0,.95,.13],fist:[1.28,1.42,.62,.42,.82,.27],rod:[1.12,1.30,.55,.34,.84,.27],bowl:[.50,.62,.34,-.22,1.02,.27],pinch:[.72,.72,.58,.22,1.34,.46],cup:[.34,.44,.10,.0,.92,.24],hold:[.78,.88,.46,.18,.92,.30]};
+const GRIP={none:[.30,.42,.16,.05,.86,.16],soft:[.42,.55,.24,.10,.86,.20],rest:[.16,.30,.06,.02,.86,.14],flat:[.02,.06,-.05,.0,.95,.13],fist:[1.28,1.42,.62,.42,.82,.27],kulak:[1.40,1.62,.70,.47,.78,.26],rod:[1.12,1.30,.55,.34,.84,.27],bowl:[.50,.62,.34,-.22,1.02,.27],pinch:[.72,.72,.58,.22,1.34,.46],cup:[.34,.44,.10,.0,.92,.24],hold:[.78,.88,.46,.18,.92,.30]};
 // доли наклона: таз, поясница, грудь; куда ложатся руки без дела (на колени), ладонью вниз
 const SIT_={malda:{d:[.30,.38,.32],rest:s=>[s*.232,.205,.205]},tize:{d:[.42,.32,.26],rest:s=>[s*.120,.285,.205]},tik:{d:[.34,.36,.30],rest:s=>[s*.155,.440,.120]}};
 const DOWN=[0,-1,0];
@@ -30,7 +30,7 @@ function reach_(s,P,v,a,kk,dt){const V=i=>bv_(v,i),A=vl(vs(V(7),V(6))),B=vl(vs(V
     if(wrist(0)&&a.o){ik(vs(a.p,mv3(W,a.c)));lay_();if(wrist(0)){ik(vs(a.p,mv3(W,a.c)));lay_();wrist(1)}}
     setq(P,i,qu3(Rc));setq(P,i+1,qu3(mm3(tt3(Gc),U)));setq(P,i+2,qu3(mm3(tt3(U),F)));setq(P,i+3,qu3(mm3(tt3(F),W)));
     const cu=vn_(vx(a.f0,a.n0)),G_=a.G_,l=L_(s,i,G_,dt);setq(P,i+4,qu3(rt3(cu,l[0])));setq(P,i+5,qu3(rt3(cu,l[1])));setq(P,i+6,qu3(mm3(rt3(vn_(vx(a.t0,a.n0)),l[2]),rt3(cu,l[3]))));
-    return{H,E,S,d,W,C:va(H,mv3(W,a.c)),n:mv3(W,a.n0),f:mv3(W,a.f0),t:mv3(W,a.t0)}}
+    return{H,E,S,d,W,c0:va(V(i+3),a.c),C:va(H,mv3(W,a.c)),n:mv3(W,a.n0),f:mv3(W,a.f0),t:mv3(W,a.t0)}}
 function sit_(s,g,t,dt){const P=s.P,rig=RIG[s.sk],v=rig.v,b=D.body[s.look.body],fl=b.floor,K=SIT_[b.kind],HB=D.hb[s.sk],V=i=>[v[i*3],v[i*3+1],v[i*3+2]],kk=rig.k;
   const br=Math.sin(t*1.55+s.ph0)*.5+.5,lean=g.lean||0,tw=g.twist||0,sd=g.side||0;
   const tor=(ex,et)=>{const L=lean+ex+.008*br,T=tw+et;P.q.fill(0);for(let i=0;i<NB;i++)P.q[i*4+3]=1;P.r[0]=0;P.r[1]=v[1]-fl;P.r[2]=v[2];turn_(P,0,0,0,1,sd*.30);turn_(P,0,1,0,0,L*K.d[0]);turn_(P,0,0,1,0,T*.12);turn_(P,1,0,0,1,sd*.35);turn_(P,1,1,0,0,L*K.d[1]);turn_(P,1,0,1,0,T*.44);turn_(P,2,0,0,1,sd*.35);turn_(P,2,1,0,0,L*K.d[2]-.006*br);turn_(P,2,0,1,0,T*.44);

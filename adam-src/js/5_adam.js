@@ -21,8 +21,9 @@ const WHO_={0:r=>{const head=MEN_[Math.min(5,r(11)*6|0)],t=.90+.16*r(12);return{
 
  2:r=>{const head=r(11)<.5?'ata':'ata2';return{tayaq:r(13)<.72?-1:1,it1:'tayaq',body:'qart',head,beard:'saqal_'+head,hat:head==='ata'?'qalpaq':'qalpaq_ata2',hatW:head==='ata'?'qalpaq':'qalpaq_ata2',hand:'o',walk:'walko',idle:'idleo',hair:[.30,.29,.27],grey:.9}},
  5:(r,p)=>{const sd=p&&p.D&&p.D[0]>185?-1:1;return{buff:1,proud:1,spear:sd,body:'batyr',head:'batyr',beard:'murt_batyr',hat:'dulyga',hatW:'dulyga',hand:'m',brim:.03,it1:'naiza',it2:sd>0?'qalqan_r':'qalqan'}}, // sd: в какой руке копьё (+1 — в левой, x>0), щит на другой
- 3:r=>({body:'bala',head:'ul',hat:'taqiya_ul',hatW:'taqiya_ul',hand:'f',walk:'walkk',running:'runk',idle:'idlek'}),
- 4:r=>({body:'qyzbala',head:'qyz',hat:'taqiya_qyz',hatW:'taqiya_qyz',beard:'uki_qyz',hair_:'shash_qyz',it1:'ortim_qyz',hand:'f',walk:'walkk',running:'runk',idle:'idlek',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
+ 3:r=>({body:'bala',head:'ul',hat:'taqiya_ul',hatW:'tymaq_ul',hand:'f',walk:'walkk',running:'runk',idle:'idlek'}),
+ 6:r=>({body:'boyjet',head:r(11)<.5?'kelin':'zha',hat:'taqiya_boi',hatW:'taqiya_boi',beard:'uki_boi',hair_:'shash_boi',it1:'ortim_boi',hand:'f',walk:'walkf',idle:'idlef',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
+ 4:r=>({body:'qyzbala',head:'qyz',hat:'taqiya_qyz',hatW:'borik_qyz',beard:'uki_qyz',hair_:'shash_qyz',it1:'ortim_qyz',hand:'f',walk:'walkk',running:'runk',idle:'idlek',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
  1:r=>({body:'ayel',head:r(11)<.30?'zha':r(11)<.58?'ana':r(11)<.82?'kelin':'aje',hat:null,hatW:null,hand:'f',walk:'walkf',idle:'idlef',brim:.043,shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0]),orn:r(7)<.5?[.52,.34,.11]:[.46,.44,.40],boot:[.10,.035,.024],headk:1.03})};
 // человек страницы -> наряд; q — его личное число
 const lum_=c=>c[0]*.3+c[1]*.55+c[2]*.15;

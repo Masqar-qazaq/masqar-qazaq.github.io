@@ -11,5 +11,16 @@ def paluan(J,q=60):
     for r in d['lod']:r['V']=r['V']+SH
     pickle.dump(d,open('/home/claude/adam/fg__paluan.pkl','wb'));b=body('_paluan',q);J['body']['paluan']=b
     t=pickle.load(open('/home/claude/adam/teri_p.pkl','rb'));J['rig']['p']=np.round(SP['piv']+SH,4).ravel().tolist();J['hb']['p']=axes('p');J['hand']['p']=[mesh(r['V']+SH,r['U'],r['N'],r['W'],r['T'],np.full(len(r['V']),3)) for r in t['lod']];im=np.asarray(Image.open('/home/claude/adam/t_paluan.png'));J['palm']['paluan']=webp(im,'q_paluan.webp',76);ref=t['ref']*t['tan'];J['tone']={h:np.round(tone(h)/ref,3).tolist() for h in('er','jigit','keng','uzyn','myqty','jas','batyr')};S_=pickle.load(open('/home/claude/adam/tk_er_s.pkl','rb'))['sit'];J['malda']=dict(h=round(float(S_['piv'][0][1]-S_['floor'])*1.06,4),G={ID[n+s]:np.round(S_['rel'][ID[n+s]][:3,:3],4).ravel().tolist() for n in('thigh','calf','foot','toe') for s in('_l','_r')});print('кожа',len(J['palm']['paluan'])*3//4096,'КБ; тон шеи',J['tone'],'сдвиг',SH.round(4))
+def boyjet(J,q=60,h='kelin'):
+    # бойжеткен: всадница қыз қуу — платье, камзол, тақия с үкі, две косы
+    from shashy import ortim,crown,uki
+    J['body']['boyjet']=body('boyjet',q);J['hat'].update(taqiya_boi=[hat(taqiya(h,l,grow=.0075)) for l in(0,1)],uki_boi=[hat(uki(h,l,tall=.004)) for l in(0,1)],shash_boi=[hat(crown(h,l)) for l in(0,1)])
+    def kos(l):o=ortim('boyjet','f',h,l);return mesh(o['V'],np.clip(o['U'],0,8.)/8.,o['N'],o['W'],o['T'],o['mat'],ao=o['ao'],flex=o['flex'])
+    J['hat']['ortim_boi']=[kos(l) for l in(0,1)]
+def save(J,f,src):
+    s=json.dumps(J,separators=(',',':'));j="// люди игр: продолжение adam.js. Тела и кожа — MakeHuman (CC0). Исходники — adam-src ("+src+")\n(()=>{const J="+s+";globalThis.ADAM?.more?globalThis.ADAM.more(J):(globalThis.ADAMQ??=[]).push(J)})();\n";open('/home/claude/adam/'+f,'w',encoding='utf8').write(j);print(f,len(j)//1024,'КБ, сжатый',len(gzip.compress(j.encode()))//1024,'КБ')
 if __name__=='__main__':
-    J=dict(body={},hat={},rig={},hb={},hand={},palm={});paluan(J);s=json.dumps(J,separators=(',',':'));j="// люди игр: продолжение adam.js. Тела и кожа — MakeHuman (CC0). Исходники — adam-src (paluan_t.py, teri_p.py, f_paluan.py, vyvoz_al.py)\n(()=>{const J="+s+";globalThis.ADAM?.more?globalThis.ADAM.more(J):(globalThis.ADAMQ??=[]).push(J)})();\n";open('/home/claude/adam/alan.js','w',encoding='utf8').write(j);print('alan.js',len(j)//1024,'КБ, сжатый',len(gzip.compress(j.encode()))//1024,'КБ')
+    # борцы и всадница — разные файлы: телефон берёт только того, кто рядом
+    E=lambda:dict(body={},hat={},rig={},hb={},hand={},palm={});A=sys.argv[1:] or['paluan','boyjet']
+    if 'paluan' in A:J=E();paluan(J);save(J,'alan.js','paluan_t.py, teri_p.py, f_paluan.py, vyvoz_al.py')
+    if 'boyjet' in A:J=E();boyjet(J);save(J,'boyjet.js','f_ayel.py, shashy.py, vyvoz_al.py')

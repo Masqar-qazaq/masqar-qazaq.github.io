@@ -48,10 +48,10 @@ def dome(s,h,y0,tall,mat=8,n=28,rows=6,puff=.010,point=.0,squash=1.,uv=(1,1),lod
     for j in range(rows+1):
         t=j/rows;u=np.sin(t*np.pi/2);c=np.cos(t*np.pi/2);k=c**(.78*squash) if t<1 else .02;L.append((cz0-.004*u,R0*max(k,.02)+puff*np.sin(np.pi*min(1,t*1.15+.05))*(1-t*.4),y0+(top+tall-y0)*(u*(1-point)+point*t**1.6),t))
     return s.rings(L,mat,n=n if lod==0 else 14,ao=np.linspace(.75,1,rows+1),uv=uv)
-def borik(h,lod=0,seed=5,tall=.070,band=(-.015,.047),plume=False):
+def borik(h,lod=0,seed=5,tall=.070,band=(-.015,.047),plume=False,cards=150,shells=9):
     """бөрік: бархатный верх из четырёх клиньев, широкая меховая опушка, снизу полоска подкладки"""
     rng=np.random.default_rng(seed);H=HH[h];s=Hat();e=H['eye']['l']['c'][1];k=(H['top']-e)/.115;y0=e+(.046+band[0])*k;y1=e+(.046+band[1])*k;sl=lambda A:.003*k*np.cos(A)
-    dome(s,h,y1-.014*k,tall*k,lod=lod,puff=.016*k,squash=.80);furband(s,h,y0,y1,.024*k,.020*k,rng,cards=150,L=.015*k,w=.022*k,yf=sl,lod=lod)
+    dome(s,h,y1-.014*k,tall*k,lod=lod,puff=.016*k,squash=.80);furband(s,h,y0,y1,.024*k,.020*k,rng,cards=cards,L=.015*k,w=.022*k,yf=sl,lod=lod,shells=shells)
     if lod<2:
         cz,_,R=horizon(h,y0);s.rings([(cz,R+.0015*k,lambda A:y0-.0045*k+sl(A),0),(cz,R+.0050*k,lambda A:y0-.0050*k+sl(A),.02),(cz,R+.0060*k,lambda A:y0+.004*k+sl(A),.06),(cz,R+.016*k,lambda A:y0+.006*k+sl(A),.07)],8,n=26 if lod==0 else 14,ao=[.55,.9,.7,.3])
     if plume and lod==0:
@@ -61,13 +61,13 @@ def borik(h,lod=0,seed=5,tall=.070,band=(-.015,.047),plume=False):
             a=(rng.random()-.5)*1.6;b=(rng.random()-.5)*.9;q=np.c_[np.sin(a)*.045*t**1.2,.105*t*(.8+.4*rng.random()),np.sin(b)*.040*t**1.2-.02*t*t]*k;P.append(q+np.array([0,H['top']+tall*k-.012,cz]))
         s.strips(ribbons(np.array(P),np.full(7,.020*k),np.full(7,.030*k),rng.integers(0,4,7),np.tile([1.,0,.3],(7,1)),np.tile([0,0,1.],(7,1)),rng=rng),16)
     return s.out()
-def tymaq(h,lod=0,seed=6):
+def tymaq(h,lod=0,seed=6,cards=120,shells=9):
     """зимний тымақ: мех вокруг лица, уши и затылок до плеч, верх из сукна клиньями"""
     rng=np.random.default_rng(seed);H=HH[h];s=Hat();e=H['eye']['l']['c'][1];k=(H['top']-e)/.115;y0=e+.030*k;y1=e+.092*k;dome(s,h,y1-.014*k,.050*k,lod=lod,point=.18,puff=.012)
-    furband(s,h,y0,y1,.020*k,.014*k,rng,cards=120,L=.030*k,w=.030*k,yf=lambda A:.012*k*np.cos(A),lod=lod)
+    furband(s,h,y0,y1,.020*k,.014*k,rng,cards=cards,L=.030*k,w=.030*k,yf=lambda A:.012*k*np.cos(A),lod=lod,shells=shells)
     # наушники и назатыльник: сукно снаружи, мех по краю и изнутри
     c0=horizon(h,e+.02*k);c1=horizon(h,e-.05*k);a0=np.radians(58);n=20 if lod==0 else 10;yb=lambda A:e-(.128+.030*np.cos(A)*-1)*k
-    prof=[(c0[0],c0[2]+.026*k,y0+.012*k,0.),(c0[0]-.002,c0[2]*1.02+.032*k,e+.0*k,.25),(c1[0]-.006*k,c1[2]*1.04+.036*k,e-.055*k,.6),(c1[0]-.010*k,c1[2]*1.10+.040*k,yb,1.)];s.rings(prof,8,n=n,ao=[.7,.9,1,.9],span=(a0,2*np.pi-a0))
+    prof=[(c0[0],c0[2]+.026*k,y0+.012*k,0.),(c0[0]-.002,c0[2]*1.02+.032*k,e+.0*k,.25),(c1[0]-.006*k,c1[2]*1.04+.036*k,e-.055*k,.6),(c1[0]-.010*k,c1[2]*1.10+.040*k,yb,1.)];s.rings([(c,R,y,1-v) for c,R,y,v in prof[::-1]],8,n=n,ao=[.9,1,.9,.7],span=(a0,2*np.pi-a0))
     if lod<2:
         m=(110,34)[lod];ed=rng.random(m)*2-1;A=[];P=[];N=[];D=[]
         # передний край (у щёк) с двух сторон и низ
@@ -93,8 +93,8 @@ def dulyga(h,lod=0):
     # бармица: от виска до виска через затылок
     s.rings([(cz,R+.007*kk,y0+.004*kk,0),(cz,R+.012*kk,y0-.045*kk,.5),(cz-.004*kk,R+.020*kk,y0-.100*kk,1.),(cz-.008*kk,R+.034*kk,y0-.150*kk,1.5)],13,n=n,ao=[.45,.6,.7,.75],span=(.62,2*np.pi-.62),uv=(6,3))
     return s.out()
-def taqiya(h,lod=0):
-    H=HH[h];s=Hat();e=H['eye']['l']['c'][1];k=(H['top']-e)/.115;y0=e+.052*k;top=H['top'];cz,_,R=horizon(h,y0);cz1,_,R1=horizon(h,y0+.026*k);s.rings([(cz,R+.0045*k,y0,0),(cz,R+.0085*k,y0+.004*k,.05),(cz1,R1*1.0+.010*k,y0+.030*k,.34),(cz1,R1*.93+.007*k,y0+.046*k,.5),(cz1,R1*.62,top+.004*k,.72),(cz1,R1*.30,top+.013*k,.88),(cz1,R1*.02,top+.016*k,1.)],17,n=28 if lod==0 else 12,ao=[.7,.9,1,1,1,1,1]);return s.out()
+def taqiya(h,lod=0,grow=0.):
+    H=HH[h];s=Hat();e=H['eye']['l']['c'][1];k=(H['top']-e)/.115;y0=e+.052*k;top=H['top'];cz,_,R=horizon(h,y0);cz1,_,R1=horizon(h,y0+.026*k);R=R+grow*k;R1=R1+grow*k;top=top+grow*.6*k;s.rings([(cz,R+.0045*k,y0,0),(cz,R+.0085*k,y0+.004*k,.05),(cz1,R1*1.0+.010*k,y0+.030*k,.34),(cz1,R1*.93+.007*k,y0+.046*k,.5),(cz1,R1*.62,top+.004*k,.72),(cz1,R1*.30,top+.013*k,.88),(cz1,R1*.02,top+.016*k,1.)],17,n=28 if lod==0 else 12,ao=[.7,.9,1,1,1,1,1]);return s.out()
 def lipline(h):
     """середина лица в профиль: под носом (ys), верхняя губа (yp), смык губ (ym)"""
     H=HH[h];V=H['V'];e=H['eye']['l']['c'];k=(H['top']-e[1])/.115;m=(np.abs(V[:,0])<.004*k)&(V[:,2]>e[2]-.01*k)&(V[:,1]<e[1]-.02*k)&(V[:,1]>e[1]-.095*k);y=V[m,1];z=V[m,2];Y=np.linspace(e[1]-.090*k,e[1]-.025*k,131);Z=np.array([z[np.abs(y-t)<.0022*k].max() if (np.abs(y-t)<.0022*k).any() else np.nan for t in Y]);g=np.isnan(Z);Z[g]=np.interp(Y[g],Y[~g],Z[~g]);it=int(np.argmax(Z));lo=np.arange(it-1,0,-1);i=it

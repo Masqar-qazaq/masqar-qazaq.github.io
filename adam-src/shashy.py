@@ -12,7 +12,7 @@ def crown(h,lod=0,seed=3,n=None):
     for g in(1,-1):
         for lay in(0,1)[:2 if lod==0 else 1]:
             for i in range(n):
-                f=np.radians(20+158*(i+.5*lay+.3*rng.random())/n);d0=np.array([g*.035,np.sin(f),np.cos(f)]);u=np.clip((np.degrees(f)-84)/88,0,1);dm=np.array([g*(.080-.026*u),(-.004+.020*u),(-.012-.062*u)]);d1=np.array([g*(.052-.040*u),-.120+.010*u,-.070-.012*u]);T=np.linspace(0,1,seg)[:,None];D=slp(slp(d0[None],dm[None],T),slp(dm[None],d1[None],T),T);r,_,_,_=t.ray(np.tile(C,(seg,1)),D,.3);r=np.where(r>.25,.09*k,r)
+                f=np.radians(20+158*(i+.5*lay+.3*rng.random())/n);d0=np.array([g*.035,np.sin(f),np.cos(f)]);u=np.clip((np.degrees(f)-84)/88,0,1);dm=np.array([g*(.080-.071*u),(-.004+.020*u),(-.012-.062*u)]);d1=np.array([g*(.052-.045*u),-.120+.010*u,-.070-.012*u]);T=np.linspace(0,1,seg)[:,None];D=slp(slp(d0[None],dm[None],T),slp(dm[None],d1[None],T),T);r,_,_,_=t.ray(np.tile(C,(seg,1)),D,.3);r=np.where(r>.25,.09*k,r)
                 for _ in range(1):r[1:-1]=(r[:-2]+2*r[1:-1]+r[2:])/4
                 q=np.linspace(0,1,seg);off=(.0030+.0035*lay+.0045*np.sin(np.pi*q)+.002*rng.random())*k;P.append(C+D*(r+off)[:,None]);O.append(D);W.append((.021 if lod==0 else .044)*k)
     P=np.array(P);O=np.array(O);tan=np.gradient(P,axis=1);ac=np.cross(tan,O).mean(1);W=np.array(W);s.strips(ribbons(P,W,W*.62,4+rng.integers(0,4,len(P)),ac,O,rng=rng,u1=.62),11,ao=.92,flex=.0);return s.out()
