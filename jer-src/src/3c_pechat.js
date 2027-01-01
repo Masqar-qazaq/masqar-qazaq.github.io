@@ -1,0 +1,13 @@
+// земля, увиденная сверху: телефон сам рисует один раз кусок 3×3 метра из тех же былинок и сухой почвы, и этим куском устлана степь.
+// R — светлота, G — какая былинка (зелёная или сухая), B — высота, A — почва
+const PN=1024,PM=3;
+function stems(n,k,sd){const r=rnd_(sd),V=[],I=[];for(let b=0;b<n;b++){const a=b*2.39996+r()*.9,q=Math.sqrt((b+.5)/n),la=a+(r()-.5)*3.4,ln=.35+.75*r(),o=V.length/8;for(let j=0;j<=k;j++){const t=j/k;for(const e of j<k?[-1,1]:[0])V.push(Math.sin(a)*q,Math.cos(a)*q,t,e,Math.sin(la)*ln,Math.cos(la)*ln,.45+.55*r()*0+.55*((b*.618)%1),r()*0+(b*.377+sd*.13)%1)}
+    for(let j=0;j<k-1;j++){const p=o+j*2;I.push(p,p+1,p+2,p+1,p+3,p+2)}I.push(o+(k-1)*2,o+(k-1)*2+1,o+k*2)}return{V:new Float32Array(V),I:new Uint16Array(I)}}
+const PVS=`precision highp float;attribute vec4 aB,aC,aI,aJ;varying vec3 vC;void main(){float a=aJ.x*6.2831853,co=cos(a),si=sin(a);mat2 T=mat2(co,-si,si,co);float t=aB.z,H=aI.w*aC.z;vec2 L=T*aC.xy,q=aI.xy+T*aB.xy*aI.z,o=L*H*(.25*t+.75*t*t);float l=length(L),y=H*t*(1.-.38*l*l*t);if(aJ.z>.5){o=L*.085*aC.z*t+vec2(-L.y,L.x)*.02*sin(t*2.6+aC.w*6.);y=.002+.005*fract(aC.w*7.7+aJ.y)+.004*t;}vec2 n=vec2(-L.y,L.x)/max(l,.01);q+=o+n*aB.w*.0021*(1.-.6*t*t)*(1.+aJ.w);gl_Position=vec4(q/${PM}.*2.-1.,1.-y/.24,1.);float s=fract(aC.w+aJ.y);vC=vec3((.52+.48*t)*(.66+.34*smoothstep(.0,.11,y))*(.72+.28*fract(s*17.3))*(.88+.12*aB.w),s,y/.24);if(aJ.z>.5)vC=vec3((.42+.40*fract(s*17.3))*(.84+.16*aB.w),s*.10,.040+.02*fract(s*3.1));}`;
+const PFS=`precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);}`;
+// почва: пыль, комочки, мелкие камешки и сухие стебельки. Всё складывается в бесшовный кусок
+const SVS=`attribute vec2 aQ;varying vec2 vQ;void main(){vQ=aQ*.5+.5;gl_Position=vec4(aQ,1.,1.);}`;
+const SFS=`precision highp float;varying vec2 vQ;uniform sampler2D uRug;float n(float k){return texture2D(uRug,vQ*k).r;}float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float cell(float k,out float id){vec2 p=vQ*k,i=floor(p),f=fract(p);float m=9.;id=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o=vec2(float(x),float(y)),c=mod(i+o,k),r=o+.2+.6*vec2(h1(c+.7),h1(c+9.1))-f;float d=length(r*vec2(1.,.7+.6*h1(c+3.)))/(.16+.62*pow(h1(c+5.),5.));if(d<m){m=d;id=h1(c+2.2);}}return m;}
+void main(){float a=n(2.)*.34+n(5.)*.26+n(11.)*.20+n(23.)*.20,id,id2,c=cell(150.,id),c2=cell(310.,id2),g=.34+.50*a+(n(47.)-.5)*.14+(n(97.)-.5)*.10;g*=mix(.72,1.,smoothstep(.36,.50,n(9.)*.5+n(29.)*.5));
+g=mix(g,.50+.40*fract(id*9.),smoothstep(1.,.70,c)*step(.86,id)*.85);g*=1.-.35*smoothstep(1.5,1.,c)*smoothstep(.8,1.,c)*step(.86,id);g=mix(g,.40+.34*fract(id2*7.),smoothstep(1.,.6,c2)*step(.5,id2)*.5);gl_FragColor=vec4(g*.7,.5,0.,g);}`;

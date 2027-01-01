@@ -1,0 +1,10 @@
+// қаңбақ — перекати-поле: осенью ветер гонит его по степи мимо юрт
+const QVS=`precision highp float;attribute vec2 aQ;attribute vec4 aI;attribute vec2 aJ;uniform mat4 uM;uniform vec3 uE,uR,uU;uniform vec2 uSun;uniform vec4 uFog;uniform float uLit;varying vec3 vA,vB,vF;varying vec4 vU;${NIGHT}void main(){float c=cos(aJ.x),s=sin(aJ.x);vec3 P=vec3(aI.x,aI.y,aI.z)+(uR*aQ.x+uU*aQ.y)*aI.w,V=normalize(uE-P);gl_Position=uM*vec4(P,1.);vec2 q=vec2(aQ.x*c-aQ.y*s,aQ.x*s+aQ.y*c);vU=vec4((.5+.49*q.x)*.25,.75+(.5-.49*q.y)*.25,1.1,.55+.35*aQ.y);
+vec3 S=normalize(vec3(uSun.x,.16,uSun.y));float bk=max(0.,-dot(V,S));vA=AMB*vec3(1.20,1.05,.74)*(.52+.30*aQ.y)*3.5*aJ.y;vB=DSK*(.30+1.3*bk*bk+.4*max(0.,dot(V,S)))*3.5*aJ.y;vF=vec3(exp(-length(uE-P)*uFog.x),0.,0.);}`;
+function Roll(){const L=[],r=rnd_(33);let T=0;
+  // wd — куда дует, k — сила, near — юрты рядом (x, z, радиус)
+  function step(dt,e,near,ell){T+=dt;const on=e.amt>.05?Math.round(6*e.amt):0,E=e.eye,s0=ell(E[0],E[2]),[wx,wz]=e.wind;while(L.length<on){const a=(r()-.5)*70*s0,b=-(14+30*r())*s0;L.push({x:E[0]+wx*b-wz*a,z:E[2]+wz*b+wx*a,r:.16+.17*r(),ph:r()*6,rot:r()*6,v:0,q:r(),up:0,dir:(r()-.5)*.35})}
+    for(let i=L.length-1;i>=0;i--){const q=L[i],s=ell(q.x,q.z),g=.5+.5*Math.sin(T*.37+q.q*9)*Math.sin(T*.83+q.q*23),v=Math.max(0,(1.2+4.6*g)*e.wind[2]-1.1);q.v+=(v-q.v)*Math.min(1,dt*1.3);const a=q.dir+Math.sin(T*.21+q.q*7)*.25,c=Math.cos(a),n=Math.sin(a);let X=(wx*c-wz*n)*q.v*s*dt,Z=(wz*c+wx*n)*q.v*s*dt;q.x+=X;q.z+=Z;
+      near(q.x,q.z,(x,z,R)=>{const dx=q.x-x,dz=q.z-z,d=Math.hypot(dx,dz),m=R*1.04+q.r*s;if(d<m&&d>1e-6){const k=m/d;q.x=x+dx*k;q.z=z+dz*k;const t=Math.sign(dx*wz-dz*wx)||1;q.x+=-dz/d*t*-q.v*s*dt;q.z+=dx/d*t*-q.v*s*dt}});
+      const go=q.v*dt/q.r;q.ph+=go*.55;q.rot+=go;q.h=Math.abs(Math.sin(q.ph))*.32*Math.min(1,q.v/3.5)*(.4+.6*q.q);q.up=Math.min(1,q.up+dt*.7);const far=Math.hypot(q.x-E[0],q.z-E[2])/s,b=((q.x-E[0])*wx+(q.z-E[2])*wz)/s;if(far>62||b>40||on<1&&far>24||L.length>on&&far>30)L.splice(i,1)}}
+  return{L,step,clear(){L.length=0}}}
