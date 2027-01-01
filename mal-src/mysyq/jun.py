@@ -32,11 +32,11 @@ def weights(V,T):
             a=part(-P_[:,1],[-k for k in knots],wd)
             for k,nm in enumerate(names):W[q,ID[nm+sd]]+=(a[k]*m)[q]
     # передняя лапа
-    ax=np.interp(y,[.0088,.0405,.1187,.1922,.23],[.1001,.0915,.0899,.0900,.0780]);r=np.interp(y,[.03,.12,.17,.20],[.016,.019,.030,.036]);m=ss(.212,.168,y)*(1-ss(.85,1.25,np.abs(z-ax)/r))*np.where(y<.145,1,ss(.006,.019,x))*(z>.02);W*=(1-m)[:,None];limb(['FrontLeg1','FrontLeg2','FrontLeg3','FrontToe'],m,[.1922,.1187,.0405,.0125],[.02,.016,.010,.006],V)
+    ax=np.interp(y,[.0088,.0405,.1187,.1922,.23],[.1001,.0915,.0899,.0900,.0780]);r=np.interp(y,[.03,.12,.17,.20],[.016,.019,.030,.036]);m=ss(.212,.168,y)*np.where(y<.085,1,1-ss(.85,1.25,np.abs(z-ax)/r))*np.where(y<.145,1,ss(.006,.019,x))*(z>.02);W*=(1-m)[:,None];limb(['FrontLeg1','FrontLeg2','FrontLeg3','FrontToe'],m,[.1922,.1187,.0405,.0125],[.02,.016,.010,.006],V)
     sh=ss(.055,.018,np.hypot((y-.205)*.9,z-.074))*ss(.010,.024,x)*(1-m)*.55
     for sd,q in(('_L',sg),('_R',~sg)):W[q]*=(1-sh[q])[:,None];W[q,ID['FrontShoulder'+sd]]+=sh[q]
     # задняя лапа
-    ax=np.interp(y,[.0096,.0557,.1171,.165,.21],[-.1290,-.1430,-.1060,-.1040,-.1080]);r=np.interp(y,[.02,.06,.11,.15,.20],[.022,.018,.030,.042,.040]);m=ss(.214,.160,y)*(1-ss(.9,1.25,np.abs(z-ax)/r))*np.where(y<.135,1,ss(.004,.017,x))*(z<-.02);tl,dt=along(V,[p('Tail1')+np.array([0,.010,.010])]+[p('Tail%d'%i) for i in(1,2,3,4,5)]+[np.array([0,-.113,-.170])]);tail=(dt<.0190)&(x<.0190)&(z<-.134)&((y<.175)|(z<-.150));tail=grow(T,tail,y<-.03);print('хвост',int(tail.sum()),'ниже пяток',int((tail&(x>.0150)&(y<.10)).sum()),flush=True);m=np.where(tail,0,m);W*=(1-m)[:,None];limb(['BackLeg1','BackLeg2','BackLeg3','BackToe'],m,[.1996,.1171,.0557,.0140],[.02,.020,.011,.006],V)
+    ax=np.interp(y,[.0096,.0557,.1171,.165,.21],[-.1290,-.1430,-.1060,-.1040,-.1080]);r=np.interp(y,[.02,.06,.11,.15,.20],[.022,.018,.030,.042,.040]);m=ss(.214,.160,y)*np.where(y<.090,1,1-ss(.9,1.25,np.abs(z-ax)/r))*np.where(y<.135,1,ss(.004,.017,x))*(z<-.02);tl,dt=along(V,[p('Tail1')+np.array([0,.010,.010])]+[p('Tail%d'%i) for i in(1,2,3,4,5)]+[np.array([0,-.113,-.170])]);tail=(dt<.0190)&(x<.0190)&(z<-.134)&((y<.175)|(z<-.150));tail=grow(T,tail,y<-.03);print('хвост',int(tail.sum()),'ниже пяток',int((tail&(x>.0150)&(y<.10)).sum()),flush=True);m=np.where(tail,0,m);W*=(1-m)[:,None];limb(['BackLeg1','BackLeg2','BackLeg3','BackToe'],m,[.1996,.1171,.0557,.0140],[.02,.020,.011,.006],V)
     # хвост
     L=np.linalg.norm;kn=np.r_[0,np.cumsum([L(p('Tail%d'%(i+1))-p('Tail%d'%i)) for i in(1,2,3,4)])]+L(np.array([0,.010,.010]));tw=np.where(tail,ss(-.004,.016,tl),0);W*=(1-tw)[:,None];a=part(tl,np.r_[kn],[.01,.014,.026,.026,.026])
     for k in range(5):W[:,ID['Tail%d'%(k+1)]]+=a[k]*tw
