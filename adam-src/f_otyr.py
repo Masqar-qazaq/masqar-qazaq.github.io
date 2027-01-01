@@ -20,10 +20,27 @@ def patch_(cloth,sk,pool=(1.,),floorpad=.0):
         return o
     def figure(name,sk_,P,wy,hem,cz,S_=1024,cloth=None,rays=(40,20),occ=None):
         t0=time.time();tr=[Tree(p['hV'],p['hT']) for p in P];R=1.4;y=S['floor'];fl=Tree(np.array([[-R,y,-R],[R,y,-R],[R,y,R],[-R,y,R.__float__()]]),np.array([[0,2,1],[0,3,2]]));occ=tr+[Tree(SK_['B'][key]['V'],SK_['F']),fl]
-        for p,t in zip(P,tr):p['tree']=t
         # где рукав, а где полы: по выкройке
         x0=np.asarray(d['V0']);slv=np.full(len(x0),-1.)
         arm_=np.ravel(np.asarray(d['m']['at']['arm']))>.5
+        # рукава и стан — отдельные куски: у сидящего рукав лежит на бедре и на боку, ближайшая точка обманывала, и ткань рвалась, а кайма рукава пачкала колено
+        def split_(p):
+            T=p['hT'];V=p['hV'];big=arm_.copy()
+            for _ in range(3):big[T[big[T].any(1)]]=1
+            ar=lambda T_,V_:np.linalg.norm(np.cross(V_[T_[:,1]]-V_[T_[:,0]],V_[T_[:,2]]-V_[T_[:,0]]),axis=1).sum();o=[];tot=ar(T,V)
+            for f,n,side in((~arm_[T].all(1),p['n'],0),(big[T].all(1),'slv',1)):
+                u,i=np.unique(T[f],return_inverse=True);i=i.reshape(-1,3);h=V[u].copy()
+                if side:h[~arm_[u]]-=vnormals(V,T)[u][~arm_[u]]*.0022*k # заход рукава — под станом
+                s=ar(i,h)/tot;c=[max(60,int(len(l[1])*s*1.05)) for l in p['lo0']];lo=light(h,i,*c);po=p.get('post')
+                if po:lo=[po(l,bool(side)) for l in lo]
+                o.append(dict(p,n=n,hV=h,hT=i,lo=lo,ix=u,side=side,at={a:np.asarray(b)[u] for a,b in p['at'].items()},V0=np.asarray(p['V0'])[u]))
+            return o
+        Q=[]
+        for p in P:
+            if p['w']=='skirt' and p['n'] in('robe','dress') and len(p['hV'])==len(x0):p['lo0']=light(p['hV'],p['hT'],len(p['lo'][0][1]),len(p['lo'][1][1])) if p.get('post') is None else p['lo'];Q+=split_(p)
+            else:Q.append(p)
+        P=Q;tr=[Tree(p['hV'],p['hT']) for p in P]
+        for p,t in zip(P,tr):p['tree']=t
         for(c,u),g in zip(armplanes(key),(1,-1)):q=(x0-c)@u;slv=np.where((x0[:,0]*g>0)&arm_,np.maximum(slv,np.maximum(q,.05*k)),slv) # рукав отмечен ещё в выкройке
         cT=Tree(d['V'],tris([tuple(f) for f in d['F']]))
         def fine(P_,X,G,A,wh,O):
@@ -47,13 +64,21 @@ def patch_(cloth,sk,pool=(1.,),floorpad=.0):
                 elif w=='head':W[q,ID['head']]=1
                 elif w=='hood':W[q,:GR]=bodyw(key,X[q],only=lambda V_,W_:W_[:,NOH[1:]].sum(1)<.5,k=8);sm[q]=1
                 else:W[q,:GR]=bodyw(key,X[q],only=lambda V_,W_:W_[:,NOH].sum(1)<.5);sm[q]=1;sk1[q]=w=='skirt'
-            def cloth_(Xq,w): # вес, с каким ткань платья идёт за телом
-                _,i_,u_,v_=cT.near(Xq);sl=cT.at(i_,u_,v_,slv[:,None])[:,0];cy=cT.at(i_,u_,v_,x0)[:,1];torso=ss(.035*k,-.03*k,sl)
+            def cloth_(Xq,w,t_=cT,ix=slice(None),side=None): # вес, с каким ткань платья идёт за телом
+                _,i_,u_,v_=t_.near(Xq);sl=t_.at(i_,u_,v_,slv[ix][:,None])[:,0];cy=t_.at(i_,u_,v_,x0[ix])[:,1];torso=ss(.035*k,-.03*k,sl)
                 # на полах не бывает веса рук, на рукаве — веса ног
                 a=w[:,FORE].sum(1)*torso;w[:,FORE]*=(1-torso)[:,None];w[:,ID['spine1']]+=a;low=ss(wy-.05*k,wy-.16*k,cy)*torso;a=w[:,ARM].sum(1)*low;w[:,ARM]*=(1-low)[:,None];w[:,ID['pelvis']]+=a
                 sh=pv[ID['uarm_l']][1];UA=[ID['uarm_l'],ID['uarm_r']];la=ss(sh-.010*k,sh-.070*k,cy)*torso;a=w[:,UA].sum(1)*la;w[:,UA]*=(1-la)[:,None];w[:,ID['spine2']]+=a # бок под мышкой руку не слушает: камзол не рвётся, когда рука поднята
                 lg=w[:,NOLEG].sum(1);w[:,NOLEG]=0;w[:,ID['pelvis']]+=lg*torso;w[:,ID['hand_l']]+=0;g=ss(wy-.045*k,wy-.19*k,cy)*torso;w*=(1-g)[:,None];w[:,GR]+=g;return w/np.maximum(w.sum(1),1e-9)[:,None]
-            if sk1.any():W[sk1]=cloth_(X[sk1],W[sk1])
+            for i,p in enumerate(P):
+                q=pc==i
+                if p['w']!='skirt' or not q.any():continue
+                if 'ix' in p:
+                    if L==0 and i==[n for n,z in enumerate(P) if 'ix' in z][0]:
+                        # вес считаем один раз по всей ткани и сглаживаем целиком: у шва стан и рукав получают одно и то же
+                        AC=ARM+[ID['clav_l'],ID['clav_r']];cv=np.asarray(d['V'],float);w0_=np.zeros((len(cv),GR+1));w0_[arm_,:GR]=bodyw(key,cv[arm_],only=lambda V_,W_:(W_[:,AC].sum(1)>.5)&(W_[:,NOH].sum(1)<.5));w0_[~arm_,:GR]=bodyw(key,cv[~arm_],only=lambda V_,W_:(W_[:,ARM].sum(1)<.6)&(W_[:,NOH].sum(1)<.5));Wall=smoothw(cv,cT.T,cloth_(cv,w0_),16)
+                    _,i_,u_,v_=p['tree'].near(X[q]);W[q]=p['tree'].at(i_,u_,v_,Wall[p['ix']]);sm[q]=0
+                else:W[q]=cloth_(X[q],W[q])
             lg=W[:,NOLEG].sum(1);W[:,NOLEG]=0;W[:,ID['pelvis']]+=lg
             W=smoothw(X,T_,W,8,mask=sm);hd=np.isin(pc,[i for i,p in enumerate(P) if p['w']=='hood'])
             if hd.any():

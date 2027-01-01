@@ -32,11 +32,14 @@ def women(name,cloth='koilek',sk='f',hood=True,S=1024,tri=((2600,760),(1500,420)
         a=np.abs(x);h+=np.where(fr,-.0016*np.exp(-(a/.0016)**2),0)*k;t=fr*(1-ss(.0245*k,.0268*k,a));o=orn((yb-y)/(.072*k),np.clip((a/k-.0035)/.0195,0,1))*(a>.0035*k)*(a<.0235*k)*fr;M=np.maximum(M,t*.5+o*.5*t);h+=t*.0008+o*.0006;return h+(noise3(X,220/k,3)-.5)*.0003,M,O
     # полотно, которое целиком закрыто, выбрасываем
     tm=np.zeros(len(D),bool);tm[tor]=1;lod=[];lov=[]
+    def post(q0,arm=False): # что под камзолом и убором не видно — выбросить; рукаву прячем только верх под убором
+        if not arm:_,i_,u_,v_=dt.near(q0[0]);q0=hide(*q0,kt,r['at']['edge'],k,.022,extra=dt.at(i_,u_,v_,tm.astype(float)[:,None])[:,0]>.5)
+        return hide(*q0,ht,ed,k,.012,.075) if hood else q0
     for q0,q1 in zip(light(D,T,*tri[0]),light(r['V'],r['T'],*tri[1])):
         _,i_,u_,v_=dt.near(q0[0]);ex=dt.at(i_,u_,v_,tm.astype(float)[:,None])[:,0]>.5;a=hide(*q0,kt,r['at']['edge'],k,.022,extra=ex)
         if hood:z=.012;a=hide(*a,ht,ed,k,z,.075);q1=hide(*q1,ht,ed,k,z,.075)
         lod.append(a);lov.append(q1)
-    P.append(dict(n='dress',hV=D,hT=T,lo=lod,k=.80,mat=0,at=m['at'],V0=x0,w='skirt',fine=fdress))
+    P.append(dict(n='dress',hV=D,hT=T,lo=lod,k=.80,mat=0,at=m['at'],V0=x0,w='skirt',fine=fdress,post=post))
     P.append(dict(n='vest',hV=r['V'],hT=r['T'],lo=lov,k=1.05,mat=1,at=r['at'],w='skirt',fine=fvest))
     P.append(silver(r['V'],r['T'],wy,k,h=.034,pitch=.036,buckle=1.35,arm=(np.abs(r['x0'][:,1]-wy)>.035*k).astype(float) if sit else None))
     if hood:
