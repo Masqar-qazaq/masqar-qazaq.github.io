@@ -1,5 +1,5 @@
 # сидящие фигуры: ткань из otyr_t.py -> две лёгкие сетки и картинка. Сетку возвращаем в позу покоя скелета: руки разгибаем, ноги и полы остаются сложенными и держатся за пол
-import f_men,f_ayel,kur
+import f_men,f_ayel,kur,qat,os
 from kur import *
 from otyr import legw27,lbs27
 GR=len(NM) # столбец «пол»
@@ -70,22 +70,34 @@ def patch_(cloth,sk,pool=(1.,),floorpad=.0):
                 a=w[:,FORE].sum(1)*torso;w[:,FORE]*=(1-torso)[:,None];w[:,ID['spine1']]+=a;low=ss(wy-.05*k,wy-.16*k,cy)*torso;a=w[:,ARM].sum(1)*low;w[:,ARM]*=(1-low)[:,None];w[:,ID['pelvis']]+=a
                 sh=pv[ID['uarm_l']][1];UA=[ID['uarm_l'],ID['uarm_r']];la=ss(sh-.010*k,sh-.070*k,cy)*torso;a=w[:,UA].sum(1)*la;w[:,UA]*=(1-la)[:,None];w[:,ID['spine2']]+=a # бок под мышкой руку не слушает: камзол не рвётся, когда рука поднята
                 lg=w[:,NOLEG].sum(1);w[:,NOLEG]=0;w[:,ID['pelvis']]+=lg*torso;w[:,ID['hand_l']]+=0;g=ss(wy-.045*k,wy-.19*k,cy)*torso;w*=(1-g)[:,None];w[:,GR]+=g;return w/np.maximum(w.sum(1),1e-9)[:,None]
+            stan=next((p for p in P if 'ix' in p and not p['side']),None)
+            if L==0 and stan is not None:
+                        # вес считаем один раз по всей ткани и сглаживаем целиком: у шва стан и рукав получают одно и то же
+                        AC=ARM+[ID['clav_l'],ID['clav_r']];cv=np.asarray(d['V'],float);w0_=np.zeros((len(cv),GR+1));w0_[arm_,:GR]=bodyw(key,cv[arm_],only=lambda V_,W_:(W_[:,AC].sum(1)>.5)&(W_[:,NOH].sum(1)<.5));w0_[~arm_,:GR]=bodyw(key,cv[~arm_],only=lambda V_,W_:(W_[:,ARM].sum(1)<.6)&(W_[:,NOH].sum(1)<.5));Wall=smoothw(cv,cT.T,cloth_(cv,w0_),16)
             for i,p in enumerate(P):
                 q=pc==i
                 if p['w']!='skirt' or not q.any():continue
                 if 'ix' in p:
-                    if L==0 and i==[n for n,z in enumerate(P) if 'ix' in z][0]:
-                        # вес считаем один раз по всей ткани и сглаживаем целиком: у шва стан и рукав получают одно и то же
-                        AC=ARM+[ID['clav_l'],ID['clav_r']];cv=np.asarray(d['V'],float);w0_=np.zeros((len(cv),GR+1));w0_[arm_,:GR]=bodyw(key,cv[arm_],only=lambda V_,W_:(W_[:,AC].sum(1)>.5)&(W_[:,NOH].sum(1)<.5));w0_[~arm_,:GR]=bodyw(key,cv[~arm_],only=lambda V_,W_:(W_[:,ARM].sum(1)<.6)&(W_[:,NOH].sum(1)<.5));Wall=smoothw(cv,cT.T,cloth_(cv,w0_),16)
                     _,i_,u_,v_=p['tree'].near(X[q]);W[q]=p['tree'].at(i_,u_,v_,Wall[p['ix']]);sm[q]=0
+                elif stan is not None:_,i_,u_,v_=stan['tree'].near(X[q]);W[q]=stan['tree'].at(i_,u_,v_,Wall[stan['ix']]);sm[q]=0 # камзол идёт ровно за платьем под ним: платье его не прорезает и в глубоком наклоне
                 else:W[q]=cloth_(X[q],W[q])
             lg=W[:,NOLEG].sum(1);W[:,NOLEG]=0;W[:,ID['pelvis']]+=lg
             W=smoothw(X,T_,W,8,mask=sm);hd=np.isin(pc,[i for i,p in enumerate(P) if p['w']=='hood'])
             if hd.any():
                 # убор лежит на плечах: идёт за тканью под ним, иначе платье прорезает его, когда рука поднята
-                if L==0:
-                    cv=np.asarray(d['V'],float);w0=np.zeros((len(cv),GR+1));w0[:,:GR]=bodyw(key,cv,only=lambda V_,W_:W_[:,NOH].sum(1)<.5);Wc=smoothw(cv,cT.T,cloth_(cv,w0),14)
-                _,i_,u_,v_=cT.near(X[hd]);W[hd]=cT.at(i_,u_,v_,Wc);Wh=smoothw(X,T_,W,(16,5)[L],mask=hd.astype(float));u=Wh[hd];up=ss(pv[ID['neck']][1]+.045*k,pv[ID['neck']][1]+.105*k,X[hd][:,1]);u*=(1-up)[:,None];u[:,ID['head']]+=up;W[hd]=u/u.sum(1)[:,None]
+                un=np.isin(pc,[i for i,p in enumerate(P) if p['w']=='skirt']);tu=T_[un[T_].all(1)];ut=Tree(X,tu);un_=vnormals(X,tu);dd,i_,u_,v_=ut.near(X[hd]);W[hd]=ut.at(i_,u_,v_,W)
+                # и нигде не ближе пяти миллиметров к тому, что под ним: камзол со спины не вылезает
+                nn=ut.at(i_,u_,v_,un_);nn/=np.maximum(np.linalg.norm(nn,axis=1),1e-9)[:,None];gap=((X[hd]-ut.at(i_,u_,v_,X))*nn).sum(1);low_=X[hd][:,1]<pv[ID['neck']][1]+.02*k;add=np.where(low_&(dd<.05*k),np.clip(.0065*k-gap,0,.012*k),0);X[hd]+=nn*add[:,None]
+                Wh=smoothw(X,T_,W,(16,5)[L],mask=hd.astype(float));u=Wh[hd];up=ss(pv[ID['neck']][1]+.045*k,pv[ID['neck']][1]+.105*k,X[hd][:,1]);u*=(1-up)[:,None];u[:,ID['head']]+=up;W[hd]=u/u.sum(1)[:,None]
+            # слои: камзол на платье, кимешек на обоих — проверка на настоящих позах
+            if os.environ.get('QAT','1')=='1':
+                wh=lambda f:[i for i,p in enumerate(P) if f(p)];pl=wh(lambda p:'ix' in p);kz=wh(lambda p:p['w']=='skirt' and 'ix' not in p);hu=wh(lambda p:p['w']=='hood');bl=wh(lambda p:p['w']=='belt');lay=[]
+                if kz:lay.append((kz,wh(lambda p:'ix' in p and not p['side'])))
+                if bl and (kz or pl): # пояс лежит на камзоле (или на шапане) и гнётся вместе с ним
+                    lb=kz or wh(lambda p:'ix' in p and not p['side']);tu=T_[np.isin(pc,lb)[T_].all(1)];ut=Tree(X,tu);qb=np.isin(pc,bl);_,i_,u_,v_=ut.near(X[qb]);W[qb]=ut.at(i_,u_,v_,W);W=smoothw(X,T_,W,(10,4)[L],mask=qb.astype(float));lay.append((bl,lb))
+                if hu:lay.append((hu,pl+kz))
+                us_=np.zeros(GR+1,bool);us_[ARM+[ID['clav_l'],ID['clav_r']]]=1
+                if lay:X,W=qat.fix(X,T_,W,pc,lay,name,np.where(us_[:,None,None],np.concatenate([rel,np.eye(4)[None]]),np.eye(4)),k,it=10)
             # разгибаем руки: точка в покое та, что в позе даёт ткань
             o4=np.argsort(-W,1)[:,:4];k4=np.zeros_like(W);np.put_along_axis(k4,o4,np.take_along_axis(W,o4,1),1);W=k4/k4.sum(1)[:,None]
             Rl=np.concatenate([rel,np.eye(4)[None]]);use=np.zeros(GR+1,bool);use[ARM+[ID['clav_l'],ID['clav_r']]]=1;Rl=np.where(use[:,None,None],Rl,np.eye(4));A=np.einsum('ij,jkl->ikl',W,Rl);Ai=np.linalg.inv(A);det=np.linalg.det(A[:,:3,:3]);X2=np.einsum('ikl,il->ik',Ai[:,:3,:],np.c_[X,np.ones(len(X))]);N2=np.einsum('ilk,il->ik',A[:,:3,:3],r['N']);N2/=np.maximum(np.linalg.norm(N2,axis=1),1e-9)[:,None]

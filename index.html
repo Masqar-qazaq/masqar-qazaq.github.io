@@ -1065,7 +1065,7 @@ function stroll(dt){if(!aul||!many||dawn||dive?.on)return;tiriT+=dt;if(!tiriGot&
     a.jam=Math.max(0,(a.jam||0)+(a.bump?dt:-dt*.5));if(a.jam>1.3){a.jam=0;a.thru=1.6}
     if(a.off>0){a.off-=dt;const f=aul.f,n=a.P.length/2;for(const j of c.near){if(j===a.A&&a.i<=2||j===a.B&&a.i>=n-2)continue;const u=a.x-f[j*7],v=a.z-f[j*7+1],r=f[j*7+2]*1.045,q=u*u+v*v;if(q<r*r&&q>0){const k=r/Math.sqrt(q);a.x=f[j*7]+u*k;a.z=f[j*7+1]+v*k}}}}}
 // живые люди вблизи (просьба Арсена 30.12.2026): файл adam.js грузится, когда гость уже в ауле; пока его нет, видны простые фигуры
-const TIRIJS=/^http/.test(location.protocol)?'adam.js?v=2ba60144':'',OTYRJS=TIRIJS&&'otyr.js?v=9fabb33d';let tiriGot=0,otyrGot=0,tiriKit=null,tiriT=0,tiriFans=[];
+const TIRIJS=/^http/.test(location.protocol)?'adam.js?v=64defd06':'',OTYRJS=TIRIJS&&'otyr.js?v=4f446277';let tiriGot=0,otyrGot=0,tiriKit=null,tiriT=0,tiriFans=[];
 // сам набор людей: им рисуют аул, юрта и очаги; сидящие лежат в otyr.js и приходят следом, когда гость подошёл к юрте или костру
 const tiri_=()=>{if(tiriGot<2||!globalThis.ADAM||lush<=0&&slow>.045)return null;tiriKit??=globalThis.ADAM({get gl(){return gl},get many(){return many},get rug(){return GT.rug},get eye(){return eye},get M(){return M},feed});return tiriKit.ready()?tiriKit:null},seats_=()=>!!tiri_()?.seats();
 // юрта собрана раньше, чем пришли люди: собираем её с ними заново, занятия те же
@@ -1698,7 +1698,7 @@ addEventListener('keyup',e=>pressed.delete(e.code));for(const k of['blur','pageh
 /* ---------- внутри юрты: у каждой юрты открывается дверь (просьба Арсена 30.12.2026) ---------- */
 // убранство, людей и их занятия строит uy.js, он грузится, когда понадобится; здесь только дорога через дверь, полёт внутри и кнопка
 // nest — открытая юрта: k — какая, q — где стоит, d — что внутри, E — где камера в метрах юрты (дверь на +z, төр на -z), go — нас ведут через дверь, on — мы внутри
-const UYJS=/^http/.test(location.protocol)?'uy.js?v=ebc533a6':'',DEEDS=[['ertegi',{kids:5}],['qonaq urshyq',{kilem:1}],['qobyz tigu asyq'],['bata sabau qylysh',{tu:1}],['ertegi nan',{kids:2}],['kitap'],['qonaq saba burkit'],['dombyra er'],['toguz keli er'],,['as nan qamshy'],['as saba qozy'],['uiqy sabau qamshy'],['dombyra tigu er'],['ertegi besik oiu'],['shai diirmen qamshy',{bowls:9}]];
+const UYJS=/^http/.test(location.protocol)?'uy.js?v=6cdcd2ba':'',DEEDS=[['ertegi',{kids:5}],['qonaq urshyq',{kilem:1}],['qobyz tigu asyq'],['bata sabau qylysh',{tu:1}],['ertegi nan',{kids:2}],['kitap'],['qonaq saba burkit'],['dombyra er'],['toguz keli er'],,['as nan qamshy'],['as saba qozy'],['uiqy sabau qamshy'],['dombyra tigu er'],['ertegi besik oiu'],['shai diirmen qamshy',{bowls:9}]];
 let uyGot=0,uyKit=null,nest=null,nests=[],cave=false,sought=0,hutAt=-1,await_=-1;
 const uyOk=()=>!!(UYJS&&gl&&many&&T&&grow>=1&&!dive&&!trip&&aul?.n);
 function fetchUy(){if(uyGot||!UYJS)return;uyGot=1; // нет связи — берём копию, которую телефон сохранил в прошлый раз
