@@ -57,6 +57,6 @@ function build(k,o={}){ // k — какая по счёту юрта; o: names, 
   // очаг
   const heat=s.dim?.7:1;ZAT.oshak(m,r,{logs:s.hearth==='ot'?7:5,heat});if(s.hearth==='qazan')ZAT.qazan(m,r,{fill:s.any([[222,204,168],[206,176,130],[232,228,214]]),meat:r()<.7});else if(s.hearth==='shaugim')ZAT.shaugim(m,r,{brass:r()<.5,low:r()<.65});s.flame=s.dim?s.flame:s.hearth==='ot'?.95:.45;
   put(23,2.30,m=>ZAT.shyraq(m));if(s.dim)s.lamp[3]*=.45;
-  if(r()<.42)for(const[a,R]of[[-26,1.05],[128,1.15],[-138,1.25],[28,1.05],[150,1.40]])if(clear(a,R,.55)&&!((s.free.table===0||s.free.tor===0)&&Math.abs(a)<70)){s.pet(a,R);break}
+  if(r()<.42)for(const[a,R]of[[-26,1.05],[128,1.15],[-138,1.25],[28,1.05],[150,1.40]])if(clear(a,R,1.05)&&!((s.free.table===0||s.free.tor===0)&&Math.abs(a)<70)){s.pet(a,R);break}
   if(o.extra)o.extra(s,{put,W,clear});s.cost={людей:s.kisi.length,вершин:m.n};return s}
 const ZHETI={what:1};
