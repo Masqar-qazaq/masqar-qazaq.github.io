@@ -28,7 +28,7 @@ function roam(k){if(k>1&&!many)k=1;if(!fly){takeoff();if(!fly)return;if(k){fly.t
   else if(nest?.on||nest?.go||fly.leap||k===(fly.to||fly.way))return;
   else if(!k){fly.way=0;fly.to=0;fly.drop=null;fly.v=[0,1.1+11*ell(fly.p[0],fly.p[2]),0];gst=null;if(atym){atym.on=false;atym.v=atym.w=0;rider(.016)}}
   else if(fly.way===2&&k===1)return getOff();
-  else if(fly.way===1&&k===2){const s=fly.s,d=atym?far2(atym.x,atym.z,fly.p[0],fly.p[2])/s:99;if(d<3.2)return getOn();blink(()=>{const p=fly.p,[x,z]=footing(p[0]-Math.sin(fly.a)*2*s,p[2]-Math.cos(fly.a)*2*s,2.6,4.5*s);bring(x,z,fly.a+Math.PI);fly.way=2;fly.to=0;settle2(fly)})}
+  else if(fly.way===1&&k===2){const s=fly.s,d=atym?far2(atym.x,atym.z,fly.p[0],fly.p[2])/s:99;if(d<3.2)return getOn();blink(()=>{const p=fly.p,[x,z]=footing(p[0]-Math.sin(fly.a)*2*s,p[2]-Math.cos(fly.a)*2*s,2.6,4.5*s);bring(x,z,fly.a+Math.PI);fly.way=2;fly.to=0;settle2(fly,1)})}
   else{fly.to=k;fly.drop=null;if(atym){atym.on=false;atym.v=atym.w=0}}
   ways();tip()}
 // короткое затемнение: конь подаётся, пока темно

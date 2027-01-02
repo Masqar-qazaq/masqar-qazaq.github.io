@@ -2,7 +2,7 @@
 # страница уже с этим блоком — меняет сам блок на свежий page.js, остальное не трогает
 import sys,re,os
 src,dst=sys.argv[1:3];s=open(src,encoding='utf8').read();D=os.path.dirname(os.path.abspath(__file__))
-page=open(D+'/page.js',encoding='utf8').read().rstrip('\n')+'\n'+open(D+'/ride.js',encoding='utf8').read()
+page='\n'.join(open(D+'/'+f,encoding='utf8').read().rstrip('\n') for f in('page.js','ride.js','kamera.js'))+'\n'
 def rep(a,b,n=1):
     global s
     c=s.count(a);assert c==n,(c,a[:100]);s=s.replace(a,b)
@@ -91,4 +91,28 @@ if '<!--ride-->' in s: # верховой режим: кнопки, имя ал�
     rep("function latch(){const b=$('enter'),on=!!(nest?.on&&!nest.go);b.hidden=","function latch(){const b=$('enter'),on=!!(nest?.on&&!nest.go),d=!nest?.on&&!nest?.go&&fly?.deed;if(d||fly?.leap||fly?.way===2){b.hidden=!d;if(d){b.textContent=L[d];b.classList.add('main')}B.classList.remove('home_');return}b.hidden=")
     rep("$('enter').onclick=()=>nest?.on?leave():enter(hutAt);","$('enter').onclick=()=>doDeed()||(nest?.on?leave():enter(hutAt));")
     rep("get gst(){return gst},get quality()","get gst(){return gst},get atym(){return atym},bring,getOn,getOff,gallop,deeds,get quality()")
+# кнопка «Камера» верхом (Арсен 02.01.2027: «как в GTA: нажал — следующий вид, по кругу»)
+if 'id="kam"' not in s:
+    CAM='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="7" width="12.500" height="10.500" rx="2"/><path d="M15 11l6-3.300v9.100L15 13.500"/></svg>'
+    rep('<b id="gait" aria-live="polite"></b>','<b id="gait" aria-live="polite"></b>\n  <b id="kamName" role="status"></b><button id="kam">'+CAM+'<span data-w="kam">Камера</span></button>')
+    rep("#dark{position:absolute;inset:0;z-index:2;",'''#kam{position:absolute;right:16px;bottom:calc(178px + env(safe-area-inset-bottom));display:none;align-items:center;gap:8px;padding:0 14px 0 11px;background:#16203ae0;pointer-events:auto;white-space:nowrap}.rides #kam{display:flex}
+#kamName{position:absolute;right:16px;bottom:calc(230px + env(safe-area-inset-bottom));font-size:17px;text-shadow:0 0 8px #0a0e1c,0 0 3px #0a0e1c;opacity:0;transition:opacity .35s}.rides #kamName.on{opacity:1}
+@media(max-width:480px){#kam span{display:none}#kam{padding:0;width:52px;justify-content:center}}
+@media (hover:hover) and (pointer:fine){#kam{bottom:28px}#kamName{bottom:80px}}
+#dark{position:absolute;inset:0;z-index:2;''')
+    KW=dict(kk=('Камера',['Арттан','Алыстан','Қырынан','Ер үстінен','Кино'],' «Камера» батырмасы көріністі ауыстырады.',' V — камера.'),
+     ru=('Камера',['За спиной','Издалека','Сбоку','С седла','Кино'],' Кнопка «Камера» меняет вид.',' V — камера.'),
+     en=('Camera',['Behind','From afar','From the side','From the saddle','Cinematic'],' The Camera button changes the view.',' V for camera.'),
+     de=('Kamera',['Von hinten','Von weitem','Von der Seite','Aus dem Sattel','Kino'],' Die Taste „Kamera“ wechselt die Ansicht.',' V: Kamera.'),
+     tr=('Kamera',['Arkadan','Uzaktan','Yandan','Eyerden','Sinema'],' Kamera düğmesi görünümü değiştirir.',' V: kamera.'),
+     ar=('الكاميرا',['من الخلف','من بعيد','من الجانب','من السرج','سينما'],' زر الكاميرا يبدّل زاوية الرؤية.',' وV للكاميرا.'))
+    for k,(a,b,h1,h2) in KW.items():
+        o=W[k];old=','.join(f"{n}:'"+o[n].replace("'","\\'")+"'" for n in('rideHelp','rideKeys'));new=f"rideHelp:'"+(o['rideHelp']+h1).replace("'","\\'")+"',rideKeys:'"+(o['rideKeys']+h2).replace("'","\\'")+"',kam:'"+a+"',kams:["+','.join("'"+x+"'" for x in b)+']';rep(old,new)
+    rep("$('onhorse').onclick=()=>roam(2);","$('onhorse').onclick=()=>roam(2);$('kam').onclick=()=>{$('kam').blur();nextKam()};addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&fly&&(fly.to||fly.way)===2){e.preventDefault();nextKam()}});")
+    rep("if(fly?.room&&w<h)lens.x*=1+.17*fly.room;","if(fly?.room&&w<h)lens.x*=1+.17*fly.room;if(fly?.zoom)lens.x*=fly.zoom;")
+    rep("(fly.way>1&&!fly.leap?.45:.13)*fly.s","(fly.way>1&&!fly.leap?fly.nr||.45:.13)*fly.s")
+    rep("if(atym)rider(dt);","if(atym)rider(dt);if(fly.zoom)fly.zoom+=(1-fly.zoom)*(1-Math.exp(-dt*4));")
+    # люди держатся вокруг всадника, а не вокруг камеры: она может стоять далеко впереди или смотреть вбок
+    rep("let x,z,r,s;if(fly){const p=fly.p;r=Math.min(17,19*ell(p[0],p[2])+p[1]*1.7);","let x,z,r,s;if(fly?.way===2&&gst){r=Math.min(17,21*ell(gst.x,gst.z));x=gst.x+Math.sin(gst.a)*r*.45;z=gst.z+Math.cos(gst.a)*r*.45;s=ell(x,z)}else if(fly){const p=fly.p;r=Math.min(17,19*ell(p[0],p[2])+p[1]*1.7);")
+    rep("globalThis.masqar={roam,","globalThis.masqar={get kam(){return kam},nextKam,ell,behind,reach_,seen_,heads_,roam,")
 open(dst,'w',encoding='utf8').write(s);print('жол',dst)

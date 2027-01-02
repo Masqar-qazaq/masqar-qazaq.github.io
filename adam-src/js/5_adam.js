@@ -1,11 +1,13 @@
 // кто во что одет и как живёт
 const rigs_=J=>{for(const s in J.rig||{}){const v=Float32Array.from(J.rig[s]);RIG[s]={v,k:v[(B_.cL)*3+1]/.49,h:v[1]}}D.hb=Object.assign(D.hb||{},J.hb)};
 const D={};let RIG={},CL={};
+// вторая рука — зеркало первой: место и нормаль по x наоборот, кости правые, обход граней обратный
+const pair_=m=>{const n=m.n,b=new Uint8Array(n*72),I=new Uint16Array(m.I.length*2);b.set(m.b);b.set(m.b,n*36);const f=new Float32Array(b.buffer);for(let i=n;i<n*2;i++){f[i*9]*=-1;const q=i*36;b[q+20]=255-b[q+20];for(let c=24;c<28;c++){const k=b[q+c];b[q+c]=k>4&&k<12?k+7:k>11&&k<19?k-7:k>18&&k<23?k+4:k>22?k-4:k}}I.set(m.I);for(let i=0;i<m.I.length;i+=3){I[m.I.length+i]=m.I[i]+n;I[m.I.length+i+1]=m.I[i+2]+n;I[m.I.length+i+2]=m.I[i+1]+n}return{b,I,n:n*2}};
 function setup(J){D.J=J;D.body={};D.hat={};D.head={of:{}};rigs_(J);for(const k in J.clip)CL[k]=clip_(J.clip[k]);
   const pic=s=>{const im=new Image;im.src='data:image/webp;base64,'+s;return im};
   D.pic=pic;bodies_(J);
   D.head.mo=J.head.lod.map(face_);for(const k in J.head.of){const h=J.head.of[k];D.head.of[k]={...h,mesh:J.head.lod.map((m,i)=>mesh_(m,h.P[i],h.N[i])),pic:pic(h.tex)}}
-  D.hand={};for(const s in J.rig)D.hand[s]=J.hand.lod.map(m=>mesh_(m,m.of[s].P,m.of[s].N));D.palm={};for(const k in J.hand.tex)D.palm[k]=pic(J.hand.tex[k]);hats_(J);D.shash=pic(J.shash);D.oyu=pic(J.oyu)}
+  D.hand={};for(const s in J.rig)D.hand[s]=J.hand.lod.map(m=>mesh_(m,m.of[s].P,m.of[s].N));D.palm={};for(const k in J.hand.tex)D.palm[k]=pic(J.hand.tex[k]);hats_(J);D.shash=pic(J.shash);D.oyu=pic(J.oyu);if(J.kol){const k=J.kol;D.kol={jeng:pair_(mesh_(k.jeng)),hand:pair_(mesh_(k.hand)),tex:{S:k.tex.S,a:pic(k.tex.a)},skin:pic(k.skin),strap:k.strap}}}
 const bodies_=J=>{for(const k in J.body){const b=J.body[k];D.body[k]={...b,mesh:b.lod.map(m=>mesh_(m)),pic:b.tex.map(t=>({S:t.S,a:D.pic(t.a)})),E:b.etek&&Etek(b)}}},hats_=J=>{for(const k in J.hat)D.hat[k]=J.hat[k].map(m=>mesh_(m))},more=J=>{rigs_(J);bodies_(J);hats_(J);for(const k in J.head||{}){const h=J.head[k];D.head.of[k]={...h,mesh:D.J.head.lod.map((m,i)=>mesh_(m,h.P[i],h.N[i])),pic:D.pic(h.tex)}}for(const k in J.hand||{})D.hand[k]=J.hand[k].map(m=>mesh_(m));for(const k in J.palm||{})D.palm[k]=D.pic(J.palm[k]);if(J.tone)D.tone=J.tone;if(J.malda)D.malda=J.malda}; // more — сидящие и малыш, отдельным файлом otyr.js
 const so=x=>x<=0?0:x>=1?1:x*x*(3-2*x),hash=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
 const lin=c=>c.map(v=>Math.pow(v/255,2.2));
