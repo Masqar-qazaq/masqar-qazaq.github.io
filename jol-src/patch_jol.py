@@ -115,4 +115,10 @@ if 'id="kam"' not in s:
     # люди держатся вокруг всадника, а не вокруг камеры: она может стоять далеко впереди или смотреть вбок
     rep("let x,z,r,s;if(fly){const p=fly.p;r=Math.min(17,19*ell(p[0],p[2])+p[1]*1.7);","let x,z,r,s;if(fly?.way===2&&gst){r=Math.min(17,21*ell(gst.x,gst.z));x=gst.x+Math.sin(gst.a)*r*.45;z=gst.z+Math.cos(gst.a)*r*.45;s=ell(x,z)}else if(fly){const p=fly.p;r=Math.min(17,19*ell(p[0],p[2])+p[1]*1.7);")
     rep("globalThis.masqar={roam,","globalThis.masqar={get kam(){return kam},nextKam,ell,behind,reach_,seen_,heads_,roam,")
+# нажали на другой способ посреди посадки в седло или в дверях — пересядем, как только доделаем (02.01.2027)
+if 'later_();if(nest' not in s:rep("function hover(dt){if(nest&&","function hover(dt){later_();if(nest&&")
+# тронул рули в самом начале взлёта — камера прыгала рывком к краю степи. Теперь долетаем быстрее и отдаём штурвал у края (02.01.2027)
+if 'if(q.u<1&&(busy||thumbs.size))q.u=1;' in s:
+    rep("if(q.u<1&&(busy||thumbs.size))q.u=1;","if(q.u<1&&(busy||thumbs.size)){if(Math.hypot(p[0],p[2])<43.5)q.u=1;else q.u=Math.min(.999,q.u+dt/3.6)} // пока далеко — долетаем вдвое быстрее, у края степи отдаём рули")
+    rep("if(R_>44){x*=44/R_;z*=44/R_}","if(R_>44){const k=Math.max(44,Math.hypot(p[0],p[2])*Math.exp(-dt*.8))/R_;if(k<1){x*=k;z*=k}}")
 open(dst,'w',encoding='utf8').write(s);print('жол',dst)

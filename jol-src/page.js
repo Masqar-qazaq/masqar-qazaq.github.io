@@ -9,15 +9,17 @@ function look_(q,p){const f=basis(q.a,q.e)[2],D=3,dc=Math.hypot(p[0],p[1]-11.5,p
 // что рядом мешает пройти: расстояние до ближайшей стены, костра, ствола или шеста в метрах места
 function room_(x,z,s,L){let c=(Math.hypot(x,z)-1.75)/s;for(const o of L)c=Math.min(c,(far2(x,z,o[0],o[1])-o[2])/s);return c}
 const posts_=(x,z,R)=>{const f=aul.f,L=[];for(let j=0;j<f.length;j+=7){const r=f[j+2]*1.05;if(Math.abs(f[j]-x)<R+r&&Math.abs(f[j+1]-z)<R+r)L.push([f[j],f[j+1],r])}for(const[X,Z]of FIRES)L.push([X,Z,HEARTH]);if(!T?.own)for(const[X,Z]of MASTS)L.push([X,Z,.1]);return L};
+// свой конь, что стоит без седока: на него не приземляемся
+const beast_=()=>atym&&!atym.on&&atym.of===aul?[[atym.x,atym.z,1.5*atym.s]]:[];
 // где встать: просторно, поближе к точке (x, z); need — сколько метров свободно вокруг. Возвращает [x, z]
-function footing(x,z,need,R){const L=posts_(x,z,R+1);let b=null,v=-1e9;for(let k=0;k<220;k++){const t=k/220,a=k*2.39996,d=R*Math.sqrt(t),X=x+Math.sin(a)*d,Z=z+Math.cos(a)*d,l=Math.hypot(X,Z);if(l>43)continue;const s=ell(X,Z),c=room_(X,Z,s,L);if(c<.45)continue;const w=Math.min(c,need)*2-d/s*.35;if(w>v){v=w;b=[X,Z]}}return b||[x,z]}
+function footing(x,z,need,R){const L=posts_(x,z,R+1).concat(beast_());let b=null,v=-1e9;for(let k=0;k<220;k++){const t=k/220,a=k*2.39996,d=R*Math.sqrt(t),X=x+Math.sin(a)*d,Z=z+Math.cos(a)*d,l=Math.hypot(X,Z);if(l>43)continue;const s=ell(X,Z),c=room_(X,Z,s,L);if(c<.45)continue;const w=Math.min(c,need)*2-d/s*.35;if(w>v){v=w;b=[X,Z]}}return b||[x,z]}
 // где гость окажется, когда нажал кнопку на главном экране: у юрты открытого человека, а если никто не открыт — в ауле, лицом к дереву и ближнему костру
 function arrival(k){const need=k>1?4:2;
   if(sel>=0&&aul.of?.[sel]>=0){// перед его дверью, там, откуда она видна: соседние юрты могут стоять на самом пути
-    const o=aul.of[sel]*7,f=aul.f,r=f[o+2],s=ell(f[o],f[o+1]),X=f[o]+Math.sin(f[o+3])*r,Z=f[o+1]+Math.cos(f[o+3])*r,L=posts_(X,Z,9*s).filter(q=>q[0]!==f[o]||q[1]!==f[o+1]);let b=null,v=-1e9;
+    const o=aul.of[sel]*7,f=aul.f,r=f[o+2],s=ell(f[o],f[o+1]),X=f[o]+Math.sin(f[o+3])*r,Z=f[o+1]+Math.cos(f[o+3])*r,L=posts_(X,Z,9*s).filter(q=>q[0]!==f[o]||q[1]!==f[o+1]).concat(beast_());let b=null,v=-1e9;
     for(let i=-6;i<7;i++)for(let j=0;j<12;j++){const a=f[o+3]+i*.16,d=(1.9+j*.4)*s,x=X+Math.sin(a)*d,z=Z+Math.cos(a)*d;if(Math.hypot(x-f[o],z-f[o+1])<r*1.05+.5*s)continue;const c=room_(x,z,s,L);if(c<.4||T&&turf(x,z)>.05)continue;const hid=L.some(q=>{const u=X-x,w=Z-z,m=u*u+w*w,n=Math.max(0,Math.min(1,((q[0]-x)*u+(q[1]-z)*w)/m));return far2(x+u*n,z+w*n,q[0],q[1])<q[2]+.15*s}),w=Math.min(c,need)*1.1-Math.abs(d/s-4.6)*.7-Math.abs(i)*.16-(hid?9:0);if(w>v){v=w;b={x,z,a:Math.atan2(x-X,z-Z)}}}
     if(b)return b}
-  const az=Math.atan2(eye[0],eye[2])+.22,L=posts_(0,0,17).concat(k>1?roots_():[]);let b=null,v=-1e9;
+  const az=Math.atan2(eye[0],eye[2])+.22,L=posts_(0,0,17).concat(k>1?roots_():[],beast_());let b=null,v=-1e9;
   for(let i=0;i<26;i++)for(let j=0;j<11;j++){const a=az+(i-12.5)*.075,l=4.9+j*.55,x=Math.sin(a)*l,z=Math.cos(a)*l,s=ell(x,z),c=room_(x,z,s,L);if(c<1.1)continue;
     // видно ли отсюда костёр: не стоит ли на пути юрта
     let w=Math.min(c,need+1)*.9-Math.abs(a-az)*1.6-Math.abs(l-6.6)*.35;for(const[X,Z]of FIRES){const D=far2(x,z,X,Z)/s;if(D>24)continue;const t=Math.abs(veer(Math.atan2(x-X,z-Z)-a));if(t<.75&&!L.some(o=>{const u=X-x,q=Z-z,m=u*u+q*q,n=Math.max(0,Math.min(1,((o[0]-x)*u+(o[1]-z)*q)/m));return o[2]!==HEARTH&&far2(x+u*n,z+q*n,o[0],o[1])<o[2]}))w+=1.5-t-Math.abs(D-13)*.05}
@@ -25,25 +27,31 @@ function arrival(k){const need=k>1?4:2;
   if(b)return b;const l=7,[x,z]=footing(Math.sin(az)*l,Math.cos(az)*l,need,4);return{x,z,a:Math.atan2(x,z)}}
 // выбрать, как двигаться: 0 — лететь, 1 — пешком, 2 — верхом
 function roam(k){if(k>1&&!many)k=1;if(fly)fly.ask=0;if(!fly){takeoff();if(!fly)return;if(k){fly.to=k;fly.drop=null}}
-  else if(nest?.on||nest?.go||fly.leap||k===(fly.to||fly.way))return;
-  else if(!k){fly.way=0;fly.to=0;fly.drop=null;fly.v=[0,1.1+11*ell(fly.p[0],fly.p[2]),0];gst=null;if(atym){atym.on=false;atym.v=atym.w=0;rider(.016)}}
+  else if(fly.leap||nest?.go){fly.nxt=k;return ways()}
+  else if(nest?.on||k===(fly.to||fly.way))return;
+  else if(!k){halfway_();fly.way=0;fly.to=0;fly.drop=null;fly.v=[0,1.1+11*ell(fly.p[0],fly.p[2]),0];gst=null;unsit_();rider(.016)}
   else if(fly.way===2&&k===1)return getOff();
   else if(fly.way===1&&k===2){const s=fly.s,d=atym?far2(atym.x,atym.z,fly.p[0],fly.p[2])/s:99;if(d<3.2)return getOn();
     // конь ещё едет по сети: ждём его на своих ногах, подадут, как только придёт
     if(!kitted()){fly.ask=.001;const t=$('flyHelp');t.textContent=L.saddle;t.classList.remove('gone');flown=0;fly.t=0;return}
     return blink(()=>{if(fly.way!==1||fly.leap||fly.to)return;const p=fly.p,[x,z]=footing(p[0]-Math.sin(fly.a)*2*s,p[2]-Math.cos(fly.a)*2*s,2.6,4.5*s);bring(x,z,fly.a+Math.PI);fly.way=2;fly.to=0;settle2(fly,1)})}
-  else{fly.to=k;fly.drop=null;if(atym){atym.on=false;atym.v=atym.w=0}}
+  else{halfway_();fly.to=k;fly.drop=null;unsit_()}
   ways();tip()}
+// передумали посреди посадки издалека: пока только подлетали — летим дальше тем же путём, а если уже снижались — с этого места сами
+function halfway_(){const D=fly.drop;fly.mid=!!D?.far&&D.t>1.3;if(fly.mid)fly.u=1}
+// нажали на другой способ, пока садимся в седло, слезаем или проходим в дверь: сначала доделаем, потом пересядем
+function later_(){const q=fly,k=q.nxt;if(k==null||q.leap||nest?.go)return;q.nxt=null;if(nest?.on||k===(q.to||q.way))ways();else roam(k)}
 // короткое затемнение: конь подаётся, пока темно
 function blink(f){const c=$('dark'),g=()=>{if(fly){f();ways();latch();tip()}};if(calm)return g();c.classList.add('on');setTimeout(()=>{g();setTimeout(()=>c.classList.remove('on'),90)},230)}
 const tip=()=>{const k=fly.to||fly.way,keys=matchMedia('(hover:hover) and (pointer:fine)').matches,s=$('flyHelp');s.textContent=k?L[(k>1?'ride':'walk')+(keys?'Keys':'Help')]:keys?L.flyKeys:L.flyHelp;s.classList.remove('gone');flown=0;if(fly)fly.t=0};
-// какой способ выбран — видно на кнопках сверху
-function ways(){const k=fly?fly.to||fly.way||0:0;B.classList.toggle('walks',k===1);B.classList.toggle('rides',k===2);for(const b of $('ways').children){const on=+b.dataset.k===k;b.classList.toggle('main',on);b.setAttribute('aria-pressed',on)}}
+// какой способ выбран — видно на кнопках сверху. Сменился способ — всё, что относилось к прежнему, убираем: «Спешиться», «Сесть верхом», слово с аллюром
+function ways(){const k=fly?fly.to||fly.way||0:0;if(fly&&k!==fly.wk){fly.wk=k;fly.deed=null;gaitName({v:0});latch()}B.classList.toggle('walks',k===1);B.classList.toggle('rides',k===2);const m=fly?fly.nxt??(fly.leap?fly.leap.to:k):k;for(const b of $('ways').children){const on=+b.dataset.k===m;b.classList.toggle('main',on);b.setAttribute('aria-pressed',on)}}
 // посадка: сначала как взлёт — угол раскрывается и дерево приближается, а по дороге опускаемся туда, где встанем
-function alight(dt){const q=fly,d=q.drop??={t:0,far:q.u<1,A:[...q.p],a:q.a,e:q.e,S:null};if(!d.S){let S;if(d.far||sel>=0&&camped)S=arrival(q.to);else{const y=q.p[1],s=ell(q.p[0],q.p[2]),l=Math.min(9,y*.9+2*s);const[x,z]=footing(q.p[0]-Math.sin(q.a)*l,q.p[2]-Math.cos(q.a)*l,q.to>1?3:1.6,l*.6+4*s);S={x,z,a:q.a}}
-    S.s=ell(S.x,S.z);S.y=(T?turf(S.x,S.z):0)+EYE*S.s;S.a=near2(S.a,q.a);d.S=S;S.e=-.03;if(q.to>1){bring(S.x,S.z,S.a+Math.PI);const P=behind(atym,S.a,REIN,spare(atym,S.a,BACK()));S.x=P[0];S.y=P[1];S.z=P[2];S.e=REIN}d.T=d.far?4.4:Math.max(1.3,Math.min(3.6,1.1+.20*q.p[1]+.10*far2(q.p[0],q.p[2],S.x,S.z)))}
+function alight(dt){const q=fly,d=q.drop??={t:0,far:q.u<1,u0:q.u,A:[...q.p],a:q.a,e:q.e,S:null};if(!d.S){let S;if(d.far||q.mid||sel>=0&&camped||Math.hypot(q.p[0],q.p[2])>42)S=arrival(q.to);else{const y=q.p[1],s=ell(q.p[0],q.p[2]),l=Math.min(9,y*.9+2*s);const[x,z]=footing(q.p[0]-Math.sin(q.a)*l,q.p[2]-Math.cos(q.a)*l,q.to>1?3:1.6,l*.6+4*s);S={x,z,a:q.a}}
+    if(q.to>1&&atym&&!atym.on&&atym.of===aul&&far2(S.x,S.z,atym.x,atym.z)<16*ell(S.x,S.z))S={x:atym.x,z:atym.z,a:atym.a+Math.PI}; // свой конь рядом: садимся на него там, где оставили
+    S.s=ell(S.x,S.z);S.y=(T?turf(S.x,S.z):0)+EYE*S.s;S.a=near2(S.a,q.a);d.S=S;S.e=-.03;if(q.to>1){bring(S.x,S.z,S.a+Math.PI);const P=behind(atym,S.a,REIN,spare(atym,S.a,BACK()));S.x=P[0];S.y=P[1];S.z=P[2];S.e=REIN}d.T=d.far?4.4:Math.max(1.3,1.1+.55*Math.abs(S.a-q.a),Math.min(3.6,1.1+.20*q.p[1]+.10*far2(q.p[0],q.p[2],S.x,S.z)))}
   const S=d.S,busy=thumbs.size||pressed.size;d.t+=dt*(busy&&d.t>.4?1.9:1);let p=d.A,a=d.a,e=d.e,b,c;
-  if(d.far){const u=q.u=Math.min(1,d.t/3.1),k=soft01(u);wide=u;const lx=LENS0(),m=Math.pow(LENS()/lx,soft01(u)),[r0,y0,z0,a0,e0]=q.A,[r1,y1]=q.Z,rE=r0*lx/LENS(),r=r0/m*(1+(r1/rE-1)*k),z_=z0+.22*k;p=[Math.sin(z_)*r,y0+(y1-y0)*k,Math.cos(z_)*r];a=a0+(z_-z0);e=e0+(-Math.atan2(7.4-y1,r1)-e0)*k;cam.ox=q.o[0]*(1-k);cam.oy=q.o[1]*(1-k);b=soft01((d.t-1.3)/(d.T-1.3));c=soft01((d.t-1.9)/(d.T-1.9))}
+  if(d.far){const u=q.u=Math.min(1,d.u0+d.t/3.1),k=soft01(u);wide=u;const lx=LENS0(),m=Math.pow(LENS()/lx,soft01(u)),[r0,y0,z0,a0,e0]=q.A,[r1,y1]=q.Z,rE=r0*lx/LENS(),r=r0/m*(1+(r1/rE-1)*k),z_=z0+.22*k;p=[Math.sin(z_)*r,y0+(y1-y0)*k,Math.cos(z_)*r];a=a0+(z_-z0);e=e0+(-Math.atan2(7.4-y1,r1)-e0)*k;cam.ox=q.o[0]*(1-k);cam.oy=q.o[1]*(1-k);b=soft01((d.t-1.3)/(d.T-1.3));c=soft01((d.t-1.9)/(d.T-1.9))}
   else{q.u=1;wide=Math.min(1,wide+dt/1.3);cam.ox*=Math.exp(-dt*3);cam.oy*=Math.exp(-dt*3);const u=Math.min(1,d.t/d.T);b=soft01(u*1.15);c=soft01(u)}
   const x=p[0]+(S.x-p[0])*b,z=p[2]+(S.z-p[2])*b;let y=p[1]+(S.y-p[1])*c;
   if(c<1){const f=aul.f;let top=0;for(let j=0;j<f.length;j+=7){const r=f[j+2],X=x-f[j],Z=z-f[j+1],o=1.3*r;if(X>o||X<-o||Z>o||Z<-o)continue;const l=Math.hypot(X,Z)/r;if(l<1.3)top=Math.max(top,(l<1.05?roofY(l):.5*(1.3-l)/.25)*r+.10*r)}y=Math.max(y,top*(1-c*c*c))}
