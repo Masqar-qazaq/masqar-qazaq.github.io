@@ -24,15 +24,18 @@ function arrival(k){const need=k>1?4:2;
     if(w>v){v=w;b={x,z,a}}}
   if(b)return b;const l=7,[x,z]=footing(Math.sin(az)*l,Math.cos(az)*l,need,4);return{x,z,a:Math.atan2(x,z)}}
 // выбрать, как двигаться: 0 — лететь, 1 — пешком, 2 — верхом
-function roam(k){if(k>1&&!many)k=1;if(!fly){takeoff();if(!fly)return;if(k){fly.to=k;fly.drop=null}}
+function roam(k){if(k>1&&!many)k=1;if(fly)fly.ask=0;if(!fly){takeoff();if(!fly)return;if(k){fly.to=k;fly.drop=null}}
   else if(nest?.on||nest?.go||fly.leap||k===(fly.to||fly.way))return;
   else if(!k){fly.way=0;fly.to=0;fly.drop=null;fly.v=[0,1.1+11*ell(fly.p[0],fly.p[2]),0];gst=null;if(atym){atym.on=false;atym.v=atym.w=0;rider(.016)}}
   else if(fly.way===2&&k===1)return getOff();
-  else if(fly.way===1&&k===2){const s=fly.s,d=atym?far2(atym.x,atym.z,fly.p[0],fly.p[2])/s:99;if(d<3.2)return getOn();blink(()=>{const p=fly.p,[x,z]=footing(p[0]-Math.sin(fly.a)*2*s,p[2]-Math.cos(fly.a)*2*s,2.6,4.5*s);bring(x,z,fly.a+Math.PI);fly.way=2;fly.to=0;settle2(fly,1)})}
+  else if(fly.way===1&&k===2){const s=fly.s,d=atym?far2(atym.x,atym.z,fly.p[0],fly.p[2])/s:99;if(d<3.2)return getOn();
+    // конь ещё едет по сети: ждём его на своих ногах, подадут, как только придёт
+    if(!kitted()){fly.ask=.001;const t=$('flyHelp');t.textContent=L.saddle;t.classList.remove('gone');flown=0;fly.t=0;return}
+    return blink(()=>{if(fly.way!==1||fly.leap||fly.to)return;const p=fly.p,[x,z]=footing(p[0]-Math.sin(fly.a)*2*s,p[2]-Math.cos(fly.a)*2*s,2.6,4.5*s);bring(x,z,fly.a+Math.PI);fly.way=2;fly.to=0;settle2(fly,1)})}
   else{fly.to=k;fly.drop=null;if(atym){atym.on=false;atym.v=atym.w=0}}
   ways();tip()}
 // короткое затемнение: конь подаётся, пока темно
-function blink(f){const c=$('dark');if(calm)return f();c.classList.add('on');setTimeout(()=>{if(fly){f();ways();latch()}setTimeout(()=>c.classList.remove('on'),90)},230)}
+function blink(f){const c=$('dark'),g=()=>{if(fly){f();ways();latch();tip()}};if(calm)return g();c.classList.add('on');setTimeout(()=>{g();setTimeout(()=>c.classList.remove('on'),90)},230)}
 const tip=()=>{const k=fly.to||fly.way,keys=matchMedia('(hover:hover) and (pointer:fine)').matches,s=$('flyHelp');s.textContent=k?L[(k>1?'ride':'walk')+(keys?'Keys':'Help')]:keys?L.flyKeys:L.flyHelp;s.classList.remove('gone');flown=0;if(fly)fly.t=0};
 // какой способ выбран — видно на кнопках сверху
 function ways(){const k=fly?fly.to||fly.way||0:0;B.classList.toggle('walks',k===1);B.classList.toggle('rides',k===2);for(const b of $('ways').children){const on=+b.dataset.k===k;b.classList.toggle('main',on);b.setAttribute('aria-pressed',on)}}
@@ -61,7 +64,7 @@ function nudge(x,z,m,s,o={}){const g=m*s,f=aul.f;
   if(atym&&!atym.on&&!o.horse){const H=atym,S=Math.sin(H.a),C=Math.cos(H.a),u=x-H.x,v=z-H.z,t=Math.max(-.95*s,Math.min(1.2*s,u*S+v*C)),a=u-S*t,b=v-C*t,d=Math.hypot(a,b)||.001,r=.40*s+g;if(d<r){x+=a/d*(r-d);z+=b/d*(r-d)}}
   const R=Math.hypot(x,z);if(R>44){x*=44/R;z*=44/R}return[x,z]}
 // шаг за шагом: обычная ходьба, глаза на высоте человека
-function tread(dt){const q=fly,p=q.p,s=q.s=ell(p[0],p[2]);q.t+=dt;if(!q.g)q.g=[0,0];wide=Math.min(1,wide+dt/1.3);cam.ox*=Math.exp(-dt*3);cam.oy*=Math.exp(-dt*3);q.roll*=Math.exp(-dt*4);q.room=(q.room||0)+(.55-(q.room||0))*(1-Math.exp(-dt*1.5));
+function tread(dt){const q=fly,p=q.p,s=q.s=ell(p[0],p[2]);q.t+=dt;if(q.ask&&(q.ask+=dt)){if(kitted()){q.ask=0;roam(2)}else if(q.ask>40){q.ask=0;tip()}}if(!q.g)q.g=[0,0];wide=Math.min(1,wide+dt/1.3);cam.ox*=Math.exp(-dt*3);cam.oy*=Math.exp(-dt*3);q.roll*=Math.exp(-dt*4);q.room=(q.room||0)+(.55-(q.room||0))*(1-Math.exp(-dt*1.5));
   let X=curve(stick.l[0])+pressing('KeyD')-pressing('KeyA'),Z=curve(-stick.l[1])+pressing('KeyW','ArrowUp')-pressing('KeyS','ArrowDown');const l=Math.hypot(X,Z);if(l>1){X/=l;Z/=l}const turn=curve(stick.r[0])+pressing('ArrowRight','KeyE')-pressing('ArrowLeft','KeyQ'),up=curve(-stick.r[1])+pressing('PageUp','KeyR')-pressing('PageDown','KeyF'),busy=X||Z||turn||up;
   if(busy&&(flown+=dt)>1.6||q.t>14)$('flyHelp').classList.add('gone');
   q.w+=(-turn*1.45-q.w)*(1-Math.exp(-dt*6));q.ta+=q.w*dt;q.te=Math.max(-1.35,Math.min(1.2,q.te-up*.85*dt));const f=1-Math.exp(-dt*16);q.a+=(q.ta-q.a)*f;q.e+=(q.te-q.e)*f;

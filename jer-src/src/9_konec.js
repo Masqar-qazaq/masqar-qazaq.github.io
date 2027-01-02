@@ -32,7 +32,7 @@ const api=C=>{const pa=Paint(C),ko=Kol(),iz=Iz(),qa=Roll();let pathOf=null,pathI
     // тени на земле: юрты все, люди и звери — кто рядом. Рисуются после земли, поверх травы не ложатся
     shade(e){if(!W||!pa.ready())return;pa.huts(Y,{eye:e.eye,PX:e.px},{sun:e.sun,k:e.k*(1-.25*e.snow)});const S=[];for(const p of men){if(!(p.q>0)||p.bench||p.d>26*p.s)continue;S.push([p.x,p.z,p.r*p.s,Math.min(3.2,p.h*1.5)*p.s,.004*p.s,.50*p.q*e.k*sm(26,16,p.d/p.s)*(1-.3*e.snow),1])}for(const q of qa.L){const s=W.ell(q.x,q.z);S.push([q.x,q.z,q.r*s*.8,q.r*3*s,.004*s,.5*e.k*q.up*(1-q.h),1])}pa.streaks(S,{sun:e.sun});if(e.snow>.3)pa.prints(iz,{sun:e.sun,k:sm(.3,.7,e.snow)*e.k});else iz.clear()},
     // шаг: кто оставил след. e: dt, snow, eye, men — люди страницы, beasts — звери
-    step(e){if(e.snow>.3&&e.dt>0)iz.step(e.dt,e.men,e.beasts,e.eye);if(W&&e.dt>0)qa.step(Math.min(.1,e.dt),{eye:e.eye,wind:e.wind,amt:sm(246,262,e.day)*(1-sm(318,332,e.day))*(1-sm(.1,.4,e.snow))},near,W.ell)},get qa(){return qa},get iz(){return iz},
+    step(e){if(e.snow>.3&&e.dt>0)iz.step(e.dt,e.men,e.beasts,e.eye,(x,z,m)=>{let in_=false;if(W)near(x,z,(X,Z,r)=>{const u=x-X,v=z-Z;if(u*u+v*v<(r+m)*(r+m))in_=true},1);return in_});if(W&&e.dt>0)qa.step(Math.min(.1,e.dt),{eye:e.eye,wind:e.wind,amt:sm(246,262,e.day)*(1-sm(318,332,e.day))*(1-sm(.1,.4,e.snow))},near,W.ell)},get qa(){return qa},get iz(){return iz},
     get L(){return L}};
   const samp2=(x,z,c)=>{const u=(x+34.5)/69*LN-.5,v=(z+34.5)/69*LN-.5;if(u<0||v<0||u>=LN-1||v>=LN-1)return 0;const i=u|0,j=v|0,a=u-i,b=v-j,o=(j*LN+i)*3+c;return(lit[o]*(1-a)+lit[o+3]*a)*(1-b)+(lit[o+LN*3]*(1-a)+lit[o+LN*3+3]*a)*b};
   return A};
