@@ -1,8 +1,8 @@
-# пешком и верхом (Арсен 02.01.2027): python3 patch_jol.py что куда. RIDE=1 — с верховым режимом
+# пешком и верхом (Арсен 02.01.2027): python3 patch_jol.py что куда
 # страница уже с этим блоком — меняет сам блок на свежий page.js, остальное не трогает
 import sys,re,os
-src,dst=sys.argv[1:3];s=open(src,encoding='utf8').read();D=os.path.dirname(os.path.abspath(__file__));RIDE=os.environ.get('RIDE')=='1'
-page=open(D+'/page.js',encoding='utf8').read()
+src,dst=sys.argv[1:3];s=open(src,encoding='utf8').read();D=os.path.dirname(os.path.abspath(__file__))
+page=open(D+'/page.js',encoding='utf8').read().rstrip('\n')+'\n'+open(D+'/ride.js',encoding='utf8').read()
 def rep(a,b,n=1):
     global s
     c=s.count(a);assert c==n,(c,a[:100]);s=s.replace(a,b)
@@ -43,7 +43,7 @@ else:
     rep("const b=$('pilot'),t=$('hint')","const b=$('roam'),t=$('hint')")
     rep("$('pilot').onclick=takeoff;","$('pilot').onclick=()=>roam(0);$('onfoot').onclick=()=>roam(1);for(const b of $('ways').children)b.onclick=()=>{b.blur();roam(+b.dataset.k)};")
     # движение
-    rep("nest.of===aul)return dwell(dt);const q=fly,p=q.p,v=q.v;","nest.of===aul)return dwell(dt);if(fly.to)return alight(dt);if(fly.way)return fly.way>1?gallop(dt):tread(dt);const q=fly,p=q.p,v=q.v;" if RIDE else "nest.of===aul)return dwell(dt);if(fly.to)return alight(dt);if(fly.way)return tread(dt);const q=fly,p=q.p,v=q.v;")
+    rep("nest.of===aul)return dwell(dt);const q=fly,p=q.p,v=q.v;","nest.of===aul)return dwell(dt);if(fly.to)return alight(dt);if(fly.way)return tread(dt);const q=fly,p=q.p,v=q.v;")
     rep("function touchdown(){if(!fly)return;fly=null;","function touchdown(){if(!fly)return;fly=null;gst=null;ways();")
     rep("flown=0}\nfunction touchdown()","flown=0;ways()}\nfunction touchdown()")
     rep("?Math.max(.003,Math.min(.05,.09*nest.q.s)):.05:.2","?Math.max(.003,Math.min(.05,.09*nest.q.s)):fly?.way?Math.max(.004,Math.min(.05,(fly.way>1?.45:.13)*fly.s)):.05:.2")
@@ -72,8 +72,23 @@ else:
     rep("near_.set(i,v);const[x,y,c]=where(i);if(c<.3)continue;","near_.set(i,v);const[x,y,c]=where(i);if(c<(fly?.way?fly.s:.3))continue;")
     # для проверок
     rep("globalThis.masqar={","globalThis.masqar={roam,arrival,footing,nudge,get gst(){return gst},get quality(){return{lush,sharp,slow,need,tied,eased}},greet,hail,")
-if RIDE and '<!--ride-->' in s:
+if '<!--ride-->' in s: # верховой режим: кнопки, имя аллюра, затемнение, сойти и сесть
     rep('<!--ride--></div>\n<button id="enter"','<button id="onhorse">'+ICON['ride']+'<span data-w="ride">Атпен</span></button></div>\n<button id="enter"')
     rep('<!--ride--></div><button id="land"','<button data-k="2" data-l="ride" aria-pressed="false">'+ICON['ride']+'</button></div><button id="land"')
+    rep('<div id="fly" hidden>','<div id="dark"></div>\n<div id="fly" hidden>\n  <b id="gait" aria-live="polite"></b>')
+    rep('<path d="M52 18l8-8 8 8M52 102l8 8 8-8M18 52l-8 8 8 8M102 52l8 8-8 8"/>','<path d="M52 18l8-8 8 8M52 102l8 8 8-8"/><path class="side" d="M18 52l-8 8 8 8M102 52l8 8-8 8"/>')
+    m=re.search(r'(<div class="stick" id="stickR".*?<svg[^>]*>)<path d=',s,re.S);assert m;s=s.replace(m.group(0),m.group(1)+'<path class="side" d=',1)
+    rep("#ways{display:flex;",""".rides .stick .side{display:none}#gait{position:absolute;left:0;width:160px;bottom:calc(166px + env(safe-area-inset-bottom));text-align:center;font-size:17px;text-shadow:0 0 8px #0a0e1c,0 0 3px #0a0e1c;opacity:0;transition:opacity .35s}.rides #gait.on{opacity:1}@media (hover:hover) and (pointer:fine){#gait{left:16px;bottom:28px;text-align:left}}
+#dark{position:absolute;inset:0;z-index:2;background:#0a0e1c;opacity:0;transition:opacity .22s;pointer-events:none}#dark.on{opacity:1}
+@media(max-width:350px){#ways button{width:36px!important}}
+#ways{display:flex;""")
     rep("$('onfoot').onclick=()=>roam(1);","$('onfoot').onclick=()=>roam(1);$('onhorse').onclick=()=>roam(2);")
+    rep("if(fly.to)return alight(dt);if(fly.way)return tread(dt);","if(fly.to)return alight(dt);if(fly.leap)return leapOn(dt);if(fly.way)return fly.way>1?gallop(dt):tread(dt);if(atym)rider(dt);")
+    rep("(fly.way>1?.45:.13)*fly.s","(fly.way>1&&!fly.leap?.45:.13)*fly.s")
+    # бегущие стайкой дети тоже отходят от гостя
+    rep("-p.a)*(1-Math.exp(-dt*8));p.x=x;p.z=z;p.s=ell(x,z)*p.u}","-p.a)*(1-Math.exp(-dt*8));if(p.ox_||p.oz_){const k=Math.exp(-dt*.7);p.ox_*=k;p.oz_*=k}p.x=x+(p.ox_||0);p.z=z+(p.oz_||0);p.s=ell(x,z)*p.u}")
+    rep("fly=null;gst=null;ways();","fly=null;gst=null;if(atym){atym=null;oiynKit?.guest?.(0,null)}ways();")
+    rep("function latch(){const b=$('enter'),on=!!(nest?.on&&!nest.go);b.hidden=","function latch(){const b=$('enter'),on=!!(nest?.on&&!nest.go),d=!nest?.on&&!nest?.go&&fly?.deed;if(d||fly?.leap||fly?.way===2){b.hidden=!d;if(d){b.textContent=L[d];b.classList.add('main')}B.classList.remove('home_');return}b.hidden=")
+    rep("$('enter').onclick=()=>nest?.on?leave():enter(hutAt);","$('enter').onclick=()=>doDeed()||(nest?.on?leave():enter(hutAt));")
+    rep("get gst(){return gst},get quality()","get gst(){return gst},get atym(){return atym},bring,getOn,getOff,gallop,deeds,get quality()")
 open(dst,'w',encoding='utf8').write(s);print('жол',dst)
