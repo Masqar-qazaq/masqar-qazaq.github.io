@@ -2095,7 +2095,7 @@ function flocks(now){if(!malKit||flock!==aul||cave)return;const up=T?soft01((gro
 
 /* ---------- жер: трава, земля и тени (просьба Арсена 30.12.2026: «чтобы всё было как в жизни») ---------- */
 // былинки, тени и землю вблизи рисует jer.js; пока он не загрузился, стоит прежняя трава
-const JERJS=/^http/.test(location.protocol)?'jer.js?v=95a8f108':'';let jerGot=0,jerKit=null,jerOf=null,jerMap=null,jerTrod=null,litMap=null,jerAll=[],jerAt=0,jerWay=false;
+const JERJS=/^http/.test(location.protocol)?'jer.js?v=39833ede':'';let jerGot=0,jerKit=null,jerOf=null,jerMap=null,jerTrod=null,litMap=null,jerAll=[],jerAt=0,jerWay=false;
 const jer=()=>{if(!many||!sods)return null;if(jerGot<2){if(!jerGot&&JERJS&&(!T||grow>=1))depot(JERJS,'jer',v=>{jerGot=v});return null}if(!(globalThis.JER?.v>=1))return null;jerKit??=globalThis.JER({get gl(){return gl},get many(){return many},get rug(){return GT.rug},get M(){return M},get R(){return R},get U(){return U},sun:[Math.sin(SUN),Math.cos(SUN)],feed});return jerKit.ready(SH.sky)?jerKit:null};
 // кто стоит на земле: x, z, единиц в метре, полуширина и рост в метрах, насколько примял траву
 function stood(){const L=[],far=30,add=(x,z,s,r,h,f,q)=>{const d=Math.hypot(x-eye[0],eye[1],z-eye[2]);if(d<far*s)L.push({x,z,s,r,h,f,q,d,near:FIRES.some(([a,b])=>Math.hypot(a-x,b-z)<10*s)})};
