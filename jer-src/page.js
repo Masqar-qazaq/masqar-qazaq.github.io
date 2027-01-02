@@ -7,6 +7,8 @@ function stood(){const L=[],far=30,add=(x,z,s,r,h,f,q)=>{const d=Math.hypot(x-ey
   for(const p of crew.all)if(p.inn===-1&&p.k!==PYRE)add(p.x,p.z,p.s,p.k===SITTER?.33:.24,p.k===SITTER?1.25:1.7,p.k===SITTER?0:.30,p.k===SITTER?1:.9);
   if(malKit&&flock===aul&&!cave)for(const b of malKit.list){if(b.rides||b.man)continue;const k=b.size*(b.pet||1),S=Math.sin(b.a),C=Math.cos(b.a),l=b.lie||0;for(const q of b.pet&&b.pet<.4?[0]:[-.55,.5])add(b.x+S*q*k*b.s,b.z+C*q*k*b.s,b.s*k,.34+.22*l,b.kind==='camel'?2:1.4,.25+.6*l,.8)}
   if(oiynKit&&played===plays)for(const b of oiynKit.list.concat(oiynKit.soya||[]))if(!b.rides)add(b.wx,b.wz,b.s*(b.h||1),.26,1.7,.3,.9);
+  // камера «Кино» стоит низко: вокруг неё трава примята, иначе былинка закроет полкадра
+  if(fly?.kn&&fly.way===2){const s=fly.kn.s,y=fly.kn.p[1]/s;if(y<1.5)L.push({x:fly.kn.p[0],z:fly.kn.p[2],s,r:.95-.3*y,h:0,f:1,q:0,d:0,near:false})}
   return L}
 const takhta=()=>jerAll.length?jerAll:jerAll=FIRES.flatMap(([x,z],k)=>[-2,-1,0,1,2].map(i=>{const t=i*1.0472,s=ell(x,z),[a,b]=bySeat(k,s,Math.sin(t)*2.45,-Math.cos(t)*2.45);return{x:a,z:b,s,r:1.0,h:.33,f:0,q:.9,d:99,near:1,bench:1}}));
 function sward(tm,dim,now){const J=jer();if(!J||crew?.of!==aul||!footMap)return false;if(jerOf!==aul){jerOf=aul;jerAll=[];J.world({f:aul.f,n:aul.n,ell,fires:FIRES});jerMap=null}if(jerMap!==footMap||jerTrod!==trod){jerMap=footMap;jerTrod=trod;J.ground(footMap,litMap);jerWay=false}
