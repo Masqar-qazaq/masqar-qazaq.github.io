@@ -243,6 +243,14 @@ function tayaq_(s,rig,P,dt,go,two){const k=rig.k,sd=s.look.tayaq,sc=s.s||1,c=Mat
 const vs2_=(a,b)=>[a[0]-b[0],a[1]-b[1]];
 // палка — от конца на земле через середину хвата; up — на сколько тело опустили на землю
 function tayaqM_(M,K,up){const C=[K.C[0],K.C[1]-up,K.C[2]],R=al3([0,1,0],vs(C,K.tip));for(let r=0;r<3;r++){for(let c=0;c<3;c++)M[TAYAQ+r*4+c]=R[r*3+c];M[TAYAQ+r*4+3]=K.tip[r]}}
+// ---------- амандасу (просьба Арсена 02.01.2027: «люди здороваются»): правая ладонь ложится на грудь, лёгкий поклон; дети машут рукой ----------
+// p.sal — доля 0…1, p.salk: 1 — ладонь на груди, 2 — машет; у старика с палкой в правой здоровается левая
+function salem_(s,rig,P,dt,p,t){const w=Math.min(1,p.sal),k=rig.k,v=rig.v,HB=D.hb[s.sk],sd=s.look.tayaq<0?1:-1,i0=sd>0?5:12,L=sd>0,G2=gm_(P,2),O2=om_(P,2),ny=v[B_.neck*3+1],cz=v[2*3+2],at=(x,y,z)=>va(O2,mv3(G2,vs([x*k,ny+y*k,cz+z*k],bv_(v,2)))),ax=q=>mv3(G2,q);
+  const q=[];for(let j=0;j<7;j++)q.push(P.q.slice((i0+j)*4,(i0+j)*4+4));let g;
+  if(p.salk===2){const u=Math.sin(t*9.5+s.look.q*9);g={p:at(sd*(.30+.05*u),.16,.16),o:{n:ax([sd*-.10,.05,1]),f:ax([sd*(.10+.30*u),1,.05])},e:[sd*.80,-.60,-.10],gr:'flat'}}
+  else g={p:at(-sd*.045,-.185,.165),o:{n:ax([-sd*.10,-.05,-1]),f:ax([-sd*.90,.42,.05])},e:[sd*.72,-.68,.16],gr:'flat'};
+  const a=side_(sd,{[L?'L':'R']:AT3(g.p),[L?'oL':'oR']:g.o,[L?'gL':'gR']:g.gr,[L?'eL':'eR']:g.e},HB,k,WEE.rest);reach_(s,P,v,a,k,dt);
+  if(w<.99)for(let j=0;j<7;j++){const o=(i0+j)*4,Q=[P.q[o],P.q[o+1],P.q[o+2],P.q[o+3]];for(let n=0;n<4;n++)P.q[o+n]=q[j][n];lerpq(P,i0+j,Q,w)}}
 // полы халата и подол — десять цепочек по два звена: висят от пояса, отстают на ходу, ложатся на бёдра и голени
 function Etek(b){const k=b.etek,n=NC,T=new Float32Array(n*3),M=new Float32Array(n*3),H=new Float32Array(n*3);for(let i=0;i<n;i++){const a=i/n*6.283185,s=Math.sin(a),c=Math.cos(a);for(const[A,j]of[[T,0],[M,1],[H,2]]){A[i*3]=s*k.r[j*n+i];A[i*3+1]=k.y[j];A[i*3+2]=k.cz+c*k.r[j*n+i]}}return{T,M,H,l1:Float32Array.from({length:n},(_,i)=>Math.hypot(M[i*3]-T[i*3],M[i*3+1]-T[i*3+1],M[i*3+2]-T[i*3+2])),l2:Float32Array.from({length:n},(_,i)=>Math.hypot(H[i*3]-M[i*3],H[i*3+1]-M[i*3+1],H[i*3+2]-M[i*3+2]))}}
 const L_1=new Float32Array(NC),L_2=new Float32Array(NC),L_3=new Float32Array(NC),KF=new Float32Array(NC),KR=new Float32Array(NC),KY=new Float32Array(NC),V3=[0,0,0],W3=[0,0,0],X3=[0,0,0],Y3=[0,0,0];
@@ -315,9 +323,11 @@ const WHO_={0:r=>{const head=MEN_[Math.min(5,r(11)*6|0)],t=.90+.16*r(12);return{
  6:r=>({body:'boyjet',head:r(11)<.5?'kelin':'zha',hat:'taqiya_boi',hatW:'taqiya_boi',beard:'uki_boi',hair_:'shash_boi',it1:'ortim_boi',hand:'f',walk:'walkf',idle:'idlef',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
  4:r=>({body:'qyzbala',head:'qyz',hat:'taqiya_qyz',hatW:'borik_qyz',beard:'uki_qyz',hair_:'shash_qyz',it1:'ortim_qyz',hand:'f',walk:'walkk',running:'runk',idle:'idlek',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
  1:r=>({body:'ayel',head:r(11)<.30?'zha':r(11)<.58?'ana':r(11)<.82?'kelin':'aje',hat:null,hatW:null,hand:'f',walk:'walkf',idle:'idlef',brim:.043,shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0]),orn:r(7)<.5?[.52,.34,.11]:[.46,.44,.40],boot:[.10,.035,.024],headk:1.03})};
+// сапоги: чёрная, тёмно-бордовая и тёмно-бурая кожа; светло-коричневая вблизи казалась босой ногой (02.01.2027)
+const BOOT_=u=>u<.46?[.020,.015,.013]:u<.74?[.060,.015,.012]:[.036,.021,.013];
 // человек страницы -> наряд; q — его личное число
 const lum_=c=>c[0]*.3+c[1]*.55+c[2]*.15;
-function dress_(p,B){const q=p.q??hash(p.x??1,p.z??2),r=i=>hash(q*97+i,i*3.3);const L={...(WHO_[p.k]?.(r,p)||{}),...(p.look||{})};if(L.head&&!D.head.of[L.head])L.head='er';return{q,r,body:'er',head:'er',hat:'borik',hand:'m',beard:null,brim:.0,main:lin(p.C||SHAPAN[r(1)*SHAPAN.length|0]),trim:lin(p.D||KESTE[r(2)*KESTE.length|0]),orn:lum_(lin(p.D||[0,0,0]))>.13?[.16,.030,.022]:[.52,.34,.11],shirt:[.50,.47,.41],boot:r(3)<.6?[.040,.024,.015]:[.085,.045,.024],pant:r(4)<.5?[.045,.042,.045]:[.070,.055,.040],fur:MEN_FUR[r(5)*MEN_FUR.length|0],top:lin(SHAPAN[r(6)*SHAPAN.length|0]),hair:[.022,.017,.015],grey:0,skin:[1,1,1],...L,...(L.orn&&lum_(lin(p.D||[0,0,0]))>.13?{orn:[.16,.030,.022]}:{})}}
+function dress_(p,B){const q=p.q??hash(p.x??1,p.z??2),r=i=>hash(q*97+i,i*3.3);const L={...(WHO_[p.k]?.(r,p)||{}),...(p.look||{})};if(L.head&&!D.head.of[L.head])L.head='er';return{q,r,body:'er',head:'er',hat:'borik',hand:'m',beard:null,brim:.0,main:lin(p.C||SHAPAN[r(1)*SHAPAN.length|0]),trim:lin(p.D||KESTE[r(2)*KESTE.length|0]),orn:lum_(lin(p.D||[0,0,0]))>.13?[.16,.030,.022]:[.52,.34,.11],shirt:[.50,.47,.41],boot:BOOT_(r(3)),pant:r(4)<.5?[.045,.042,.045]:[.070,.055,.040],fur:MEN_FUR[r(5)*MEN_FUR.length|0],top:lin(SHAPAN[r(6)*SHAPAN.length|0]),hair:[.022,.017,.015],grey:0,skin:[1,1,1],...L,...(L.orn&&lum_(lin(p.D||[0,0,0]))>.13?{orn:[.16,.030,.022]}:{})}}
 function buff_(s){const g=s.look,rig=RIG[s.sk];
   if(g.buff>0){const b=g.buff,v=rig.v,M=s.M,sc=(i,sx,sz,px,pz,dx)=>{const o=i*12;for(let t=0;t<3;t++){const a=M[o+t*4],c=M[o+t*4+2];M[o+t*4+3]+=a*((1-sx)*px+dx)+c*(1-sz)*pz;M[o+t*4]=a*sx;M[o+t*4+2]=c*sz}};
     const tx=1+.20*b,tz=1+.15*b,cz=v[B_.sp2*3+2];sc(B_.sp1,1+.09*b,1+.08*b,0,cz,0);for(const i of[B_.sp2,B_.clL,B_.clR])sc(i,tx,tz,0,cz,0);sc(B_.neck,1+.16*b,1+.16*b,0,v[B_.neck*3+2],0);sc(B_.pelvis,1+.05*b,1+.05*b,0,v[2],0);
@@ -332,6 +342,7 @@ function pose_(s,p,e,dt){const g=s.look,rig=RIG[s.sk],P=s.P,v=p.v||0,run=s.run;c
   if(w>0){add(W,s.ph,w*(1-rr)*(1-o));if(o)add(CL.walko,s.ph,w*(1-rr)*o);if(rr>0)add(R,s.ph,w*rr)}unit_(P);
   // дыхание, поклон в дверях, поворот головы к гостю
   const br=Math.sin(t*1.5)*.012;turn_(P,B_.sp2,1,0,0,br);turn_(P,B_.neck,1,0,0,-br*.8);const bow=(p.bow||0)*(p.fl>0||p.dip?1:.30)*(p.fl>0||p.dip?1:so(((p.bow||0)-.35)/.5));if(bow>0){turn_(P,B_.sp1,1,0,0,bow*.42);turn_(P,B_.sp2,1,0,0,bow*.30);turn_(P,B_.neck,1,0,0,bow*.1)}
+  const sal=p.sal>.01?p.sal:0;if(sal){const q=sal*(p.salk===2?.15:g.spear||g.tayaq?.5:1);turn_(P,B_.sp1,1,0,0,.13*q);turn_(P,B_.sp2,1,0,0,.11*q);turn_(P,B_.neck,1,0,0,-.03*q);turn_(P,B_.head,1,0,0,-.10*q)}
   const yaw=p.yaw||0;s.yaw=yaw;turn_(P,B_.sp2,0,1,0,yaw*.16);turn_(P,B_.neck,0,1,0,yaw*.36);turn_(P,B_.head,0,1,0,yaw*.40);turn_(P,B_.head,1,0,0,s.nod);
   // плечи опущены, как у спокойного человека
   turn_(P,B_.clL,0,0,1,-.07);turn_(P,B_.clR,0,0,1,.07);turn_(P,B_.uaL,0,0,1,.045);turn_(P,B_.uaR,0,0,1,-.045);
@@ -342,6 +353,7 @@ function pose_(s,p,e,dt){const g=s.look,rig=RIG[s.sk],P=s.P,v=p.v||0,run=s.run;c
   if(g.spear){const c=s.shut=(s.shut??1)+((p.gate>0.5?0:1)-(s.shut??1))*(1-Math.exp(-dt*3.2)),sd=g.spear;turn_(P,sd>0?B_.uaL:B_.uaR,0,0,1,sd*GATE_[0]*c);turn_(P,sd>0?B_.laL:B_.laR,0,0,1,sd*GATE_[1]*c);for(const b of sd>0?[B_.faL,B_.fbL]:[B_.faR,B_.fbR])turn_(P,b,0,0,1,sd*.9)}
   if(g.hold)g.hold(P,s,p,e);
   bones_(rig.v,P,s.M,0);let tk_=null;if(g.tayaq){tk_=tayaq_(s,rig,P,dt,w,w<.06&&talk<.3&&g.q<.55&&!(p.fl>0));bones_(rig.v,P,s.M,0)}
+  if(sal&&!g.spear){salem_(s,rig,P,dt,p,t);bones_(rig.v,P,s.M,0)}
   if(g.spear){const sd=g.spear,c=s.shut,a=-sd*.50*c,ca=Math.cos(a),sa=Math.sin(a),k=rig.k,fx=sd*(.30-.18*c)*k,fz=.15*k,o=47*12,M=s.M,R=P.r;M[o]=ca;M[o+1]=-sa;M[o+2]=0;M[o+3]=fx+(R?R[0]:0);M[o+4]=sa;M[o+5]=ca;M[o+6]=0;M[o+7]=0;M[o+8]=0;M[o+9]=0;M[o+10]=1;M[o+11]=fz+(R?R[2]:0)}
   // голова чуть крупнее мерки: под шапкой и в халате глаз иначе видит её маленькой
   {const z=(g.headk||1.05),o=B_.head*12,i=B_.head*3,v=rig.v;for(let t=0;t<3;t++){const a=s.M[o+t*4],b=s.M[o+t*4+1],c=s.M[o+t*4+2];s.M[o+t*4]=a*z;s.M[o+t*4+1]=b*z;s.M[o+t*4+2]=c*z;s.M[o+t*4+3]+=(1-z)*(a*v[i]+b*v[i+1]+c*v[i+2])}}
@@ -388,13 +400,13 @@ const api=C=>{const pa=Paint(C),S=new WeakMap;let list=[];
   // моргание и взгляд: глаза бегут первыми, голова догоняет
   function face(s,p,e,dt){s.wink-=dt;if(s.wink<-.16){s.wink=1.6+5*Math.random();if(Math.random()<.15)s.wink=.12}s.lid=s.wink<0?Math.sin(Math.min(1,-s.wink/.16)*3.1416):0;s.lid=Math.max(s.lid,s.look.squint||0);
     if((s.gt-=dt)<0){s.gt=.5+2.6*Math.random();s.tx=(Math.random()-.5)*.34;s.ty=(Math.random()-.6)*.16}const w=Math.max(-.34,Math.min(.34,((p.look2??p.yaw??0)-s.yaw*.9)*.5));s.gx+=(Math.max(-.40,Math.min(.40,s.tx+w))-s.gx)*(1-Math.exp(-dt*18));s.gy+=(s.ty-s.gy)*(1-Math.exp(-dt*18));
-    const say=s.talk>.4&&p.says;s.mouth+=((say?Math.max(0,Math.sin(e.t*9+s.look.q*9)*.5+Math.sin(e.t*15.7)*.35+.15):0)-s.mouth)*(1-Math.exp(-dt*14));s.smile+=((p.smile??(p.pal?.45:.22))-s.smile)*(1-Math.exp(-dt*2))}
+    const say=s.talk>.4&&p.says||p.sal>.5;s.mouth+=((say?Math.max(0,Math.sin(e.t*9+s.look.q*9)*.5+Math.sin(e.t*15.7)*.35+.15):0)-s.mouth)*(1-Math.exp(-dt*14));s.smile+=((p.smile??(p.pal?.45:.22))-s.smile)*(1-Math.exp(-dt*2))}
   // ---------- люди юрты и очага: q — человек uy.js, s — его живое тело ----------
   const UYM=new Map,rn=(q,i)=>hash(q.seed*97+i,i*3.3);
   // мерка сидящего в осях фигуры (пол — ноль): по ней юрта ставит вещи и ищет рот, плечи, голову
   const meas=k=>{if(UYM.has(k))return UYM.get(k);const o=OTYR[k],b=o&&D.body[o.body];if(!b)return null;const v=RIG[b.sk].v,f=b.floor||0,at=i=>[v[i*3],v[i*3+1]-f,v[i*3+2]],h=D.head.of[o.head0],e=h.eye,z=(h.top-e[1])/.115,m={h:{m:1.72,f:1.61,k:1.2,n:.78}[b.sk],hip:at(B_.tL),sl:at(B_.uaL),sr:at(B_.uaR),el:at(B_.laL),er:at(B_.laR),hl:at(B_.haL),hr:at(B_.haR),neck:at(B_.neck),head:at(B_.head),sp:at(B_.sp1),belt:b.wy-f,eye:[e[0],e[1]-f,e[2]],eyeR:e[3],mouth:[0,(h.lip?h.lip[0]:e[1]-.078*z)-f,h.lip?h.lip[1]:e[2]+.030*z],top:h.top-f,chin:e[1]-.121*z-f,hc:e[2]-.085*z,tiri:1,baby:o.baby,stand:o.stand,nov:o.baby||o.stand?1:0};m.face=m.mouth[2];UYM.set(k,m);return m};
   const c255=c=>c.map(v=>v*v/65025);
-  function dwell_(q){const o=OTYR[q.k],b=D.body[o.body],H=o.heads,head=H[rn(q,11)*H.length|0],C=q.C,w=WHO_[o.as]?.(i=>rn(q,i),{})||{};const tr=c255(C.b||[150,42,40]),look={q:rn(q,1),main:c255(C.a||[58,72,108]),trim:tr,orn:lum_(tr)>.13?[.16,.030,.022]:c255(C.c||[206,160,60]),shirt:[.50,.47,.41],boot:rn(q,3)<.6?[.040,.024,.015]:[.085,.045,.024],pant:rn(q,4)<.5?[.045,.042,.045]:[.070,.055,.040],fur:MEN_FUR[rn(q,5)*MEN_FUR.length|0],top:c255(C.d||[104,20,28]),hair:[.022,.017,.015],grey:0,skin:[1,1,1],beard:null,...w,body:o.body,head,hand:o.hand};
+  function dwell_(q){const o=OTYR[q.k],b=D.body[o.body],H=o.heads,head=H[rn(q,11)*H.length|0],C=q.C,w=WHO_[o.as]?.(i=>rn(q,i),{})||{};const tr=c255(C.b||[150,42,40]),look={q:rn(q,1),main:c255(C.a||[58,72,108]),trim:tr,orn:lum_(tr)>.13?[.16,.030,.022]:c255(C.c||[206,160,60]),shirt:[.50,.47,.41],boot:BOOT_(rn(q,3)),pant:rn(q,4)<.5?[.045,.042,.045]:[.070,.055,.040],fur:MEN_FUR[rn(q,5)*MEN_FUR.length|0],top:c255(C.d||[104,20,28]),hair:[.022,.017,.015],grey:0,skin:[1,1,1],beard:null,...w,body:o.body,head,hand:o.hand};
     if(o.as===0)look.beard='murt_'+head;if(o.as===2){look.beard='saqal_'+head;look.hat=head==='ata'?'qalpaq':'qalpaq_ata2'}if(o.as===1||o.as===4){look.main=c255(C.a);look.top=c255(C.d||C.a)}if(o.as===4&&!o.stand)look.it1='ortim_qyz_s';if(o.baby){look.headk=1;look.size=1;look.brim=9;look.hat=null}look.hats=look.hat;if(o.as===0){const u=rn(q,7),O=!!q.d?.out;look.hats=O?q.cold?(u<.7?'tymaq':'borik'):u<.6?'borik':'taqiya_er':u<(q.cold?.42:.20)?'borik':'taqiya_er'}return{look,sk:b.sk,P:Pose(),M:new Float32Array(COLS*4),ph0:q.ph||0,lid:0,smile:.25,mouth:0,gx:0,gy:0,nod:0,yaw:0,talk:0,ph:rn(q,9),go:0,rn:0,mv:[0,0,0]}}
   // сшить позу; вернуть юрте, где теперь грудь, голова и кисти
   function sit(q,g,t,dt){const s=q.tiri??=dwell_(q),b=D.body[s.look.body],M=s.M,f=b.floor||0;if(q.only){return null}const{baby,stand}=OTYR[q.k],R=stand?tur_(q,s,g,t,dt):baby?sabi_(s,g,t,dt):sit_(s,g,t,dt),y=q.y/(q.s||1);

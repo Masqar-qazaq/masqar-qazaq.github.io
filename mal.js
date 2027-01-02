@@ -362,15 +362,18 @@ function itLife(b,dt,e){const r=b.r,s=b.s0,B=BREED[b.kind];b.t+=dt;if(b.cool>0)b
   if((b.nt-=dt)<0){b.nt=.5;b.nb=beside(b.wx,b.wz,3*s)}
   if(b.P)done=trot_(b,dt,e);else{b.v*=Math.exp(-dt*6);if(b.v<.02)b.v=0;b.wx+=Math.sin(b.a)*b.v*s*dt;b.wz+=Math.cos(b.a)*b.v*s*dt}
   // подлетели вплотную — отскакивает
-  if(near&&D<1.25&&ey<1.7&&b.mode!=='dodge'&&!b.dg){b.dg=2;const a=Math.atan2(-ex,-ez)+(r()-.5)*1.2;for(const t of[0,.8,-.8,1.6,-1.6]){const x=b.wx+Math.sin(a+t)*2.6*s,z=b.wz+Math.cos(a+t)*2.6*s;if(vacant(x,z,.35*s)){b.P=[b.wx,b.wz,x,z];b.i=1;b.v1=B.run*.6;b.d1=0;b.chin1=0;b.mode='go';b.stuck=0;b.then=b.own?'heel':b.pack?'pant':b.kind==='tobet'?'alert':'stand';b.wait=2;b.al=0;break}}}
+  if(near&&D<(e.guest?.62:1.25)&&ey<1.7&&b.mode!=='dodge'&&b.mode!=='eskort'&&!b.dg){b.dg=2;const a=Math.atan2(-ex,-ez)+(r()-.5)*1.2;for(const t of[0,.8,-.8,1.6,-1.6]){const x=b.wx+Math.sin(a+t)*2.6*s,z=b.wz+Math.cos(a+t)*2.6*s;if(vacant(x,z,.35*s)){b.P=[b.wx,b.wz,x,z];b.i=1;b.v1=B.run*.6;b.d1=0;b.chin1=0;b.mode='go';b.stuck=0;b.then=b.own?'heel':b.pack?'pant':b.kind==='tobet'?'alert':'stand';b.wait=2;b.al=0;break}}}
   if(b.dg>0)b.dg=Math.max(0,b.dg-dt);
   if(b.own!==undefined)return heel(b,dt,e);if(b.pack)return pack_(b,dt,e,done);
+  if(b.mode==='eskort')return eskort(b,dt,e);
   // төбет: чужой рядом
-  if(b.kind==='tobet'&&!b.home?.hearth&&b.mode!=='alert'&&b.cool<=0&&!e.calm&&(near&&D<13&&ey<7.5&&IT.filter(q=>q.mode==='alert').length<3||b.herd&&b.herd.flee>4.5&&near&&D<26)){b.mode='alert';b.al=0;b.T=6+r()*6;b.pose='';b.d1=0;b.chin1=0;b.P=null;b.bt=.7+r()*.5;b.bn=0}
+  if(b.kind==='tobet'&&!b.home?.hearth&&b.mode!=='alert'&&b.cool<=0&&!e.calm&&(near&&D<13&&ey<7.5&&IT.filter(q=>q.mode==='alert').length<3||b.herd&&b.herd.flee>4.5&&near&&D<26)){b.mode='alert';b.al=0;b.T=6+r()*6;b.pose='';b.d1=0;b.chin1=0;b.P=null;b.bt=.7+r()*.5;b.bn=0;if(e.guest?.v>3.5)b.al=.9}
+  // гость идёт или скачет мимо: налаялся — и бежит рядом
+  if(b.mode==='alert'&&e.guest&&b.al>1.5&&b.d<.05&&b.cool<=0&&e.guest.v>.5&&D<16&&!b.nes&&!b.herd&&IT.filter(q=>q.mode==='eskort').length<(e.guest.ride?3:2)){if(r()<.8){b.mode='eskort';b.es=(e.guest.ride?8:10)+r()*8;b.P=null;b.q0=[b.wx,b.wz];b.bn=3;b.bt=.1}else b.nes=1}
   if(b.mode==='alert'){b.al+=dt;b.to_=[ex,ez,ey];b.tl1=1;if(b.d<.03){const t=veer_(Math.atan2(ex,ez)-b.a);if(!b.P&&Math.abs(t)>.12)b.a+=Math.max(-3*dt,Math.min(3*dt,t*(1-Math.exp(-dt*6))*1.5));if(Math.abs(t)<.9)woof(b,dt);
       // наступает, но от своего места далеко не уходит
       if(!b.P&&b.al>1.2&&(b.lk=(b.lk||0)-dt)<0){b.lk=1.4+r()*2;const hx=b.herd?b.wx:b.home.S[0][0],hz=b.herd?b.wz:b.home.S[0][1],k=D>3.4?1:-1,x=b.wx+Math.sin(b.a)*k*(.8+r())*s,z=b.wz+Math.cos(b.a)*k*(.8+r())*s;if(D>2.2&&Math.hypot(x-hx,z-hz)<4.5*s&&vacant(x,z,.35*s)&&k>0){b.P=[b.wx,b.wz,x,z];b.i=1;b.v1=B.trot*.8;b.then='alert';b.stuck=0}}}
-    if(b.al>b.T||D>19||ey>9){b.cool=22+r()*26;b.bn=0;b.tl1=.5;b.P=null;home_(b)}return}
+    if(b.al>b.T||D>19||ey>9){b.nes=0;b.cool=22+r()*26;b.bn=0;b.tl1=.5;b.P=null;home_(b)}return}
   b.tl1=b.mode==='rest'?.1:.55;
   if(b.herd)return shep(b,dt,e,done);
   if(b.kind==='mysyq')return mysyq_(b,dt,e,done,near,D,ey,ex,ez);
@@ -407,6 +410,20 @@ function heel(b,dt,e){const p=b.own,r=b.r,B=BREED.tazy;b.tl1=.5;if(b.mode==='go'
   if(p.v>.25||d>1.5){b.d1=0;b.still=0;if(b.d>.05){b.v*=Math.exp(-dt*6);return}const w=d>.25?Math.atan2(dx+n*Math.max(0,p.v)*.8,dz+c*Math.max(0,p.v)*.8):p.a,t=veer_(w-b.a);b.a+=Math.max(-4*dt,Math.min(4*dt,t*(1-Math.exp(-dt*6))*1.4));const v=Math.min(d>5?B.run*.7:B.trot*1.2,p.v*Math.max(0,Math.cos(p.a-b.a))+d*1.1)*Math.max(.15,Math.cos(t));b.v+=(v-b.v)*(1-Math.exp(-dt*4));if(d>4)b.to_=null}
   else{b.v*=Math.exp(-dt*5);b.still=(b.still||0)+dt;const t=veer_(Math.atan2(px,pz)-b.a);if(b.d<.05&&b.still<3)b.a+=t*(1-Math.exp(-dt*1.6));if(b.still>2.2&&b.d1===0)b.d1=SIT;if(b.still>14&&b.d1===SIT)b.d1=1;b.wg1=b.still<7?1:.35}
   b.wx+=Math.sin(b.a)*b.v*s*dt;b.wz+=Math.cos(b.a)*b.v*s*dt;{const q=Math.hypot(b.wx-p.x,b.wz-p.z),m=.50*p.s;if(q<m&&q>1e-5){b.wx=p.x+(b.wx-p.x)*m/q;b.wz=p.z+(b.wz-p.z)*m/q}}walls(b)}
+// бежит рядом с гостем, пешим или конным: держится сбоку, лает на ходу, виляет хвостом; отстал от своего места — постоит, полает вслед и домой (просьба Арсена 02.01.2027)
+function eskort(b,dt,e){const g=e.guest,s=b.s0,B=BREED[b.kind],r=b.r;b.es-=dt;b.tl1=.9;b.d1=0;b.chin1=0;b.pose='';const far=Math.hypot(b.wx-b.q0[0],b.wz-b.q0[1])/s;
+  if(!g||b.es<0||far>(g.ride?75:45)||b.D>30){b.mode='alert';b.al=0;b.T=2.2+r()*1.5;b.cool=1;b.nes=1;b.bn=2;b.bt=.2;return}
+  if(b.d>.05){b.v*=Math.exp(-dt*6);return}
+  if((b.nq=(b.nq||0)-dt)<0){b.nq=.12;b.nb=beside(b.wx,b.wz,3*s)}
+  const c=Math.cos(g.a),n=Math.sin(g.a),px=(b.wx-g.x)/s,pz=(b.wz-g.z)/s;if(!b.eb||(b.ebt-=dt)<0){b.eb=px*c-pz*n>0?1:-1;b.ebt=3+r()*4} // с какой стороны уже бежит, с той и останется
+  const go=g.v>.35,off=(g.ride?1.85:1.20)+.30*Math.sin(b.t*.6+b.seed*9),al=go?(g.ride?.5:.7)+.9*Math.sin(b.t*.41+b.seed*20):.9,X=g.x+(c*b.eb*off+n*al)*s,Z=g.z+(c*al-n*b.eb*off)*s,dx=(X-b.wx)/s,dz=(Z-b.wz)/s,d=Math.hypot(dx,dz);b.to_=[-px,-pz,g.ride?2.3:1.6];b.wg1=1;
+  if(!go&&d<.9){b.v*=Math.exp(-dt*5);const t=veer_(Math.atan2(-px,-pz)-b.a);b.a+=t*(1-Math.exp(-dt*2.4))}
+  else{const k=g.v*.7,w=d>.3?Math.atan2(dx+n*k,dz+c*k):g.a,t=veer_(w-b.a);b.a+=Math.max(-5*dt,Math.min(5*dt,t*(1-Math.exp(-dt*7))*1.5));const v=Math.min(B.run*1.5,g.v*Math.max(0,Math.cos(g.a-b.a))+d*1.25)*Math.max(.15,Math.cos(t));b.v+=(v-b.v)*(1-Math.exp(-dt*(v>b.v?2.6:4.5)))}
+  b.wx+=Math.sin(b.a)*b.v*s*dt;b.wz+=Math.cos(b.a)*b.v*s*dt;
+  {const x=b.wx-g.x,z=b.wz-g.z,q=Math.hypot(x,z),m=(g.ride?1.05:.62)*s;if(q<m&&q>1e-5){b.wx=g.x+x*m/q;b.wz=g.z+z*m/q}}
+  for(const p of e.folk||[]){if(p.inn!==-1)continue;const x=b.wx-p.x,z=b.wz-p.z,q=x*x+z*z,m=.45*s;if(q<m*m&&q>1e-9){const l=Math.sqrt(q);b.wx=p.x+x*m/l;b.wz=p.z+z*m/l}}walls(b);
+  // лает сериями: за конным почти всё время, за пешим — сначала, потом изредка
+  if(b.bn>0||g.ride||(b.lb=(b.lb??2)-dt)<0){if(b.lb<0)b.lb=3+r()*5;woof(b,dt)}}
 // пара тазы: бросок через аул, возня на просторном месте, передышка
 function pack_(b,dt,e,done){const G=b.pack,r=b.r,B=BREED.tazy,s=b.s0,A=G[0];b.tl1=.6;
   if(b===A){ // первый ведёт, след остаётся остальным

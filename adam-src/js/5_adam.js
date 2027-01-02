@@ -25,9 +25,11 @@ const WHO_={0:r=>{const head=MEN_[Math.min(5,r(11)*6|0)],t=.90+.16*r(12);return{
  6:r=>({body:'boyjet',head:r(11)<.5?'kelin':'zha',hat:'taqiya_boi',hatW:'taqiya_boi',beard:'uki_boi',hair_:'shash_boi',it1:'ortim_boi',hand:'f',walk:'walkf',idle:'idlef',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
  4:r=>({body:'qyzbala',head:'qyz',hat:'taqiya_qyz',hatW:'borik_qyz',beard:'uki_qyz',hair_:'shash_qyz',it1:'ortim_qyz',hand:'f',walk:'walkk',running:'runk',idle:'idlek',shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0])}),
  1:r=>({body:'ayel',head:r(11)<.30?'zha':r(11)<.58?'ana':r(11)<.82?'kelin':'aje',hat:null,hatW:null,hand:'f',walk:'walkf',idle:'idlef',brim:.043,shirt:WHITE,top:lin(KAMZOL[r(6)*KAMZOL.length|0]),orn:r(7)<.5?[.52,.34,.11]:[.46,.44,.40],boot:[.10,.035,.024],headk:1.03})};
+// сапоги: чёрная, тёмно-бордовая и тёмно-бурая кожа; светло-коричневая вблизи казалась босой ногой (02.01.2027)
+const BOOT_=u=>u<.46?[.020,.015,.013]:u<.74?[.060,.015,.012]:[.036,.021,.013];
 // человек страницы -> наряд; q — его личное число
 const lum_=c=>c[0]*.3+c[1]*.55+c[2]*.15;
-function dress_(p,B){const q=p.q??hash(p.x??1,p.z??2),r=i=>hash(q*97+i,i*3.3);const L={...(WHO_[p.k]?.(r,p)||{}),...(p.look||{})};if(L.head&&!D.head.of[L.head])L.head='er';return{q,r,body:'er',head:'er',hat:'borik',hand:'m',beard:null,brim:.0,main:lin(p.C||SHAPAN[r(1)*SHAPAN.length|0]),trim:lin(p.D||KESTE[r(2)*KESTE.length|0]),orn:lum_(lin(p.D||[0,0,0]))>.13?[.16,.030,.022]:[.52,.34,.11],shirt:[.50,.47,.41],boot:r(3)<.6?[.040,.024,.015]:[.085,.045,.024],pant:r(4)<.5?[.045,.042,.045]:[.070,.055,.040],fur:MEN_FUR[r(5)*MEN_FUR.length|0],top:lin(SHAPAN[r(6)*SHAPAN.length|0]),hair:[.022,.017,.015],grey:0,skin:[1,1,1],...L,...(L.orn&&lum_(lin(p.D||[0,0,0]))>.13?{orn:[.16,.030,.022]}:{})}}
+function dress_(p,B){const q=p.q??hash(p.x??1,p.z??2),r=i=>hash(q*97+i,i*3.3);const L={...(WHO_[p.k]?.(r,p)||{}),...(p.look||{})};if(L.head&&!D.head.of[L.head])L.head='er';return{q,r,body:'er',head:'er',hat:'borik',hand:'m',beard:null,brim:.0,main:lin(p.C||SHAPAN[r(1)*SHAPAN.length|0]),trim:lin(p.D||KESTE[r(2)*KESTE.length|0]),orn:lum_(lin(p.D||[0,0,0]))>.13?[.16,.030,.022]:[.52,.34,.11],shirt:[.50,.47,.41],boot:BOOT_(r(3)),pant:r(4)<.5?[.045,.042,.045]:[.070,.055,.040],fur:MEN_FUR[r(5)*MEN_FUR.length|0],top:lin(SHAPAN[r(6)*SHAPAN.length|0]),hair:[.022,.017,.015],grey:0,skin:[1,1,1],...L,...(L.orn&&lum_(lin(p.D||[0,0,0]))>.13?{orn:[.16,.030,.022]}:{})}}
 function buff_(s){const g=s.look,rig=RIG[s.sk];
   if(g.buff>0){const b=g.buff,v=rig.v,M=s.M,sc=(i,sx,sz,px,pz,dx)=>{const o=i*12;for(let t=0;t<3;t++){const a=M[o+t*4],c=M[o+t*4+2];M[o+t*4+3]+=a*((1-sx)*px+dx)+c*(1-sz)*pz;M[o+t*4]=a*sx;M[o+t*4+2]=c*sz}};
     const tx=1+.20*b,tz=1+.15*b,cz=v[B_.sp2*3+2];sc(B_.sp1,1+.09*b,1+.08*b,0,cz,0);for(const i of[B_.sp2,B_.clL,B_.clR])sc(i,tx,tz,0,cz,0);sc(B_.neck,1+.16*b,1+.16*b,0,v[B_.neck*3+2],0);sc(B_.pelvis,1+.05*b,1+.05*b,0,v[2],0);
@@ -42,6 +44,7 @@ function pose_(s,p,e,dt){const g=s.look,rig=RIG[s.sk],P=s.P,v=p.v||0,run=s.run;c
   if(w>0){add(W,s.ph,w*(1-rr)*(1-o));if(o)add(CL.walko,s.ph,w*(1-rr)*o);if(rr>0)add(R,s.ph,w*rr)}unit_(P);
   // дыхание, поклон в дверях, поворот головы к гостю
   const br=Math.sin(t*1.5)*.012;turn_(P,B_.sp2,1,0,0,br);turn_(P,B_.neck,1,0,0,-br*.8);const bow=(p.bow||0)*(p.fl>0||p.dip?1:.30)*(p.fl>0||p.dip?1:so(((p.bow||0)-.35)/.5));if(bow>0){turn_(P,B_.sp1,1,0,0,bow*.42);turn_(P,B_.sp2,1,0,0,bow*.30);turn_(P,B_.neck,1,0,0,bow*.1)}
+  const sal=p.sal>.01?p.sal:0;if(sal){const q=sal*(p.salk===2?.15:g.spear||g.tayaq?.5:1);turn_(P,B_.sp1,1,0,0,.13*q);turn_(P,B_.sp2,1,0,0,.11*q);turn_(P,B_.neck,1,0,0,-.03*q);turn_(P,B_.head,1,0,0,-.10*q)}
   const yaw=p.yaw||0;s.yaw=yaw;turn_(P,B_.sp2,0,1,0,yaw*.16);turn_(P,B_.neck,0,1,0,yaw*.36);turn_(P,B_.head,0,1,0,yaw*.40);turn_(P,B_.head,1,0,0,s.nod);
   // плечи опущены, как у спокойного человека
   turn_(P,B_.clL,0,0,1,-.07);turn_(P,B_.clR,0,0,1,.07);turn_(P,B_.uaL,0,0,1,.045);turn_(P,B_.uaR,0,0,1,-.045);
@@ -52,6 +55,7 @@ function pose_(s,p,e,dt){const g=s.look,rig=RIG[s.sk],P=s.P,v=p.v||0,run=s.run;c
   if(g.spear){const c=s.shut=(s.shut??1)+((p.gate>0.5?0:1)-(s.shut??1))*(1-Math.exp(-dt*3.2)),sd=g.spear;turn_(P,sd>0?B_.uaL:B_.uaR,0,0,1,sd*GATE_[0]*c);turn_(P,sd>0?B_.laL:B_.laR,0,0,1,sd*GATE_[1]*c);for(const b of sd>0?[B_.faL,B_.fbL]:[B_.faR,B_.fbR])turn_(P,b,0,0,1,sd*.9)}
   if(g.hold)g.hold(P,s,p,e);
   bones_(rig.v,P,s.M,0);let tk_=null;if(g.tayaq){tk_=tayaq_(s,rig,P,dt,w,w<.06&&talk<.3&&g.q<.55&&!(p.fl>0));bones_(rig.v,P,s.M,0)}
+  if(sal&&!g.spear){salem_(s,rig,P,dt,p,t);bones_(rig.v,P,s.M,0)}
   if(g.spear){const sd=g.spear,c=s.shut,a=-sd*.50*c,ca=Math.cos(a),sa=Math.sin(a),k=rig.k,fx=sd*(.30-.18*c)*k,fz=.15*k,o=47*12,M=s.M,R=P.r;M[o]=ca;M[o+1]=-sa;M[o+2]=0;M[o+3]=fx+(R?R[0]:0);M[o+4]=sa;M[o+5]=ca;M[o+6]=0;M[o+7]=0;M[o+8]=0;M[o+9]=0;M[o+10]=1;M[o+11]=fz+(R?R[2]:0)}
   // голова чуть крупнее мерки: под шапкой и в халате глаз иначе видит её маленькой
   {const z=(g.headk||1.05),o=B_.head*12,i=B_.head*3,v=rig.v;for(let t=0;t<3;t++){const a=s.M[o+t*4],b=s.M[o+t*4+1],c=s.M[o+t*4+2];s.M[o+t*4]=a*z;s.M[o+t*4+1]=b*z;s.M[o+t*4+2]=c*z;s.M[o+t*4+3]+=(1-z)*(a*v[i]+b*v[i+1]+c*v[i+2])}}
