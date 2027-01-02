@@ -1,0 +1,7 @@
+#!/bin/sh
+# jyl.sh порт имя '[["имя","b.…условие или номер",стадо,азимут от его курса,расст,высота,куда,день,сек],…]' столбцов — снять лошадь на странице
+echo "$3" > /tmp/Y_$1.json; cat > /tmp/yl_$1.js <<J
+const V=JSON.parse(fs.readFileSync('/tmp/Y_$1.json','utf8')),L=[];for(const[n,wh,hi,az,d,h,lh,day,sec,o={}]of V){const s=await p.evaluate(([wh,hi,az,d,h,lh,day,sec,o])=>{const f=masqar.fly,M=masqar.mal,T=o.mount?M.mounts:M.herds,H=T[hi];if(!H)return'нет стада '+T.length;const pick=()=>typeof wh==='number'?H.B[wh]:H.B.find(new Function('b','return '+wh))||H.B[0];masqar.lush=1;masqar.sharp=1;let b=pick();const at=()=>{const s=H.s,x=H.x+b.X*s,z=H.z+b.Z*s,a=(o.abs?0:b.a)+az,X=x+Math.sin(a)*d*s,Z=z+Math.cos(a)*d*s;masqar.day=day;f.u=1;f.v=[0,0,0];f.p=[X,h*s,Z];f.a=f.ta=Math.atan2(X-x,Z-z);f.e=f.te=Math.atan2(h-lh,d)};for(let i=0;i<(sec||0)*30;i++){at();masqar.step(1/30);TT+=33}for(let i=0;i<4;i++){at();masqar.step(1/60);TT+=16;at();if(i>1)masqar.draw(TT)}return document.getElementById('sky').toDataURL('image/jpeg',.93)},[wh,hi,az,d,h,lh,day,sec,o]);if(!s.startsWith('data')){L.push(n+' '+s);continue}fs.writeFileSync('/tmp/$2_'+n+'.jpg',Buffer.from(s.split(',')[1],'base64'));L.push(n+' /tmp/$2_'+n+'.jpg')}
+fs.writeFileSync('/tmp/$2_list.txt',L.join('\n')+'\n');return L.join(' | ');
+J
+curl -s --max-time 500 --data-binary @/tmp/yl_$1.js http://127.0.0.1:$1/run; sh /home/claude/drone/list_a.sh /tmp/$2 ${4:-2} 1000 640

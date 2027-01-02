@@ -1,0 +1,8 @@
+#!/bin/sh
+# portret.sh порт имя '[["имя",стадо,номер,азимут,расст,высота,куда,день,{"g":0,"yaw":0}],…]' столбцов — лошадь стоит и смотрит; открывать страницу заново перед съёмкой
+echo "$3" > /tmp/P_$1.json; cat > /tmp/pl_$1.js <<J
+const V=JSON.parse(fs.readFileSync('/tmp/P_$1.json','utf8')),L=[];for(const[n,hi,k,az,d,h,lh,day,o={}]of V){const s=await p.evaluate(([hi,k,az,d,h,lh,day,o])=>{const f=masqar.fly,M=masqar.mal,H=M.herds[hi],b=H.B[k];masqar.lush=1;masqar.sharp=1;const at=(D)=>{const s=H.s,x=H.x+(b.X+Math.sin(b.a)*(o.fwd||0))*s,z=H.z+(b.Z+Math.cos(b.a)*(o.fwd||0))*s,a=b.a+az,X=x+Math.sin(a)*D*s,Z=z+Math.cos(a)*D*s;masqar.day=day;f.u=1;f.v=[0,0,0];f.p=[X,h*s*(D>d?3:1),Z];f.a=f.ta=Math.atan2(X-x,Z-z);f.e=f.te=Math.atan2((D>d?3:1)*h-lh,D)};
+ for(let i=0;i<70;i++){b.mode=o.g?'graze':'look';b.wait=9;b.to=null;b.gaze=0;if(o.side!==undefined)for(const q of H.B)if(q!==b&&Math.hypot(q.X-b.X,q.Z-b.Z)<(o.clear||0)){q.X+=(q.X-b.X)*.05;q.Z+=(q.Z-b.Z)*.05}at(i<62?14:d);masqar.step(1/30);TT+=33}for(let i=0;i<3;i++){b.mode=o.g?'graze':'look';b.wait=9;at(d);masqar.step(.004);TT+=4;Object.assign(b,{v:0,m:0,g:0,w:[0,0],ig:.2,yaw:0,nod:0,see:.5,gk:0,pw:0,ph:.3,gone:1,act:null,aw:0},o);at(d);masqar.draw(TT)}return document.getElementById('sky').toDataURL('image/jpeg',.94)},[hi,k,az,d,h,lh,day,o]);fs.writeFileSync('/tmp/$2_'+n+'.jpg',Buffer.from(s.split(',')[1],'base64'));L.push(n+' /tmp/$2_'+n+'.jpg')}
+fs.writeFileSync('/tmp/$2_list.txt',L.join('\n')+'\n');return L.join(' | ');
+J
+curl -s --max-time 500 --data-binary @/tmp/pl_$1.js http://127.0.0.1:$1/run; sh /home/claude/drone/list_a.sh /tmp/$2 ${4:-2} 1000 640
